@@ -43,7 +43,8 @@ falla si las dos versiones difieren.
    rápido, distingue mayúsculas de minúsculas y no ocupa espacio en disco.
 3. El home y el target de Cargo viven bajo `out/`, así que forge compila una vez y se queda
    compilado. En un git worktree, `out/` es el del checkout principal, montado en su lugar, así que un
-   worktree reutiliza todos los paquetes ya construidos.
+   worktree reutiliza todos los paquetes ya construidos. Su forge es propio, en `out/cargo-target-worktrees/<nombre>`: todo árbol se monta en `/eqos`, y un
+   build compartido dejaría que cargo tomara el forge de un árbol por el de otro.
 4. Ejecuta `cargo build --release` para forge, y después forge con los argumentos dados a `eqos`.
 
 ## Compilación cruzada

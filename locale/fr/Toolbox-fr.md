@@ -44,7 +44,8 @@ sha256. La recette `wayland` échoue si les deux versions divergent.
 3. Le home et le target de Cargo vivent sous `out/`, de sorte que forge ne se compile qu'une fois et
    reste compilé. Dans un git
    worktree, `out/` est celui du checkout principal, monté à sa place, de sorte qu'un worktree réutilise
-   tous les paquets déjà construits.
+   tous les paquets déjà construits. Son forge lui est propre, sous `out/cargo-target-worktrees/<nom>` : chaque arbre est monté sur
+   `/eqos`, et un build partagé laisserait cargo prendre le forge d'un arbre pour celui d'un autre.
 4. Il exécute `cargo build --release` pour forge, puis forge avec les arguments donnés à `eqos`.
 
 ## Compilation croisée

@@ -42,7 +42,8 @@ versions part.
    case-sensitive, and takes no disk space.
 3. Cargo's home and target live under `out/`, so forge compiles once and stays compiled. In a git
    worktree, `out/` is the main checkout's, mounted in its place, so a worktree reuses every package
-   already built.
+   already built. Its forge is its own, under `out/cargo-target-worktrees/<name>`: every tree
+   mounts at `/eqos`, and one shared build would let cargo take one tree's forge for another's.
 4. It runs `cargo build --release` for forge, then forge with the arguments given to `eqos`.
 
 ## Cross-compiling

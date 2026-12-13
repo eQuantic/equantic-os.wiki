@@ -41,7 +41,8 @@ scheitert, wenn die beiden Versionen auseinanderlaufen.
    (`EQOS_WORK_SIZE` ändert das). Builds und das Zusammensetzen von Images geschehen im tmpfs: Es ist
    schnell, unterscheidet Groß- und Kleinschreibung und belegt keinen Plattenplatz.
 3. Cargos Home und Target liegen unter `out/`, sodass forge einmal kompiliert und kompiliert bleibt. In einem Git-Worktree ist `out/` das des Haupt-Checkouts, an seiner Stelle
-   eingehängt, sodass ein Worktree jedes bereits gebaute Paket wiederverwendet.
+   eingehängt, sodass ein Worktree jedes bereits gebaute Paket wiederverwendet. Sein forge gehört ihm allein, unter `out/cargo-target-worktrees/<Name>`: Jeder Baum wird unter
+   `/eqos` eingehängt, und ein gemeinsamer Build ließe cargo das forge eines Baums für das eines anderen halten.
 4. Es führt `cargo build --release` für forge aus, dann forge mit den Argumenten, die `eqos` erhielt.
 
 ## Cross-Kompilierung
