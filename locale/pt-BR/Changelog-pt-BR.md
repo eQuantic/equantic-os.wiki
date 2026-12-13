@@ -6,6 +6,19 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 7a: texto no desktop
+
+*13 de dezembro de 2026*
+
+O compositor desenha texto, com cosmic-text em Rust, a partir das fontes em `/usr/share/fonts`, e a
+imagem do desktop traz a Inter, a fonte que o design system nomeia para a interface. O seu primeiro
+texto é um rótulo, "eQuanticOS" em Inter SemiBold, no canto inferior esquerdo do desktop, atrás de
+todas as janelas. O teste do desktop exige que o sistema de fontes tenha escolhido a Inter e compara a
+região do rótulo com uma imagem de referência, então outra string, tamanho, peso ou fonte o faz
+falhar; um passo de tela agora pode nomear um `golden`. Um sistema sem nenhuma fonte não derruba mais o
+compositor. Em um git worktree, o `./eqos` constrói no `out/` do checkout principal. Veja
+[Gráficos](Graphics-pt-BR#texto).
+
 ## Marco 6b: clientes no caminho da GPU
 
 *13 de dezembro de 2026* · [`017873b`](https://github.com/eQuantic/equantic-os/commit/017873b)

@@ -62,3 +62,9 @@ sucesso e se desliga; depois executa cada um dos seus cenários. `--only boot` e
 | Variável | Padrão | Significado |
 |---|---|---|
 | `EQOS_WORK_SIZE` | `12g` | o tamanho do tmpfs de build |
+| `FORGE_UPDATE_GOLDENS` | não definida | `1` escreve a imagem de referência de cada passo de tela a partir da tela, em vez de comparar ([Testes](Testing-pt-BR#verificando-a-tela)) |
+
+Em um git worktree, o `./eqos` constrói no `out/` do checkout principal: os downloads, as chaves e os
+pacotes, que são guardados pelas suas chaves de build, então um worktree reaproveita tudo o que já foi
+construído. Dois worktrees testando a mesma imagem ao mesmo tempo compartilham o seu
+`out/images/<image>`.

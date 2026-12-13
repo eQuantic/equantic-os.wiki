@@ -50,8 +50,8 @@ comes next, and how to contribute).
 
 eQuanticOS boots, updates and rolls back in QEMU today, and has its own Wayland compositor, which
 shows its clients' windows, follows the pointer and draws with OpenGL ES through Mesa; clients draw
-with EGL or hand over dma-bufs. It does not yet have a desktop people would use: text and the shell
-come next. The [Changelog](Changelog) lists what each
+with EGL or hand over dma-bufs, and draws text in Inter. It does not yet have a desktop people would
+use: the shell comes next. The [Changelog](Changelog) lists what each
 milestone brought, and the [Roadmap](Roadmap) what comes next, including the first reference
 hardware.
 

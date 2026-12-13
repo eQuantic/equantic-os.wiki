@@ -6,6 +6,19 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 7a: texto en el escritorio
+
+*13 de diciembre de 2026*
+
+El compositor dibuja texto, con cosmic-text en Rust, a partir de las fuentes bajo `/usr/share/fonts`, y
+la imagen del escritorio incluye Inter, la tipografía que el sistema de diseño nombra para la
+interfaz. Su primer texto es una etiqueta, "eQuanticOS" en Inter SemiBold, abajo a la izquierda del
+escritorio, detrás de todas las ventanas. La prueba del escritorio exige que el sistema de fuentes haya
+elegido Inter y compara la región de la etiqueta con una imagen de referencia, así que otra cadena,
+tamaño, peso o tipografía la hace fallar; un paso de pantalla ahora puede nombrar un `golden` así. Un
+sistema sin ninguna fuente ya no tumba el compositor. En un git worktree, `./eqos` construye en el
+`out/` del checkout principal. Véase [Gráficos](Graphics-es#texto).
+
 ## Hito 6b: clientes en la ruta de la GPU
 
 *13 de diciembre de 2026* · [`017873b`](https://github.com/eQuantic/equantic-os/commit/017873b)

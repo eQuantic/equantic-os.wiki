@@ -4,8 +4,8 @@
 
 The desktop is being built from the bottom up, and each layer is proved by what reaches the screen.
 Today eQuanticOS has its own Wayland compositor: it shows a client's window, follows the pointer and
-passes clicks and keys to the window under it, and draws with OpenGL ES through Mesa. Clients drawing
-with the GPU themselves come next ([Roadmap](Roadmap)).
+passes clicks and keys to the window under it, draws with OpenGL ES through Mesa, and draws text in
+the interface's typeface. The shell comes next ([Roadmap](Roadmap)).
 
 ## The stack
 
@@ -18,6 +18,7 @@ with the GPU themselves come next ([Roadmap](Roadmap)).
 | Seat | libseat (seatd's builtin backend) | access to the display and input devices |
 | Compositor | `eqos-compositor`, in Rust on [Smithay](https://github.com/Smithay/smithay) | windows, pointer, focus, the Wayland protocol |
 | Clients | libwayland, Mesa's EGL on Wayland | what C clients and EGL are built on |
+| Text | cosmic-text, and Inter under `/usr/share/fonts` | shaping, layout and rasterising, in the interface's typeface |
 
 The kernel is built with `CONFIG_DRM`, `CONFIG_DRM_VIRTIO_GPU`, `CONFIG_INPUT_EVDEV` and
 `CONFIG_VIRTIO_INPUT`. The drivers for real GPUs, amdgpu first, come with the hardware milestone,
@@ -52,6 +53,22 @@ compositor runs the same OpenGL ES path in every test as it will on a GPU. The p
 the frame rather than on a cursor plane, because QEMU's screendump does not show virtio-gpu's cursor
 plane, and a test that cannot see the pointer cannot prove it.
 
+## Text
+
+The compositor draws text with [cosmic-text](https://github.com/pop-os/cosmic-text), in Rust: rustybuzz
+shapes a string, fontdb finds the faces under `/usr/share/fonts`, and swash rasterises the glyphs. The
+COSMIC desktop draws its text with it on the same Smithay base. FreeType, HarfBuzz and fontconfig,
+which GTK and Qt use, come with the first client toolkit.
+
+The desktop image ships Inter (the `font-inter` recipe), the typeface the eQuantic Glass design
+system names for the interface, as its static TrueType Regular, Medium, SemiBold and Bold.
+JetBrains Mono, the design's monospaced face, comes with the first monospaced text.
+
+The compositor's first text is a label, "eQuanticOS" in Inter SemiBold at 20 px, 24 px from the left
+and bottom edges of the desktop, behind every window. It is rasterised once, into a picture the
+renderer draws like the pointer. A system with no font at all still gets its desktop: nothing is
+drawn where the label would be, and the compositor says so.
+
 ## Clients
 
 A Wayland client hands the compositor its window's contents in a buffer, in one of two ways, and the
@@ -74,7 +91,10 @@ The `desktop` image's test first requires the compositor to report that it draws
 the compositor the way a person would, and reads every result back from the screen
 ([Testing](Testing#checking-the-screen)):
 
-1. `boot-check` starts three Wayland clients, one after the other, so each window is centred on top
+1. The compositor reports the label and the family the font system chose for it, and the test
+   requires `font=Inter`, then compares the label's region of the screen with a reference picture,
+   `images/desktop/golden/label.ppm`, pixel by pixel: another string, size, weight or face fails it.
+2. `boot-check` starts three Wayland clients, one after the other, so each window is centred on top
    of the one before:
    - `probe-client`, in Rust, a 640x400 window in eQuantic green (`#80b85c`) in a wl_shm buffer;
    - `probe-dmabuf`, in C, a 480x300 window in eQuantic lime (`#acf27f`) in a dumb buffer it allocates
@@ -82,14 +102,14 @@ the compositor the way a person would, and reads every result back from the scre
      too;
    - `probe-gl`, in C, a 320x200 window cleared to eQuantic blue (`#1f6fd1`) with OpenGL ES through
      EGL, which waits for a click.
-2. The compositor reports each window with the kind of buffer it got, and the test requires
+3. The compositor reports each window with the kind of buffer it got, and the test requires
    `buffer=shm` for the first and `buffer=dmabuf` for the second.
-3. When the GL window is on screen, forge takes a screenshot and checks the desktop (`#0f2540`) and the
+4. When the GL window is on screen, forge takes a screenshot and checks the desktop (`#0f2540`) and the
    three windows, nested. Then it moves the pointer to the middle of the screen through QEMU's virtio
    tablet.
-4. When the compositor reports the pointer moved, forge checks the white arrow at that spot and the GL
+5. When the compositor reports the pointer moved, forge checks the white arrow at that spot and the GL
    window beside it, and clicks.
-5. The click must reach the GL client, which prints where it landed in its window, and `boot-check`
+6. The click must reach the GL client, which prints where it landed in its window, and `boot-check`
    reports the boot clean.
 
 ```bash
@@ -98,24 +118,28 @@ the compositor the way a person would, and reads every result back from the scre
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:softpipe
-  screen 1/6  seen
+  screen 1/7  seen
+          | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
+  screen 2/7  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm
-  screen 2/6  seen
+  screen 3/7  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf
-  screen 3/6  seen
+  screen 4/7  seen
           | EQUANTICOS_GL_SHOWN renderer=softpipe linux-dmabuf=yes
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200 buffer=shm
-  screen 4/6  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
+  screen 5/7  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
           | EQUANTICOS_POINTER x=640 y=400
-  screen 5/6  1280x800, 2 pixels as expected (...), left click
+  screen 6/7  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_CLICK button=272 x=160 y=100
-  screen 6/6  seen
+  screen 7/7  seen
   step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
   PASS
 ```
 
 The check fails loudly: asked to find black under the arrow, the same test stops at the pointer's
-step with `(642,406) is #ffffff, expected #000000`. Its first version, in milestone 5a, caught the
+step with `(642,406) is #ffffff, expected #000000`; with the label drawn Bold instead of SemiBold it
+stops at the label's step with `748 of 8448 pixels differ`; and with no Inter in the image it names
+the screen step that never came, while the compositor reports `font=none`. Its first version, in milestone 5a, caught the
 screenshot reading q35's default VGA instead of virtio-gpu; test boots with a display have no default
 VGA since.
 
@@ -127,6 +151,7 @@ tests it prints nothing:
 | Line | When |
 |---|---|
 | `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer>` | its first frame is on the screen |
+| `EQUANTICOS_TEXT label="<text>" font=<family> box=<x>,<y>,<w>x<h>` | with its first frame: the label, the family the font system chose (`none` without fonts) and where it is |
 | `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h> buffer=<shm\|dmabuf>` | a frame showing a new window is on the screen |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | a frame showing the pointer where input moved it is on the screen |
 

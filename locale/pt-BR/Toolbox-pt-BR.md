@@ -40,7 +40,9 @@ duas versões divergirem.
 2. O contêiner monta o repositório em `/eqos` e um **tmpfs de 12 GB** em `/work`
    (`EQOS_WORK_SIZE` o altera). Os builds e a montagem de imagens acontecem no tmpfs: ele é rápido,
    diferencia maiúsculas de minúsculas e não ocupa espaço em disco.
-3. O home e o target do Cargo ficam em `out/`, então o forge compila uma vez e permanece compilado.
+3. O home e o target do Cargo ficam em `out/`, então o forge compila uma vez e permanece compilado. Em
+   um git worktree, o `out/` é o do checkout principal, montado no seu lugar, então um worktree
+   reaproveita todo pacote já construído.
 4. Ele executa `cargo build --release` para o forge e depois o forge com os argumentos dados ao `eqos`.
 
 ## Compilação cruzada

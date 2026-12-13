@@ -102,6 +102,7 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `pixels` | each pixel must be within `tolerance` of its colour in every channel |
 | `at`, `offset` | where: fractions of the screen, plus a fixed number of pixels for something of a fixed size drawn there |
 | `tolerance` | per channel, 8 by default |
+| `golden` | `{ at = [x, y], size = [w, h], file = "<path>" }`: the region at that pixel, that size, must match the PPM file (relative to the repository's root) within `tolerance`; with `FORGE_UPDATE_GOLDENS=1` the region is written to the file instead |
 | `pointer` | after the check, move the pointer here, as fractions of the screen |
 | `click` | after the check and the move, press and release `left`, `right` or `middle` |
 
@@ -111,6 +112,12 @@ line of the console: forge takes a `screendump` and checks the pixels, retrying 
 since the host may show a frame late, then sends the pointer and button through QMP's
 `input-send-event`. The test fails if a pixel is wrong, naming the pixel and what it found, or if a
 step's line never came. The last screenshot stays in `out/images/<image>/screen.ppm`.
+
+A reference picture (`golden`) holds what a pixel check cannot: that the screen shows a given text,
+in a given face and size. It is the compositor's own output, written once with
+`FORGE_UPDATE_GOLDENS=1 ./eqos test <image>`, looked at, and committed beside the image
+(`images/desktop/golden/`). A failure names how many pixels differ and the first of them. Rewrite the
+file only when the change means it: the reference is the proof that nothing else moved.
 
 The guest says when to look. The compositor prints its markers at the vblank of the frame that shows
 what they say ([Graphics](Graphics#the-compositors-markers)), so the screenshot taken on the line

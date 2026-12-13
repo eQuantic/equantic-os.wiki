@@ -5,15 +5,15 @@
 Was **vor uns** liegt. Was das System bereits kann, ist auf den anderen Seiten dokumentiert, und was
 jeder Meilenstein gebracht hat, steht im [Changelog](Changelog-de).
 
-## Jetzt: llvmpipe und Text
+## Jetzt: llvmpipe
 
 - **llvmpipe**, der schnellere Software-Renderer von Mesa, als Fallback auf Rechnern ohne
   unterstützte GPU; er braucht LLVM, aus dem Quellcode gebaut.
-- **Schriften und Text**: FreeType, HarfBuzz und fontconfig, und der Compositor, der Text zeichnet, das
-  Erste, was die Shell braucht.
 
 ## Danach: der Desktop
 
+- **Text für die Clients**: FreeType, HarfBuzz und fontconfig, mit dem ersten Client-Toolkit, und
+  JetBrains Mono mit dem ersten Text in Festbreitenschrift.
 - **D-Bus und logind**: Sitzungen, Seats und die Dienste, die Desktops erwarten.
 - **Die Shell**: das Designsystem eQuantic Glass, angewendet auf Compositor, Leisten, Launcher und
   Benachrichtigungen.

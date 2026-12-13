@@ -55,6 +55,7 @@ du `[source]` de chaque recette fait foi ; cette page les rassemble.
 | `xkeyboard-config` | 2.48 | les dispositions de clavier que lit libxkbcommon | signature de Sergey Udaltsov |
 | `seatd` | 0.9.3 | libseat, avec son backend intégré | tag non signé ; le même commit sur sr.ht et sur le miroir GitHub, et l'archive contient son arbre |
 | `eqos-desktop` | 0.1.0 | `eqos-compositor` et `probe-client` ([Graphismes](Graphics-fr)) | construit à partir de `desktop/` dans ce dépôt ; crates épinglées par `Cargo.lock` |
+| `font-inter` | 4.1 | Inter, la police de l'interface : ses TrueType statiques Regular, Medium, SemiBold et Bold | pas de checksum publié ; le sha256 que le cask `font-inter` de Homebrew enregistre pour la même URL |
 | `eqos-probes` | 1 | `probe-gl` et `probe-dmabuf`, les clients C du test desktop ([Graphismes](Graphics-fr#la-preuve)) | construit à partir du dossier de la recette |
 
 ## Configuration du kernel

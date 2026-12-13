@@ -40,7 +40,9 @@ versions part.
 2. The container mounts the repository at `/eqos` and a **12 GB tmpfs** at `/work`
    (`EQOS_WORK_SIZE` changes it). Builds and image assembly happen in the tmpfs: it is fast,
    case-sensitive, and takes no disk space.
-3. Cargo's home and target live under `out/`, so forge compiles once and stays compiled.
+3. Cargo's home and target live under `out/`, so forge compiles once and stays compiled. In a git
+   worktree, `out/` is the main checkout's, mounted in its place, so a worktree reuses every package
+   already built.
 4. It runs `cargo build --release` for forge, then forge with the arguments given to `eqos`.
 
 ## Cross-compiling

@@ -62,3 +62,9 @@ sich ausschaltet; führt dann jedes seiner Szenarien aus. `--only boot` führt d
 | Variable | Standard | Bedeutung |
 |---|---|---|
 | `EQOS_WORK_SIZE` | `12g` | die Größe des Build-tmpfs |
+| `FORGE_UPDATE_GOLDENS` | nicht gesetzt | `1` schreibt das Referenzbild jedes Screen-Schritts vom Bildschirm, statt zu vergleichen ([Tests](Testing-de#den-bildschirm-prüfen)) |
+
+In einem Git-Worktree baut `./eqos` in das `out/` des Haupt-Checkouts: die Downloads, die Schlüssel und
+die Pakete, die nach ihren Build-Schlüsseln abgelegt sind, sodass ein Worktree alles wiederverwendet,
+was bereits gebaut ist. Zwei Worktrees, die gleichzeitig dasselbe Image testen, teilen sich dessen
+`out/images/<image>`.

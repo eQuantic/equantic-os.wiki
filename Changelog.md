@@ -6,6 +6,18 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 7a: text on the desktop
+
+*December 13, 2026*
+
+The compositor draws text, with cosmic-text in Rust, from the fonts under `/usr/share/fonts`, and the
+desktop image ships Inter, the typeface the design system names for the interface. Its first text is
+a label, "eQuanticOS" in Inter SemiBold, at the bottom left of the desktop, behind every window. The
+desktop test requires the font system to have chosen Inter and holds the label's region to a
+reference picture, so another string, size, weight or face fails it; a screen step can now name such
+a `golden`. A system with no font no longer brings the compositor down. In a git worktree, `./eqos`
+builds into the main checkout's `out/`. See [Graphics](Graphics#text).
+
 ## Milestone 6b: clients on the GPU path
 
 *December 13, 2026* · [`017873b`](https://github.com/eQuantic/equantic-os/commit/017873b)

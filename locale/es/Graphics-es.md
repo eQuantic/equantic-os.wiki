@@ -4,8 +4,8 @@
 
 El escritorio se construye de abajo arriba, y cada capa se demuestra con lo que llega a la pantalla.
 Hoy eQuanticOS tiene su propio compositor Wayland: muestra la ventana de un cliente, sigue al puntero
-y pasa los clics y las teclas a la ventana que tiene debajo, y dibuja con OpenGL ES mediante Mesa. Los
-clientes que dibujan con la GPU ellos mismos vienen después ([Hoja de ruta](Roadmap-es)).
+y pasa los clics y las teclas a la ventana que tiene debajo, dibuja con OpenGL ES mediante Mesa y
+dibuja texto en la tipografía de la interfaz. El shell viene después ([Hoja de ruta](Roadmap-es)).
 
 ## La pila
 
@@ -18,6 +18,7 @@ clientes que dibujan con la GPU ellos mismos vienen después ([Hoja de ruta](Roa
 | Seat | libseat (el backend builtin de seatd) | acceso a los dispositivos de pantalla y de entrada |
 | Compositor | `eqos-compositor`, en Rust sobre [Smithay](https://github.com/Smithay/smithay) | ventanas, puntero, foco, el protocolo Wayland |
 | Clientes | libwayland, el EGL de Mesa sobre Wayland | sobre lo que se construyen los clientes en C y EGL |
+| Texto | cosmic-text, e Inter bajo `/usr/share/fonts` | composición, maquetación y rasterizado, en la tipografía de la interfaz |
 
 El kernel se construye con `CONFIG_DRM`, `CONFIG_DRM_VIRTIO_GPU`, `CONFIG_INPUT_EVDEV` y
 `CONFIG_VIRTIO_INPUT`. Los drivers de las GPU reales, amdgpu primero, llegan con el hito de hardware,
@@ -53,6 +54,22 @@ el compositor corre el mismo camino de OpenGL ES en todas las pruebas que correr
 puntero se dibuja dentro del frame y no en un cursor plane, porque el screendump de QEMU no muestra el
 cursor plane de virtio-gpu, y una prueba que no puede ver el puntero no puede demostrarlo.
 
+## Texto
+
+El compositor dibuja texto con [cosmic-text](https://github.com/pop-os/cosmic-text), en Rust: rustybuzz
+da forma a una cadena, fontdb encuentra las tipografías bajo `/usr/share/fonts` y swash rasteriza los
+glifos. El escritorio COSMIC dibuja su texto con él sobre la misma base de Smithay. FreeType,
+HarfBuzz y fontconfig, que usan GTK y Qt, llegan con el primer toolkit de clientes.
+
+La imagen del escritorio incluye Inter (la receta `font-inter`), la tipografía que el sistema de diseño
+eQuantic Glass nombra para la interfaz, en sus TrueType estáticas Regular, Medium, SemiBold y Bold.
+JetBrains Mono, la tipografía monoespaciada del diseño, llega con el primer texto monoespaciado.
+
+El primer texto del compositor es una etiqueta, "eQuanticOS" en Inter SemiBold a 20 px, a 24 px de los
+bordes izquierdo e inferior del escritorio, detrás de todas las ventanas. Se rasteriza una sola vez, en
+una imagen que el renderer dibuja como el puntero. Un sistema sin ninguna fuente sigue teniendo su
+escritorio: no se dibuja nada donde iría la etiqueta, y el compositor lo dice.
+
 ## Clientes
 
 Un cliente Wayland entrega al compositor el contenido de su ventana en un buffer, de dos maneras, y el
@@ -75,7 +92,11 @@ La prueba de la imagen `desktop` primero exige que el compositor informe de que 
 compositor como lo haría una persona, y lee cada resultado de vuelta desde la pantalla
 ([Pruebas](Testing-es#comprobar-la-pantalla)):
 
-1. `boot-check` inicia tres clientes Wayland, uno tras otro, de modo que cada ventana queda centrada
+1. El compositor informa de la etiqueta y de la familia que el sistema de fuentes eligió para ella, y la
+   prueba exige `font=Inter`; después compara la región de la etiqueta en la pantalla con una imagen de
+   referencia, `images/desktop/golden/label.ppm`, píxel a píxel: otra cadena, tamaño, peso o
+   tipografía la hace fallar.
+2. `boot-check` inicia tres clientes Wayland, uno tras otro, de modo que cada ventana queda centrada
    sobre la anterior:
    - `probe-client`, en Rust, una ventana de 640x400 en verde eQuantic (`#80b85c`) en un buffer wl_shm;
    - `probe-dmabuf`, en C, una ventana de 480x300 en lima eQuantic (`#acf27f`) en un dumb buffer que
@@ -83,14 +104,14 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
      dma-buf también se demuestra en QEMU;
    - `probe-gl`, en C, una ventana de 320x200 borrada a azul eQuantic (`#1f6fd1`) con OpenGL ES
      mediante EGL, que espera un clic.
-2. El compositor informa de cada ventana con el tipo de buffer que recibió, y la prueba exige
+3. El compositor informa de cada ventana con el tipo de buffer que recibió, y la prueba exige
    `buffer=shm` para la primera y `buffer=dmabuf` para la segunda.
-3. Cuando la ventana GL está en pantalla, forge toma una captura y comprueba el escritorio (`#0f2540`)
+4. Cuando la ventana GL está en pantalla, forge toma una captura y comprueba el escritorio (`#0f2540`)
    y las tres ventanas, anidadas. Después mueve el puntero al centro de la pantalla mediante la tableta
    virtio de QEMU.
-4. Cuando el compositor informa de que el puntero se movió, forge comprueba la flecha blanca en ese
+5. Cuando el compositor informa de que el puntero se movió, forge comprueba la flecha blanca en ese
    punto y la ventana GL a su lado, y hace clic.
-5. El clic debe llegar al cliente GL, que imprime dónde cayó en su ventana, y `boot-check` informa de
+6. El clic debe llegar al cliente GL, que imprime dónde cayó en su ventana, y `boot-check` informa de
    que el boot salió limpio.
 
 ```bash
@@ -99,25 +120,29 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:softpipe
-  screen 1/6  seen
+  screen 1/7  seen
+          | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
+  screen 2/7  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm
-  screen 2/6  seen
+  screen 3/7  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf
-  screen 3/6  seen
+  screen 4/7  seen
           | EQUANTICOS_GL_SHOWN renderer=softpipe linux-dmabuf=yes
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200 buffer=shm
-  screen 4/6  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
+  screen 5/7  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
           | EQUANTICOS_POINTER x=640 y=400
-  screen 5/6  1280x800, 2 pixels as expected (...), left click
+  screen 6/7  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_CLICK button=272 x=160 y=100
-  screen 6/6  seen
+  screen 7/7  seen
   step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
   PASS
 ```
 
 La comprobación falla en voz alta: si se le pide encontrar negro bajo la flecha, la misma prueba se
-detiene en el paso del puntero con `(642,406) is #ffffff, expected #000000`. Su primera versión, en el
-hito 5a, detectó que la captura leía la VGA por defecto de q35 en lugar de virtio-gpu; desde entonces
+detiene en el paso del puntero con `(642,406) is #ffffff, expected #000000`; con la etiqueta dibujada
+en Bold en lugar de SemiBold, se detiene en el paso de la etiqueta con `748 of 8448 pixels differ`; y
+sin Inter en la imagen, nombra el paso de pantalla que nunca llegó, mientras el compositor informa
+`font=none`. Su primera versión, en el hito 5a, detectó que la captura leía la VGA por defecto de q35 en lugar de virtio-gpu; desde entonces
 los boots de prueba con pantalla no tienen VGA por defecto.
 
 ## Los marcadores del compositor
@@ -128,6 +153,7 @@ comprueba; fuera de las pruebas no imprime nada:
 | Línea | Cuándo |
 |---|---|
 | `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer>` | su primer frame está en la pantalla |
+| `EQUANTICOS_TEXT label="<text>" font=<family> box=<x>,<y>,<w>x<h>` | con su primer frame: la etiqueta, la familia que eligió el sistema de fuentes (`none` sin fuentes) y dónde está |
 | `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h> buffer=<shm\|dmabuf>` | un frame que muestra una ventana nueva está en la pantalla |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | un frame que muestra el puntero donde lo movió la entrada está en la pantalla |
 

@@ -105,6 +105,7 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `pixels` | cada píxel debe estar dentro de `tolerance` de su color en cada canal |
 | `at`, `offset` | dónde: fracciones de la pantalla, más un número fijo de píxeles para algo de tamaño fijo dibujado allí |
 | `tolerance` | por canal, 8 por defecto |
+| `golden` | `{ at = [x, y], size = [w, h], file = "<path>" }`: la región en ese píxel, de ese tamaño, debe coincidir con el archivo PPM (relativo a la raíz del repositorio) dentro de `tolerance`; con `FORGE_UPDATE_GOLDENS=1` la región se escribe en el archivo en lugar de compararse |
 | `pointer` | tras la comprobación, mueve el puntero aquí, como fracciones de la pantalla |
 | `click` | tras la comprobación y el movimiento, pulsa y suelta `left`, `right` o `middle` |
 
@@ -115,6 +116,13 @@ durante unos segundos, ya que el host puede mostrar un frame tarde, y después e
 botón mediante `input-send-event` de QMP. La prueba falla si un píxel es incorrecto, nombrando el píxel
 y lo que encontró, o si la línea de un paso nunca llegó. La última captura se queda en
 `out/images/<image>/screen.ppm`.
+
+Una imagen de referencia (`golden`) guarda lo que una comprobación de píxeles no puede: que la pantalla
+muestra un texto dado, en una tipografía y un tamaño dados. Es la salida del propio compositor, escrita
+una vez con `FORGE_UPDATE_GOLDENS=1 ./eqos test <image>`, mirada y confirmada con commit junto a la
+imagen (`images/desktop/golden/`). Un fallo nombra cuántos píxeles difieren y el primero de ellos.
+Reescribe el archivo solo cuando el cambio lo pretende: la referencia es la prueba de que nada más se
+movió.
 
 El guest dice cuándo mirar. El compositor imprime sus marcadores en el vblank del frame que muestra lo
 que dicen ([Gráficos](Graphics-es#los-marcadores-del-compositor)), así que la captura tomada en esa

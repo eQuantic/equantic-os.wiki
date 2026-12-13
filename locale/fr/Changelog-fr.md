@@ -6,6 +6,19 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 7a : du texte sur le bureau
+
+*13 décembre 2026*
+
+Le compositeur dessine du texte, avec cosmic-text en Rust, à partir des polices sous
+`/usr/share/fonts`, et l'image du bureau livre Inter, la police que le design system nomme pour
+l'interface. Son premier texte est une étiquette, « eQuanticOS » en Inter SemiBold, en bas à gauche du
+bureau, derrière toutes les fenêtres. Le test `desktop` exige que le système de polices ait choisi
+Inter et compare la région de l'étiquette à une image de référence, de sorte qu'une autre chaîne,
+taille, graisse ou police le fait échouer ; une étape d'écran peut désormais nommer un tel `golden`.
+Un système sans aucune police ne fait plus tomber le compositeur. Dans un git worktree, `./eqos`
+construit dans le `out/` du checkout principal. Voir [Graphismes](Graphics-fr#texte).
+
 ## Jalon 6b : les clients sur le chemin GPU
 
 *13 décembre 2026* · [`017873b`](https://github.com/eQuantic/equantic-os/commit/017873b)

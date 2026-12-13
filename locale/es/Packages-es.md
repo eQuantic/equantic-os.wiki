@@ -55,6 +55,7 @@ Cada receta del repositorio, para qué sirve y cómo se verificó su fuente. El 
 | `xkeyboard-config` | 2.48 | las distribuciones de teclado que lee libxkbcommon | firma de Sergey Udaltsov |
 | `seatd` | 0.9.3 | libseat, con su backend builtin | tag sin firmar; el mismo commit en sr.ht y en el mirror de GitHub, y el archivo contiene su árbol |
 | `eqos-desktop` | 0.1.0 | `eqos-compositor` y `probe-client` ([Gráficos](Graphics-es)) | construida a partir de `desktop/` en este repositorio; crates fijados por `Cargo.lock` |
+| `font-inter` | 4.1 | Inter, la tipografía de la interfaz: sus TrueType estáticas Regular, Medium, SemiBold y Bold | no publica checksum; el sha256 que registra el cask `font-inter` de Homebrew para la misma URL |
 | `eqos-probes` | 1 | `probe-gl` y `probe-dmabuf`, los clientes en C de la prueba del escritorio ([Gráficos](Graphics-es#la-prueba)) | construida a partir de la carpeta de la receta |
 
 ## Configuración del kernel

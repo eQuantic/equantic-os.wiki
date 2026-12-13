@@ -105,6 +105,7 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `pixels` | chaque pixel doit être à moins de `tolerance` de sa couleur dans chaque canal |
 | `at`, `offset` | où : des fractions de l'écran, plus un nombre fixe de pixels pour ce qui est dessiné là avec une taille fixe |
 | `tolerance` | par canal, 8 par défaut |
+| `golden` | `{ at = [x, y], size = [w, h], file = "<path>" }` : la région à ce pixel, de cette taille, doit correspondre au fichier PPM (relatif à la racine du dépôt) à `tolerance` près ; avec `FORGE_UPDATE_GOLDENS=1`, la région est écrite dans le fichier à la place |
 | `pointer` | après le contrôle, déplace le pointeur ici, en fractions de l'écran |
 | `click` | après le contrôle et le déplacement, appuie sur `left`, `right` ou `middle` puis relâche |
 
@@ -115,6 +116,13 @@ réessayant pendant quelques secondes puisque l'hôte peut afficher une image en
 pointeur et le bouton via `input-send-event` de QMP. Le test échoue si un pixel est faux, en nommant le
 pixel et ce qu'il a trouvé, ou si la ligne d'une étape n'est jamais venue. La dernière capture d'écran
 reste dans `out/images/<image>/screen.ppm`.
+
+Une image de référence (`golden`) tient ce qu'un contrôle de pixels ne peut pas tenir : que l'écran
+montre un texte donné, dans une police et une taille données. C'est la sortie du compositeur
+lui-même, écrite une fois avec `FORGE_UPDATE_GOLDENS=1 ./eqos test <image>`, regardée, et commitée à
+côté de l'image (`images/desktop/golden/`). Un échec nomme combien de pixels diffèrent et le premier
+d'entre eux. Ne réécrivez le fichier que si le changement le veut : la référence est la preuve que
+rien d'autre n'a bougé.
 
 C'est l'invité qui dit quand regarder. Le compositeur affiche ses marqueurs au vblank de l'image qui
 montre ce qu'ils disent ([Graphismes](Graphics-fr#les-marqueurs-du-compositeur)), de sorte que la

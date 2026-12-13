@@ -62,3 +62,9 @@ démarrage, `--only <name>` un scénario. Les logs et captures d'écran vont dan
 | Variable | Défaut | Signification |
 |---|---|---|
 | `EQOS_WORK_SIZE` | `12g` | la taille du tmpfs de build |
+| `FORGE_UPDATE_GOLDENS` | non défini | `1` écrit l'image de référence de chaque étape d'écran à partir de l'écran au lieu de comparer ([Tests](Testing-fr#vérifier-lécran)) |
+
+Dans un git worktree, `./eqos` construit dans le `out/` du checkout principal : les téléchargements,
+les clés et les paquets, qui sont rangés par leurs clés de build, de sorte qu'un worktree réutilise
+tout ce qui est déjà construit. Deux worktrees qui testent la même image en même temps partagent son
+`out/images/<image>`.

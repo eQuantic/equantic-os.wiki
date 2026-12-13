@@ -104,6 +104,7 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `pixels` | cada pixel precisa estar dentro de `tolerance` da sua cor em todos os canais |
 | `at`, `offset` | onde: frações da tela, mais um número fixo de pixels para algo de tamanho fixo desenhado ali |
 | `tolerance` | por canal, 8 por padrão |
+| `golden` | `{ at = [x, y], size = [w, h], file = "<path>" }`: a região nesse pixel, com esse tamanho, precisa coincidir com o arquivo PPM (relativo à raiz do repositório) dentro de `tolerance`; com `FORGE_UPDATE_GOLDENS=1` a região é escrita no arquivo em vez disso |
 | `pointer` | depois da verificação, move o ponteiro para cá, como frações da tela |
 | `click` | depois da verificação e do movimento, pressiona e solta `left`, `right` ou `middle` |
 
@@ -114,6 +115,12 @@ alguns segundos, já que o host pode mostrar um quadro atrasado, depois envia o 
 `input-send-event` do QMP. O teste falha se um pixel estiver errado, nomeando o pixel e o que foi
 encontrado, ou se a linha de um passo nunca chegou. A última captura de tela fica em
 `out/images/<image>/screen.ppm`.
+
+Uma imagem de referência (`golden`) guarda o que uma verificação de pixels não consegue: que a tela
+mostra um dado texto, em uma dada fonte e tamanho. Ela é a saída do próprio compositor, escrita uma
+vez com `FORGE_UPDATE_GOLDENS=1 ./eqos test <image>`, olhada e commitada ao lado da imagem
+(`images/desktop/golden/`). Uma falha nomeia quantos pixels diferem e o primeiro deles. Reescreva o
+arquivo só quando a mudança o pede: a referência é a prova de que mais nada se moveu.
 
 Quem diz quando olhar é o guest. O compositor imprime os seus marcadores no vblank do quadro que mostra
 o que eles dizem ([Gráficos](Graphics-pt-BR#os-marcadores-do-compositor)), então a captura tirada na

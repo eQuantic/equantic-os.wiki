@@ -105,6 +105,7 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `pixels` | jedes Pixel muss in jedem Kanal innerhalb von `tolerance` seiner Farbe liegen |
 | `at`, `offset` | wo: Bruchteile des Bildschirms, plus eine feste Zahl von Pixeln für etwas Festgroßes, das dort gezeichnet wird |
 | `tolerance` | pro Kanal, standardmäßig 8 |
+| `golden` | `{ at = [x, y], size = [w, h], file = "<path>" }`: die Region an diesem Pixel, in dieser Größe, muss innerhalb von `tolerance` zur PPM-Datei passen (relativ zur Wurzel des Repositorys); mit `FORGE_UPDATE_GOLDENS=1` wird die Region stattdessen in die Datei geschrieben |
 | `pointer` | nach der Prüfung den Zeiger hierhin bewegen, als Bruchteile des Bildschirms |
 | `click` | nach der Prüfung und der Bewegung `left`, `right` oder `middle` drücken und loslassen |
 
@@ -115,6 +116,13 @@ prüft die Pixel, wobei es sich einige Sekunden lang wiederholt, da der Host ein
 kann, und schickt dann Zeiger und Taste über `input-send-event` von QMP. Der Test scheitert, wenn ein
 Pixel falsch ist, und nennt dann das Pixel und was er gefunden hat, oder wenn die Zeile eines Schritts
 nie kam. Der letzte Screenshot bleibt in `out/images/<image>/screen.ppm`.
+
+Ein Referenzbild (`golden`) hält fest, was eine Pixelprüfung nicht kann: dass der Bildschirm einen
+bestimmten Text in einer bestimmten Schrift und Größe zeigt. Es ist die eigene Ausgabe des Compositors,
+einmal mit `FORGE_UPDATE_GOLDENS=1 ./eqos test <image>` geschrieben, angesehen und neben dem Image
+eingecheckt (`images/desktop/golden/`). Ein Fehlschlag nennt, wie viele Pixel abweichen, und das erste
+davon. Die Datei nur umschreiben, wenn die Änderung es meint: Das Referenzbild ist der Beweis, dass sich
+sonst nichts bewegt hat.
 
 Der Gast sagt, wann man hinschauen soll. Der Compositor gibt seine Marker beim Vblank des Bildes aus,
 das zeigt, was sie sagen ([Grafik](Graphics-de#die-marker-des-compositors)), sodass der Screenshot auf

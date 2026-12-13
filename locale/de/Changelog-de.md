@@ -6,6 +6,19 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 7a: Text auf dem Desktop
+
+*13. Dezember 2026*
+
+Der Compositor zeichnet Text, mit cosmic-text in Rust, aus den Schriften unter `/usr/share/fonts`, und
+das Desktop-Image liefert Inter aus, die Schriftart, die das Designsystem für die Oberfläche nennt. Sein
+erster Text ist ein Label, "eQuanticOS" in Inter SemiBold, unten links auf dem Desktop, hinter jedem
+Fenster. Der Desktop-Test verlangt, dass das Schriftsystem Inter gewählt hat, und hält die Region des
+Labels gegen ein Referenzbild, sodass ein anderer String, eine andere Größe, ein anderer Schnitt oder
+eine andere Schrift ihn scheitern lässt; ein Screen-Schritt kann so ein `golden` nun benennen. Ein
+System ohne Schrift reißt den Compositor nicht mehr mit. In einem Git-Worktree baut `./eqos` in das
+`out/` des Haupt-Checkouts. Siehe [Grafik](Graphics-de#text).
+
 ## Meilenstein 6b: Clients auf dem GPU-Weg
 
 *13. Dezember 2026* · [`017873b`](https://github.com/eQuantic/equantic-os/commit/017873b)

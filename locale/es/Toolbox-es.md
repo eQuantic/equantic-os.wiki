@@ -42,7 +42,8 @@ falla si las dos versiones difieren.
    (`EQOS_WORK_SIZE` lo cambia). Los builds y el ensamblado de imágenes ocurren en el tmpfs: es
    rápido, distingue mayúsculas de minúsculas y no ocupa espacio en disco.
 3. El home y el target de Cargo viven bajo `out/`, así que forge compila una vez y se queda
-   compilado.
+   compilado. En un git worktree, `out/` es el del checkout principal, montado en su lugar, así que un
+   worktree reutiliza todos los paquetes ya construidos.
 4. Ejecuta `cargo build --release` para forge, y después forge con los argumentos dados a `eqos`.
 
 ## Compilación cruzada

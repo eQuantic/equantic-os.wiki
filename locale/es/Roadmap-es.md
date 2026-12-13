@@ -5,15 +5,15 @@
 Lo que está **por delante**. Lo que el sistema ya hace está documentado en las demás páginas, y lo que
 trajo cada hito está en el [Changelog](Changelog-es).
 
-## Ahora: llvmpipe y texto
+## Ahora: llvmpipe
 
 - **llvmpipe**, el renderer por software más rápido de Mesa, como alternativa en máquinas sin una GPU
   compatible; necesita LLVM, construido desde el código fuente.
-- **Fuentes y texto**: FreeType, HarfBuzz y fontconfig, y el compositor dibujando texto, lo primero que
-  necesita el shell.
 
 ## Después: el escritorio
 
+- **Texto para los clientes**: FreeType, HarfBuzz y fontconfig, con el primer toolkit de clientes, y
+  JetBrains Mono con el primer texto monoespaciado.
 - **D-Bus y logind**: sesiones, seats y los servicios que esperan los escritorios.
 - **El shell**: el sistema de diseño eQuantic Glass aplicado al compositor, los paneles, el launcher y
   las notificaciones.

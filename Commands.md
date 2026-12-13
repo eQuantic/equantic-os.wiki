@@ -61,3 +61,8 @@ scenario. Logs and screenshots go in `out/images/<image>/` ([Testing](Testing)).
 | Variable | Default | Meaning |
 |---|---|---|
 | `EQOS_WORK_SIZE` | `12g` | the size of the build tmpfs |
+| `FORGE_UPDATE_GOLDENS` | unset | `1` writes each screen step's reference picture from the screen instead of comparing ([Testing](Testing#checking-the-screen)) |
+
+In a git worktree, `./eqos` builds into the main checkout's `out/`: the downloads, the keys and the
+packages, which are stored by their build keys, so a worktree reuses everything already built. Two
+worktrees testing the same image at once share its `out/images/<image>`.
