@@ -14,6 +14,7 @@ Uma imagem Debian trixie, rodando nativamente na arquitetura do host (arm64 em A
 | Compiladores cruzados para x86_64 | `gcc-x86-64-linux-gnu`, `g++-x86-64-linux-gnu`, `binutils-x86-64-linux-gnu` |
 | Sistemas de build e suas ferramentas | `build-essential`, `meson`, `ninja-build`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
 | Build do systemd | `python3-jinja2`, `python3-pyelftools`, `python3-pefile` |
+| Build do Mesa | `python3-mako`, `python3-yaml`, `python3-packaging` |
 | Ferramentas de imagem | `systemd-repart`, `systemd-standalone-sysusers`, `erofs-utils`, `e2fsprogs`, `dosfstools`, `mtools`, `fdisk` |
 | Boot | `qemu-system-x86`, `ovmf` |
 | Chaves e TLS | `gnupg`, `openssl` |
@@ -45,7 +46,7 @@ builds continuam passando pelos compiladores cruzados e pelo sysroot, então o r
 
 ## Estágio 0
 
-O GCC da toolbox é o do Debian, e o `gcc-runtime` copia o seu `libgcc_s` para as imagens. Até que o
+O GCC da toolbox é o do Debian, e o `gcc-runtime` copia o seu `libgcc_s` e o `libstdc++` para as imagens. Até que o
 GCC também seja construído a partir do código-fonte, a versão do compilador faz parte de toda imagem:
 mudar a versão do Debian da toolbox significa reconstruir tudo, para o que o `FORGE_ABI` existe.
 

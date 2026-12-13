@@ -5,15 +5,16 @@
 Lo que está **por delante**. Lo que el sistema ya hace está documentado en las demás páginas, y lo que
 trajo cada hito está en el [Changelog](Changelog-es).
 
-## Ahora: renderizado por GPU (hito 6)
+## Ahora: clientes en la GPU (hito 6b)
 
-Hoy el compositor dibuja por software ([Gráficos](Graphics-es)). Lo siguiente, Mesa:
+El compositor dibuja con OpenGL ES mediante Mesa ([Gráficos](Graphics-es)). Lo siguiente, sus clientes:
 
-- **GBM y EGL**, para que el compositor pase al `DrmCompositor` de Smithay con un renderer GLES, y los
-  clientes puedan dibujar con la GPU (linux-dmabuf).
-- **llvmpipe** como alternativa por software, para que el mismo camino corra en QEMU y en una máquina
-  sin una GPU compatible; **radeonsi** para el hardware AMD.
-- **Una prueba** que siga leyendo la pantalla de vuelta, ahora con un cliente que dibuja mediante EGL.
+- **La plataforma Wayland de Mesa** (wayland, wayland-protocols), para que un cliente pueda dibujar con
+  EGL en su propia ventana, y **linux-dmabuf** en el compositor, para que muestre esos buffers sin
+  copiarlos.
+- **llvmpipe**, el renderer por software más rápido de Mesa, como alternativa en máquinas sin una GPU
+  compatible; necesita LLVM, construido desde el código fuente.
+- **Una prueba** con un cliente que dibuja mediante EGL, leída de vuelta desde la pantalla.
 
 ## Después: el escritorio
 
@@ -28,8 +29,8 @@ Hoy el compositor dibuja por software ([Gráficos](Graphics-es)). Lo siguiente, 
 
 - **Hardware de referencia**: primero portátiles y PC comunes, AMD primero, para validar la idea; luego
   una lista pequeña y fija sobre la que se promete la calidad.
-- **GPU real, Wi-Fi, audio y gestión de energía**: amdgpu con su firmware, luego el resto, cada uno con
-  una prueba en el hardware que soporta.
+- **GPU real, Wi-Fi, audio y gestión de energía**: amdgpu con su firmware y el radeonsi de Mesa,
+  luego el resto, cada uno con una prueba en el hardware que soporta.
 - **Instalación en disco**: de una imagen live a un disco interno, y ampliación de la partición raíz en
   el primer boot con systemd-repart.
 

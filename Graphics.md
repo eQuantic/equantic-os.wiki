@@ -4,15 +4,15 @@
 
 The desktop is being built from the bottom up, and each layer is proved by what reaches the screen.
 Today eQuanticOS has its own Wayland compositor: it shows a client's window, follows the pointer and
-passes clicks and keys to the window under it. It draws in software for now; GPU rendering is next
-([Roadmap](Roadmap)).
+passes clicks and keys to the window under it, and draws with OpenGL ES through Mesa. Clients drawing
+with the GPU themselves come next ([Roadmap](Roadmap)).
 
 ## The stack
 
 | Layer | Component | Role |
 |---|---|---|
 | Display | the kernel's KMS, `virtio-gpu` in QEMU | modes, connectors, the buffers on screen |
-| Drawing | pixman, into dumb buffers | software rendering, until Mesa |
+| Drawing | Mesa: GBM, EGL, OpenGL ES | buffers the display scans out, and drawing into them; softpipe underneath for now |
 | Input | evdev, libevdev, mtdev, libinput | keyboards, mice, touchpads and tablets |
 | Keymaps | libxkbcommon, xkeyboard-config | key codes into symbols, in every layout |
 | Seat | libseat (seatd's builtin backend) | access to the display and input devices |
@@ -31,10 +31,10 @@ the `desktop/` Cargo workspace from this repository for x86_64.
 
 What it does today:
 
-- **Screen.** It takes the first connected display through libseat, sets its preferred mode, and
-  draws each frame with pixman into one of a small swapchain of dumb buffers, shown by an atomic
-  commit and then page flips. A frame waits for the previous one's vblank, and clients get their
-  frame callbacks when it comes. Damage tracking redraws only what changed.
+- **Screen.** It takes the first connected display through libseat and sets its preferred mode.
+  GBM allocates buffers the display can scan out, EGL and OpenGL ES draw into them, and Smithay's
+  `DrmCompositor` keeps the swapchain, redraws only what changed and flips. A frame waits for the
+  previous one's vblank, and clients get their frame callbacks when it comes.
 - **Windows.** wl_compositor, wl_shm, xdg-shell, wl_seat, wl_data_device and wl_output. A new window
   is centred on the screen, raised and given the keyboard. A click raises the window under the
   pointer and focuses it.
@@ -45,14 +45,18 @@ It runs as `eqos-compositor.service`, a `Type=notify` unit: systemd considers it
 first frame is on the screen, so a boot that reaches `running` has a desktop. Clients find it at
 `/run/equanticos-desktop/wayland-0`.
 
-Without Mesa there is no GBM, so Smithay's `DrmCompositor` (which needs it) is not used yet: the
-compositor's `screen.rs` drives the KMS surface and the swapchain itself. That module is what the GPU
-path replaces.
+Mesa is built with softpipe only, for now. On a display that no GPU driver claims, QEMU's
+virtio-gpu for one, GBM falls back to `kms_swrast`, which draws with softpipe into dumb buffers: the
+compositor runs the same OpenGL ES path in every test as it will on a GPU. The pointer is drawn into
+the frame rather than on a cursor plane, because QEMU's screendump does not show virtio-gpu's cursor
+plane, and a test that cannot see the pointer cannot prove it.
 
 ## The proof
 
-The `desktop` image's test drives the compositor the way a person would, and reads every result back
-from the screen ([Testing](Testing#checking-the-screen)):
+The `desktop` image's test first requires the compositor to report that it draws with OpenGL ES
+(`renderer=gles:softpipe` in QEMU): it has no other renderer, and the test makes sure. Then it drives
+the compositor the way a person would, and reads every result back from the screen
+([Testing](Testing#checking-the-screen)):
 
 1. `boot-check` starts `probe-client`, a Wayland client that shows a 640x400 window in eQuantic
    green (`#80b85c`) and waits for a click.
@@ -69,11 +73,13 @@ from the screen ([Testing](Testing#checking-the-screen)):
 ```
 
 ```
-  screen 1/3  1280x800, 4 pixels as expected (...), pointer to 0.5,0.5
+          | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:softpipe
+  screen 1/4  seen
+  screen 2/4  1280x800, 4 pixels as expected (...), pointer to 0.5,0.5
           | EQUANTICOS_POINTER x=640 y=400
-  screen 2/3  1280x800, 2 pixels as expected (...), left click
+  screen 3/4  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_CLIENT_CLICK button=272 x=320 y=200
-  screen 3/3  seen
+  screen 4/4  seen
   step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
   PASS
 ```
@@ -89,7 +95,7 @@ tests it prints nothing:
 
 | Line | When |
 |---|---|
-| `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0` | its first frame is on the screen |
+| `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer>` | its first frame is on the screen |
 | `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h>` | a frame showing a new window is on the screen |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | a frame showing the pointer where input moved it is on the screen |
 

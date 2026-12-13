@@ -4,15 +4,15 @@
 
 Der Desktop wird von unten nach oben gebaut, und jede Schicht wird durch das bewiesen, was den
 Bildschirm erreicht. Heute hat eQuanticOS einen eigenen Wayland-Compositor: Er zeigt das Fenster eines
-Clients, folgt dem Zeiger und reicht Klicks und Tasten an das Fenster darunter weiter. Vorerst zeichnet
-er in Software; GPU-Rendering kommt als Nächstes ([Roadmap](Roadmap-de)).
+Clients, folgt dem Zeiger und reicht Klicks und Tasten an das Fenster darunter weiter und zeichnet mit
+OpenGL ES über Mesa. Clients, die selbst mit der GPU zeichnen, kommen als Nächstes ([Roadmap](Roadmap-de)).
 
 ## Der Stack
 
 | Schicht | Komponente | Aufgabe |
 |---|---|---|
 | Display | KMS des Kernels, `virtio-gpu` in QEMU | Modi, Anschlüsse, die Puffer auf dem Bildschirm |
-| Zeichnen | pixman, in Dumb-Buffer | Software-Rendering, bis Mesa kommt |
+| Zeichnen | Mesa: GBM, EGL, OpenGL ES | Puffer, die das Display ausliest, und das Zeichnen hinein; vorerst softpipe darunter |
 | Eingabe | evdev, libevdev, mtdev, libinput | Tastaturen, Mäuse, Touchpads und Tablets |
 | Tastaturbelegungen | libxkbcommon, xkeyboard-config | Tastencodes in Symbole, in jedem Layout |
 | Seat | libseat (der eingebaute Backend von seatd) | Zugriff auf die Display- und Eingabegeräte |
@@ -31,11 +31,11 @@ zu besitzen macht das Designsystem eQuantic Glass zu mehr als einem Theme. Gebau
 
 Was er heute kann:
 
-- **Bildschirm.** Er nimmt das erste angeschlossene Display über libseat, setzt dessen bevorzugten
-  Modus und zeichnet jedes Bild mit pixman in einen aus einem kleinen Swapchain von Dumb-Buffern, der
-  durch einen atomaren Commit und danach durch Page Flips angezeigt wird. Ein Bild wartet auf das
-  Vblank des vorherigen, und die Clients erhalten ihre Frame-Callbacks, wenn es kommt. Damage-Tracking
-  zeichnet nur neu, was sich geändert hat.
+- **Bildschirm.** Er nimmt das erste angeschlossene Display über libseat und setzt dessen bevorzugten
+  Modus. GBM allokiert Puffer, die das Display auslesen kann, EGL und OpenGL ES zeichnen hinein, und
+  der `DrmCompositor` von Smithay führt den Swapchain, zeichnet nur neu, was sich geändert hat, und
+  flippt. Ein Bild wartet auf das Vblank des vorherigen, und die Clients erhalten ihre
+  Frame-Callbacks, wenn es kommt.
 - **Fenster.** wl_compositor, wl_shm, xdg-shell, wl_seat, wl_data_device und wl_output. Ein neues
   Fenster wird auf dem Bildschirm zentriert, nach vorn geholt und erhält die Tastatur. Ein Klick holt
   das Fenster unter dem Zeiger nach vorn und fokussiert es.
@@ -47,14 +47,18 @@ Er läuft als `eqos-compositor.service`, eine Unit mit `Type=notify`: systemd be
 gestartet, sobald sein erstes Bild auf dem Bildschirm ist, sodass ein Boot, der `running` erreicht,
 einen Desktop hat. Clients finden ihn unter `/run/equanticos-desktop/wayland-0`.
 
-Ohne Mesa gibt es kein GBM, daher wird der `DrmCompositor` von Smithay (der es braucht) noch nicht
-verwendet: Das Modul `screen.rs` des Compositors steuert die KMS-Oberfläche und den Swapchain selbst.
-Dieses Modul ist es, das der GPU-Weg ersetzt.
+Mesa wird vorerst nur mit softpipe gebaut. Auf einem Display, das kein GPU-Treiber beansprucht, etwa
+dem virtio-gpu von QEMU, fällt GBM auf `kms_swrast` zurück, das mit softpipe in Dumb-Buffer zeichnet:
+Der Compositor führt in jedem Test denselben OpenGL-ES-Weg aus wie später auf einer GPU. Der Zeiger
+wird ins Bild gezeichnet statt auf eine Cursor-Plane, weil der Screendump von QEMU die Cursor-Plane
+von virtio-gpu nicht zeigt und ein Test, der den Zeiger nicht sehen kann, ihn nicht beweisen kann.
 
 ## Der Beweis
 
-Der Test des Images `desktop` bedient den Compositor so, wie ein Mensch es täte, und liest jedes
-Ergebnis vom Bildschirm zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
+Der Test des Images `desktop` verlangt zuerst, dass der Compositor meldet, mit OpenGL ES zu zeichnen
+(`renderer=gles:softpipe` in QEMU): Er hat keinen anderen Renderer, und der Test stellt es sicher.
+Dann bedient er den Compositor so, wie ein Mensch es täte, und liest jedes Ergebnis vom Bildschirm
+zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
 
 1. `boot-check` startet `probe-client`, einen Wayland-Client, der ein 640x400-Fenster in eQuantic-Grün
    (`#80b85c`) zeigt und auf einen Klick wartet.
@@ -71,11 +75,13 @@ Ergebnis vom Bildschirm zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
 ```
 
 ```
-  screen 1/3  1280x800, 4 pixels as expected (...), pointer to 0.5,0.5
+          | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:softpipe
+  screen 1/4  seen
+  screen 2/4  1280x800, 4 pixels as expected (...), pointer to 0.5,0.5
           | EQUANTICOS_POINTER x=640 y=400
-  screen 2/3  1280x800, 2 pixels as expected (...), left click
+  screen 3/4  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_CLIENT_CLICK button=272 x=320 y=200
-  screen 3/3  seen
+  screen 4/4  seen
   step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
   PASS
 ```
@@ -92,7 +98,7 @@ prüft; außerhalb von Tests gibt er nichts aus:
 
 | Zeile | Wann |
 |---|---|
-| `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0` | sein erstes Bild ist auf dem Bildschirm |
+| `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer>` | sein erstes Bild ist auf dem Bildschirm |
 | `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h>` | ein Bild mit einem neuen Fenster ist auf dem Bildschirm |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | ein Bild mit dem Zeiger dort, wohin die Eingabe ihn bewegt hat, ist auf dem Bildschirm |
 

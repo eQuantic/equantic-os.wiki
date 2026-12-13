@@ -5,15 +5,16 @@
 Was **vor uns** liegt. Was das System bereits kann, ist auf den anderen Seiten dokumentiert, und was
 jeder Meilenstein gebracht hat, steht im [Changelog](Changelog-de).
 
-## Jetzt: GPU-Rendering (Meilenstein 6)
+## Jetzt: Clients auf der GPU (Meilenstein 6b)
 
-Der Compositor zeichnet heute in Software ([Grafik](Graphics-de)). Als Nächstes Mesa:
+Der Compositor zeichnet mit OpenGL ES über Mesa ([Grafik](Graphics-de)). Als Nächstes seine Clients:
 
-- **GBM und EGL**, damit der Compositor auf den `DrmCompositor` von Smithay mit einem GLES-Renderer
-  umsteigt und Clients mit der GPU zeichnen können (linux-dmabuf).
-- **llvmpipe** als Software-Fallback, sodass derselbe Weg in QEMU und auf einem Rechner ohne
-  unterstützte GPU läuft; **radeonsi** für AMD-Hardware.
-- **Ein Test**, der den Bildschirm weiterhin zurückliest, nun mit einem Client, der über EGL zeichnet.
+- **Die Wayland-Plattform von Mesa** (wayland, wayland-protocols), damit ein Client mit EGL in sein
+  eigenes Fenster zeichnen kann, und **linux-dmabuf** im Compositor, damit er diese Puffer ohne
+  Kopieren zeigt.
+- **llvmpipe**, der schnellere Software-Renderer von Mesa, als Fallback auf Rechnern ohne
+  unterstützte GPU; er braucht LLVM, aus dem Quellcode gebaut.
+- **Ein Test** mit einem Client, der über EGL zeichnet, vom Bildschirm zurückgelesen.
 
 ## Danach: der Desktop
 
@@ -28,8 +29,8 @@ Der Compositor zeichnet heute in Software ([Grafik](Graphics-de)). Als Nächstes
 
 - **Referenzhardware**: zuerst gängige Notebooks und PCs, zuerst AMD, um die Idee zu validieren; dann
   eine kleine, feste Liste, auf der die Qualität zugesagt wird.
-- **Echte GPU, WLAN, Audio und Energieverwaltung**: amdgpu mit seiner Firmware, dann der Rest, jeweils
-  mit einem Test auf der Hardware, die es unterstützt.
+- **Echte GPU, WLAN, Audio und Energieverwaltung**: amdgpu mit seiner Firmware und radeonsi von Mesa,
+  dann der Rest, jeweils mit einem Test auf der Hardware, die es unterstützt.
 - **Installation auf Disk**: von einem Live-Image auf eine interne Disk, und das Vergrößern der
   Root-Partition beim ersten Boot mit systemd-repart.
 

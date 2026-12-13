@@ -53,8 +53,9 @@ qu'a apporté chaque jalon et ce qui vient ensuite).
 ## État
 
 eQuanticOS démarre, se met à jour et revient en arrière dans QEMU aujourd'hui, et a son propre
-compositeur Wayland, qui affiche une fenêtre et suit le pointeur, en dessinant en logiciel. Il n'a pas
-encore de bureau que des gens utiliseraient : le rendu GPU, les polices et le shell viennent ensuite. Le
+compositeur Wayland, qui affiche une fenêtre et suit le pointeur, en dessinant avec OpenGL ES via Mesa.
+Il n'a pas encore de bureau que des gens utiliseraient : les clients sur le GPU, les polices et le shell
+viennent ensuite. Le
 [Changelog](Changelog-fr) liste ce qu'a apporté chaque jalon, et la [Roadmap](Roadmap-fr) ce qui vient
 ensuite, y compris le premier matériel de référence.
 

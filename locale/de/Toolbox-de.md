@@ -14,6 +14,7 @@ Ein Debian-trixie-Image, das nativ auf der Architektur des Hosts läuft (arm64 a
 | Cross-Compiler für x86_64 | `gcc-x86-64-linux-gnu`, `g++-x86-64-linux-gnu`, `binutils-x86-64-linux-gnu` |
 | Build-Systeme und ihre Werkzeuge | `build-essential`, `meson`, `ninja-build`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
 | Der Build von systemd | `python3-jinja2`, `python3-pyelftools`, `python3-pefile` |
+| Der Build von Mesa | `python3-mako`, `python3-yaml`, `python3-packaging` |
 | Image-Werkzeuge | `systemd-repart`, `systemd-standalone-sysusers`, `erofs-utils`, `e2fsprogs`, `dosfstools`, `mtools`, `fdisk` |
 | Booten | `qemu-system-x86`, `ovmf` |
 | Schlüssel und TLS | `gnupg`, `openssl` |
@@ -46,7 +47,7 @@ dasselbe ist.
 
 ## Stage 0
 
-Das GCC der Toolbox ist das von Debian, und `gcc-runtime` kopiert dessen `libgcc_s` in Images. Solange
+Das GCC der Toolbox ist das von Debian, und `gcc-runtime` kopiert dessen `libgcc_s` und `libstdc++` in Images. Solange
 GCC nicht ebenfalls aus dem Quellcode gebaut wird, ist die Version des Compilers Teil jedes Images: Die
 Debian-Version der Toolbox anzuheben heißt, alles neu zu bauen, wofür `FORGE_ABI` existiert.
 

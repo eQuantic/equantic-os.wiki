@@ -5,15 +5,15 @@
 What is **ahead**. What the system already does is documented on the other pages, and what each
 milestone brought is in the [Changelog](Changelog).
 
-## Now: GPU rendering (milestone 6)
+## Now: clients on the GPU (milestone 6b)
 
-The compositor draws in software today ([Graphics](Graphics)). Next, Mesa:
+The compositor draws with OpenGL ES through Mesa ([Graphics](Graphics)). Next, its clients:
 
-- **GBM and EGL**, so the compositor moves to Smithay's `DrmCompositor` with a GLES renderer, and
-  clients can draw with the GPU (linux-dmabuf).
-- **llvmpipe** as the software fallback, so the same path runs in QEMU and on a machine without a
-  supported GPU; **radeonsi** for AMD hardware.
-- **A test** that still reads the screen back, now with a client drawing through EGL.
+- **Mesa's Wayland platform** (wayland, wayland-protocols), so a client can draw with EGL into its
+  own window, and **linux-dmabuf** in the compositor, so it shows those buffers without copying them.
+- **llvmpipe**, Mesa's faster software renderer, as the fallback on machines without a supported
+  GPU; it needs LLVM, built from source.
+- **A test** with a client drawing through EGL, read back from the screen.
 
 ## Then: the desktop
 
@@ -28,8 +28,8 @@ The compositor draws in software today ([Graphics](Graphics)). Next, Mesa:
 
 - **Reference hardware**: common notebooks and PCs first, AMD first, to validate the idea; then a
   small, fixed list the quality is promised on.
-- **Real GPU, Wi-Fi, audio and power management**: amdgpu with its firmware, then the rest, each with
-  a test on the hardware it supports.
+- **Real GPU, Wi-Fi, audio and power management**: amdgpu with its firmware and Mesa's radeonsi,
+  then the rest, each with a test on the hardware it supports.
 - **Install to disk**: from a live image to an internal disk, and growing the root partition on first
   boot with systemd-repart.
 

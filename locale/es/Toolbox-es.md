@@ -15,6 +15,7 @@ Silicon), con:
 | Compiladores cruzados a x86_64 | `gcc-x86-64-linux-gnu`, `g++-x86-64-linux-gnu`, `binutils-x86-64-linux-gnu` |
 | Sistemas de build y sus herramientas | `build-essential`, `meson`, `ninja-build`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
 | El build de systemd | `python3-jinja2`, `python3-pyelftools`, `python3-pefile` |
+| El build de Mesa | `python3-mako`, `python3-yaml`, `python3-packaging` |
 | Herramientas de imagen | `systemd-repart`, `systemd-standalone-sysusers`, `erofs-utils`, `e2fsprogs`, `dosfstools`, `mtools`, `fdisk` |
 | Arranque | `qemu-system-x86`, `ovmf` |
 | Claves y TLS | `gnupg`, `openssl` |
@@ -48,7 +49,7 @@ pasando por los compiladores cruzados y el sysroot, así que el resultado es el 
 
 ## Stage 0
 
-El GCC de la toolbox es el de Debian, y `gcc-runtime` copia su `libgcc_s` en las imágenes. Hasta que
+El GCC de la toolbox es el de Debian, y `gcc-runtime` copia su `libgcc_s` y `libstdc++` en las imágenes. Hasta que
 GCC también se construya desde el código fuente, la versión del compilador forma parte de cada imagen:
 subir la release de Debian de la toolbox significa reconstruirlo todo, para lo cual existe `FORGE_ABI`.
 

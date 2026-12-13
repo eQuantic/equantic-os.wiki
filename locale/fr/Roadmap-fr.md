@@ -5,15 +5,16 @@
 Ce qui est **devant nous**. Ce que le système fait déjà est documenté dans les autres pages, et ce
 qu'a apporté chaque jalon est dans le [Changelog](Changelog-fr).
 
-## Maintenant : le rendu GPU (jalon 6)
+## Maintenant : les clients sur le GPU (jalon 6b)
 
-Le compositeur dessine en logiciel aujourd'hui ([Graphismes](Graphics-fr)). Ensuite, Mesa :
+Le compositeur dessine avec OpenGL ES via Mesa ([Graphismes](Graphics-fr)). Ensuite, ses clients :
 
-- **GBM et EGL**, pour que le compositeur passe au `DrmCompositor` de Smithay avec un moteur de rendu
-  GLES, et que les clients puissent dessiner avec le GPU (linux-dmabuf).
-- **llvmpipe** comme repli logiciel, pour que le même chemin tourne dans QEMU et sur une machine sans
-  GPU pris en charge ; **radeonsi** pour le matériel AMD.
-- **Un test** qui relit toujours l'écran, avec cette fois un client qui dessine via EGL.
+- **La plateforme Wayland de Mesa** (wayland, wayland-protocols), pour qu'un client puisse dessiner
+  avec EGL dans sa propre fenêtre, et **linux-dmabuf** dans le compositeur, pour qu'il affiche ces
+  buffers sans les copier.
+- **llvmpipe**, le moteur de rendu logiciel plus rapide de Mesa, comme repli sur les machines sans GPU
+  pris en charge ; il demande LLVM, construit à partir des sources.
+- **Un test** avec un client qui dessine via EGL, relu depuis l'écran.
 
 ## Ensuite : le bureau
 
@@ -28,8 +29,8 @@ Le compositeur dessine en logiciel aujourd'hui ([Graphismes](Graphics-fr)). Ensu
 
 - **Matériel de référence** : portables et PC courants d'abord, AMD d'abord, pour valider l'idée ; puis
   une petite liste fixe sur laquelle la qualité est promise.
-- **Vrai GPU, Wi-Fi, audio et gestion de l'énergie** : amdgpu avec son firmware, puis le reste, chacun
-  avec un test sur le matériel qu'il prend en charge.
+- **Vrai GPU, Wi-Fi, audio et gestion de l'énergie** : amdgpu avec son firmware et le radeonsi de Mesa,
+  puis le reste, chacun avec un test sur le matériel qu'il prend en charge.
 - **Installation sur disque** : d'une image live vers un disque interne, et agrandissement de la
   partition racine au premier démarrage avec systemd-repart.
 

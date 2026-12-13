@@ -6,6 +6,18 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 6a : dessiner avec OpenGL ES
+
+*13 décembre 2026* · [`ae50e3d`](https://github.com/eQuantic/equantic-os/commit/ae50e3d)
+
+Le compositeur dessine avec OpenGL ES via Mesa 26.3.2 : GBM alloue les buffers que l'affichage
+balaie, EGL et le `GlesRenderer` de Smithay dessinent dedans, et le `DrmCompositor` de Smithay les
+affiche. Mesa est construit avec softpipe seulement, donc sur le virtio-gpu de QEMU GBM se rabat sur
+`kms_swrast` et le même chemin tourne dans chaque test. Le compositeur signale son moteur de rendu, et
+le test `desktop` exige `renderer=gles:` avant de relire la fenêtre, le pointeur et le clic comme
+avant ; les couleurs sortent exactes. `gcc-runtime` livre désormais aussi `libstdc++`, et pixman est
+parti avec le rendu logiciel. Voir [Graphismes](Graphics-fr).
+
 ## Jalon 5b : notre propre compositeur
 
 *13 décembre 2026* · [`07341ba`](https://github.com/eQuantic/equantic-os/commit/07341ba)

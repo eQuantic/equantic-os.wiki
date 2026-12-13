@@ -52,8 +52,8 @@ Architektur, forge und der Build-Container), **Referenz** (jeder Befehl und jede
 ## Status
 
 eQuanticOS bootet, aktualisiert und rollt heute in QEMU zurück und hat einen eigenen Wayland-Compositor,
-der ein Fenster zeigt und dem Zeiger folgt, in Software gezeichnet. Einen Desktop, den man benutzen
-würde, hat es noch nicht: GPU-Rendering, Schriften und die Shell kommen als Nächstes. Das
+der ein Fenster zeigt und dem Zeiger folgt, mit OpenGL ES über Mesa gezeichnet. Einen Desktop, den
+man benutzen würde, hat es noch nicht: Clients auf der GPU, Schriften und die Shell kommen als Nächstes. Das
 [Changelog](Changelog-de) listet auf, was jeder Meilenstein gebracht hat, und die
 [Roadmap](Roadmap-de), was als Nächstes kommt, einschließlich der ersten Referenzhardware.
 

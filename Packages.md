@@ -13,7 +13,7 @@ each recipe's `[source]` is the authority; this page gathers them.
 | `linux-headers` | 7.3.8 | kernel headers for glibc and everything above it | kernel.org's signed `sha256sums.asc` |
 | `linux` | 7.3.8 | the kernel: x86_64 defconfig, `kvm_guest.config` and `equanticos.config` | kernel.org's signed `sha256sums.asc` |
 | `glibc` | 2.44 | the C library and the dynamic loader | the same sha256 on two GNU mirrors |
-| `gcc-runtime` | toolbox | `libgcc_s`, copied from the toolbox's compiler ([stage 0](Toolbox#stage-0)) | not downloaded |
+| `gcc-runtime` | toolbox | `libgcc_s` and `libstdc++`, copied from the toolbox's compiler ([stage 0](Toolbox#stage-0)) | not downloaded |
 | `busybox` | 1.38.0 | the shell and small tools, until each is replaced | busybox.net's published sha256 |
 | `util-linux` | 2.42.4 | libmount, libblkid, libuuid, libfdisk (libraries only, for now) | kernel.org's signed `sha256sums.asc` |
 | `systemd` | 262.2 | init, udev, networkd, resolved, sysupdate, systemd-boot, ukify | GitHub's tag archive; no published checksum, the same on two downloads |
@@ -43,8 +43,8 @@ each recipe's `[source]` is the authority; this page gathers them.
 
 | Recipe | Version | For | Source verified by |
 |---|---|---|---|
-| `libdrm` | 2.4.134 | kernel modesetting (core library only); in no image yet, it waits for Mesa | signature by Simon Ser, the maintainer |
-| `pixman` | 0.46.4 | software rendering for the compositor | sha512 signed by Matt Turner |
+| `libdrm` | 2.4.134 | kernel modesetting, for Mesa (core library only) | signature by Simon Ser, the maintainer |
+| `mesa` | 26.3.2 | GBM, EGL and OpenGL ES, with softpipe (and `kms_swrast` on displays no GPU driver claims) | signature by Dylan Baker, Mesa's release manager |
 | `libevdev` | 1.14.0 | evdev devices for libinput | signature by Peter Hutterer |
 | `mtdev` | 1.1.7 | multitouch protocol A devices for libinput | no checksum published; the same sha256 on bitmath.org and Debian's copy |
 | `libinput` | 1.32.0 | keyboards, mice, touchpads, tablets | signed git tag by Peter Hutterer; the archive holds the tagged tree |
@@ -73,8 +73,8 @@ recipe fails if Kconfig drops any of its options:
 
 In order of preference:
 
-1. A checksum the project publishes and signs (kernel.org's `sha256sums.asc`, pixman's signed
-   sha512).
+1. A checksum the project publishes and signs (kernel.org's `sha256sums.asc`, for the kernel and
+   util-linux).
 2. A checksum the project publishes on its site (busybox, zlib, OpenSSL, gnupg.org's SHA1 list): the
    tarball must match it, and its sha256 is pinned.
 3. A detached signature by a maintainer, checked with their key.

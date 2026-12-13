@@ -49,8 +49,8 @@ what comes next).
 ## Status
 
 eQuanticOS boots, updates and rolls back in QEMU today, and has its own Wayland compositor, which
-shows a window and follows the pointer, drawing in software. It does not yet have a desktop people
-would use: GPU rendering, fonts and the shell come next. The [Changelog](Changelog) lists what each
+shows a window and follows the pointer, drawing with OpenGL ES through Mesa. It does not yet have a
+desktop people would use: clients on the GPU, fonts and the shell come next. The [Changelog](Changelog) lists what each
 milestone brought, and the [Roadmap](Roadmap) what comes next, including the first reference
 hardware.
 

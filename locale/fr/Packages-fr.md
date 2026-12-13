@@ -13,7 +13,7 @@ du `[source]` de chaque recette fait foi ; cette page les rassemble.
 | `linux-headers` | 7.3.8 | en-têtes du kernel pour glibc et tout ce qui est au-dessus | le `sha256sums.asc` signé de kernel.org |
 | `linux` | 7.3.8 | le kernel : defconfig x86_64, `kvm_guest.config` et `equanticos.config` | le `sha256sums.asc` signé de kernel.org |
 | `glibc` | 2.44 | la bibliothèque C et le chargeur dynamique | le même sha256 sur deux miroirs GNU |
-| `gcc-runtime` | toolbox | `libgcc_s`, copié depuis le compilateur de la toolbox ([stage 0](Toolbox-fr#stage-0)) | non téléchargé |
+| `gcc-runtime` | toolbox | `libgcc_s` et `libstdc++`, copiés depuis le compilateur de la toolbox ([stage 0](Toolbox-fr#stage-0)) | non téléchargé |
 | `busybox` | 1.38.0 | le shell et de petits outils, jusqu'à ce que chacun soit remplacé | le sha256 publié par busybox.net |
 | `util-linux` | 2.42.4 | libmount, libblkid, libuuid, libfdisk (bibliothèques uniquement, pour l'instant) | le `sha256sums.asc` signé de kernel.org |
 | `systemd` | 262.2 | init, udev, networkd, resolved, sysupdate, systemd-boot, ukify | l'archive de tag de GitHub ; pas de checksum publié, le même sur deux téléchargements |
@@ -43,8 +43,8 @@ du `[source]` de chaque recette fait foi ; cette page les rassemble.
 
 | Recette | Version | Sert à | Source vérifiée par |
 |---|---|---|---|
-| `libdrm` | 2.4.134 | kernel modesetting (bibliothèque de base uniquement) ; dans aucune image pour l'instant, elle attend Mesa | signature de Simon Ser, le mainteneur |
-| `pixman` | 0.46.4 | rendu logiciel pour le compositeur | sha512 signé par Matt Turner |
+| `libdrm` | 2.4.134 | kernel modesetting, pour Mesa (bibliothèque de base uniquement) | signature de Simon Ser, le mainteneur |
+| `mesa` | 26.3.2 | GBM, EGL et OpenGL ES, avec softpipe (et `kms_swrast` sur les affichages qu'aucun pilote GPU ne prend en charge) | signature de Dylan Baker, release manager de Mesa |
 | `libevdev` | 1.14.0 | périphériques evdev pour libinput | signature de Peter Hutterer |
 | `mtdev` | 1.1.7 | périphériques multitouch du protocole A pour libinput | aucun checksum publié ; le même sha256 sur bitmath.org et dans la copie de Debian |
 | `libinput` | 1.32.0 | claviers, souris, touchpads, tablettes | tag git signé par Peter Hutterer ; l'archive contient l'arbre du tag |
@@ -73,8 +73,8 @@ recette échoue si Kconfig abandonne l'une de ses options :
 
 Par ordre de préférence :
 
-1. Un checksum que le projet publie et signe (le `sha256sums.asc` de kernel.org, le sha512 signé de
-   pixman).
+1. Un checksum que le projet publie et signe (le `sha256sums.asc` de kernel.org, pour le kernel et
+   util-linux).
 2. Un checksum que le projet publie sur son site (busybox, zlib, OpenSSL, la liste SHA1 de gnupg.org) :
    le tarball doit lui correspondre, et son sha256 est épinglé.
 3. Une signature détachée d'un mainteneur, vérifiée avec sa clé.

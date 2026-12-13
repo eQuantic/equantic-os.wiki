@@ -4,15 +4,15 @@
 
 O desktop está sendo construído de baixo para cima, e cada camada é provada pelo que chega à tela.
 Hoje o eQuanticOS tem o seu próprio compositor Wayland: ele mostra a janela de um cliente, acompanha o
-ponteiro e repassa cliques e teclas para a janela que está embaixo dele. Por enquanto ele desenha por
-software; a renderização por GPU é a próxima etapa ([Roadmap](Roadmap-pt-BR)).
+ponteiro e repassa cliques e teclas para a janela que está embaixo dele, e desenha com OpenGL ES pelo
+Mesa. Os clientes que desenham com a GPU por conta própria vêm a seguir ([Roadmap](Roadmap-pt-BR)).
 
 ## A pilha
 
 | Camada | Componente | Papel |
 |---|---|---|
 | Vídeo | o KMS do kernel, `virtio-gpu` no QEMU | modos, conectores, os buffers na tela |
-| Desenho | pixman, em dumb buffers | renderização por software, até o Mesa |
+| Desenho | Mesa: GBM, EGL, OpenGL ES | buffers que o vídeo exibe, e o desenho neles; softpipe por baixo, por enquanto |
 | Entrada | evdev, libevdev, mtdev, libinput | teclados, mouses, touchpads e tablets |
 | Mapas de teclado | libxkbcommon, xkeyboard-config | códigos de tecla em símbolos, em todos os layouts |
 | Seat | libseat (o backend embutido do seatd) | acesso aos dispositivos de vídeo e de entrada |
@@ -31,10 +31,10 @@ compila para x86_64 o workspace Cargo `desktop/` deste repositório.
 
 O que ele faz hoje:
 
-- **Tela.** Pega o primeiro vídeo conectado pelo libseat, define o seu modo preferido e desenha cada
-  quadro com pixman em um de um pequeno swapchain de dumb buffers, exibido por um commit atômico e
-  depois por page flips. Um quadro espera o vblank do anterior, e os clientes recebem os seus
-  callbacks de quadro quando ele chega. O rastreamento de dano redesenha só o que mudou.
+- **Tela.** Pega o primeiro vídeo conectado pelo libseat e define o seu modo preferido. O GBM aloca
+  buffers que o vídeo pode exibir, o EGL e o OpenGL ES desenham neles, e o `DrmCompositor` do Smithay
+  mantém o swapchain, redesenha só o que mudou e faz o flip. Um quadro espera o vblank do anterior, e
+  os clientes recebem os seus callbacks de quadro quando ele chega.
 - **Janelas.** wl_compositor, wl_shm, xdg-shell, wl_seat, wl_data_device e wl_output. Uma janela nova
   é centralizada na tela, levada para a frente e recebe o teclado. Um clique leva para a frente a
   janela que está sob o ponteiro e dá o foco a ela.
@@ -46,14 +46,18 @@ Ele roda como `eqos-compositor.service`, uma unit `Type=notify`: o systemd consi
 iniciou quando o seu primeiro quadro está na tela, então um boot que chega a `running` tem um
 desktop. Os clientes o encontram em `/run/equanticos-desktop/wayland-0`.
 
-Sem o Mesa não há GBM, então o `DrmCompositor` do Smithay (que precisa dele) ainda não é usado: o
-`screen.rs` do compositor controla por conta própria a superfície KMS e o swapchain. Esse módulo é o
-que o caminho por GPU substitui.
+O Mesa é construído só com softpipe, por enquanto. Em um vídeo que nenhum driver de GPU reivindica, o
+virtio-gpu do QEMU por exemplo, o GBM recorre ao `kms_swrast`, que desenha com softpipe em dumb
+buffers: o compositor roda o mesmo caminho OpenGL ES em todos os testes que rodará em uma GPU. O
+ponteiro é desenhado no próprio quadro, e não em um plano de cursor, porque o screendump do QEMU não
+mostra o plano de cursor do virtio-gpu, e um teste que não vê o ponteiro não consegue prová-lo.
 
 ## A prova
 
-O teste da imagem `desktop` conduz o compositor do jeito que uma pessoa faria, e lê cada resultado de
-volta a partir da tela ([Testes](Testing-pt-BR#verificando-a-tela)):
+O teste da imagem `desktop` primeiro exige que o compositor informe que desenha com OpenGL ES
+(`renderer=gles:softpipe` no QEMU): ele não tem outro renderer, e o teste garante isso. Depois conduz
+o compositor do jeito que uma pessoa faria, e lê cada resultado de volta a partir da tela
+([Testes](Testing-pt-BR#verificando-a-tela)):
 
 1. O `boot-check` inicia o `probe-client`, um cliente Wayland que mostra uma janela de 640x400 em
    verde eQuantic (`#80b85c`) e espera por um clique.
@@ -70,11 +74,13 @@ volta a partir da tela ([Testes](Testing-pt-BR#verificando-a-tela)):
 ```
 
 ```
-  screen 1/3  1280x800, 4 pixels as expected (...), pointer to 0.5,0.5
+          | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:softpipe
+  screen 1/4  seen
+  screen 2/4  1280x800, 4 pixels as expected (...), pointer to 0.5,0.5
           | EQUANTICOS_POINTER x=640 y=400
-  screen 2/3  1280x800, 2 pixels as expected (...), left click
+  screen 3/4  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_CLIENT_CLICK button=272 x=320 y=200
-  screen 3/3  seen
+  screen 4/4  seen
   step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
   PASS
 ```
@@ -91,7 +97,7 @@ verifica; fora dos testes, não imprime nada:
 
 | Linha | Quando |
 |---|---|
-| `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0` | o seu primeiro quadro está na tela |
+| `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer>` | o seu primeiro quadro está na tela |
 | `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h>` | um quadro que mostra uma janela nova está na tela |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | um quadro que mostra o ponteiro onde a entrada o moveu está na tela |
 

@@ -6,6 +6,18 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 6a: desenhando com OpenGL ES
+
+*13 de dezembro de 2026* · [`ae50e3d`](https://github.com/eQuantic/equantic-os/commit/ae50e3d)
+
+O compositor desenha com OpenGL ES pelo Mesa 26.3.2: o GBM aloca os buffers que o vídeo exibe, o EGL
+e o `GlesRenderer` do Smithay desenham neles, e o `DrmCompositor` do Smithay os exibe por flip. O
+Mesa é construído só com softpipe, então no virtio-gpu do QEMU o GBM recorre ao `kms_swrast` e o mesmo
+caminho roda em todos os testes. O compositor informa o seu renderer, e o teste `desktop` exige
+`renderer=gles:` antes de ler de volta a janela, o ponteiro e o clique como antes; as cores saem
+exatas. O `gcc-runtime` agora também traz o `libstdc++`, e o pixman saiu junto com o renderer por
+software. Veja [Gráficos](Graphics-pt-BR).
+
 ## Marco 5b: o nosso compositor
 
 *13 de dezembro de 2026* · [`07341ba`](https://github.com/eQuantic/equantic-os/commit/07341ba)

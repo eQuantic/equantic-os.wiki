@@ -6,6 +6,18 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 6a: dibujar con OpenGL ES
+
+*13 de diciembre de 2026* · [`ae50e3d`](https://github.com/eQuantic/equantic-os/commit/ae50e3d)
+
+El compositor dibuja con OpenGL ES mediante Mesa 26.3.2: GBM reserva los buffers que la pantalla
+muestra, EGL y el `GlesRenderer` de Smithay dibujan en ellos, y el `DrmCompositor` de Smithay los
+presenta. Mesa se construye solo con softpipe, así que en el virtio-gpu de QEMU GBM recurre a
+`kms_swrast` y el mismo camino corre en todas las pruebas. El compositor informa de su renderer, y la
+prueba `desktop` exige `renderer=gles:` antes de leer de vuelta la ventana, el puntero y el clic como
+antes; los colores salen exactos. `gcc-runtime` ahora incluye también `libstdc++`, y pixman se fue con
+el renderer por software. Véase [Gráficos](Graphics-es).
+
 ## Hito 5b: nuestro propio compositor
 
 *13 de diciembre de 2026* · [`07341ba`](https://github.com/eQuantic/equantic-os/commit/07341ba)

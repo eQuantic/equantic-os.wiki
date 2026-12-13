@@ -6,6 +6,18 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 6a: Zeichnen mit OpenGL ES
+
+*13. Dezember 2026* · [`ae50e3d`](https://github.com/eQuantic/equantic-os/commit/ae50e3d)
+
+Der Compositor zeichnet mit OpenGL ES über Mesa 26.3.2: GBM allokiert die Puffer, die das Display
+ausliest, EGL und der `GlesRenderer` von Smithay zeichnen hinein, und der `DrmCompositor` von Smithay
+flippt sie. Mesa wird nur mit softpipe gebaut, daher fällt GBM auf dem virtio-gpu von QEMU auf
+`kms_swrast` zurück, und derselbe Weg läuft in jedem Test. Der Compositor meldet seinen Renderer, und
+der Test `desktop` verlangt `renderer=gles:`, bevor er wie zuvor das Fenster, den Zeiger und den Klick
+zurückliest; die Farben stimmen exakt. `gcc-runtime` liefert nun auch `libstdc++` aus, und pixman ging
+mit dem Software-Renderer. Siehe [Grafik](Graphics-de).
+
 ## Meilenstein 5b: unser eigener Compositor
 
 *13. Dezember 2026* · [`07341ba`](https://github.com/eQuantic/equantic-os/commit/07341ba)

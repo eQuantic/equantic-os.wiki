@@ -49,7 +49,7 @@ recipes/   ──forge build──▶  out/pkgs/*.tar.zst  ──forge image─�
 | Init and services | systemd 262 | [Boot Process](BootProcess) |
 | Updates | systemd-sysupdate, signed manifests, boot counting | [Updates and Rollback](Updates) |
 | Network | systemd-networkd, systemd-resolved, curl and OpenSSL | [Network and Trust](NetworkAndTrust) |
-| Display and input | KMS, libinput, xkbcommon, libseat; `eqos-compositor`, our own, in Rust | [Graphics](Graphics) |
+| Display and input | KMS, Mesa (GBM, EGL, OpenGL ES), libinput, xkbcommon, libseat; `eqos-compositor`, our own, in Rust | [Graphics](Graphics) |
 
 ## Principles
 
@@ -78,8 +78,8 @@ libinput), we build it from source and configure it, and do not fork it.
 
 Two things still come from the toolbox rather than from recipes:
 
-- **The compiler.** The cross GCC is Debian's, and `gcc-runtime` copies its `libgcc_s` into the image
-  instead of building it.
+- **The compiler.** The cross GCC is Debian's, and `gcc-runtime` copies its `libgcc_s` and
+  `libstdc++` into the image instead of building them.
 - **The image tools.** systemd-repart, mkfs.erofs, mkfs.ext4, mkfs.vfat and systemd-sysusers write
   filesystems on the build machine. None of them ships in the image.
 

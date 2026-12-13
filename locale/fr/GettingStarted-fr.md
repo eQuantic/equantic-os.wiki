@@ -54,7 +54,7 @@ ou quelque chose dont il dépend change ([comment cela est décidé](Recipes-fr#
 | `minimal` | un script shell busybox comme PID 1, depuis un initramfs | kernel, glibc, busybox |
 | `base` | systemd comme PID 1, depuis un initramfs | ajoute util-linux et systemd |
 | `disk` | un disque GPT via UEFI, avec des slots `/usr` A/B, puis les scénarios de mise à jour | ajoute TLS, curl, GnuPG ; environ 5 minutes de démarrages |
-| `desktop` | `base` plus le compositeur et un client Wayland, pilotés au pointeur et vérifiés sur l'écran | ajoute pixman, libinput, xkbcommon, seatd et le compositeur (Rust) |
+| `desktop` | `base` plus le compositeur et un client Wayland, pilotés au pointeur et vérifiés sur l'écran | ajoute Mesa, libinput, xkbcommon, seatd et le compositeur (Rust) |
 
 ```bash
 ./eqos test base
