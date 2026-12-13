@@ -5,25 +5,18 @@
 What is **ahead**. What the system already does is documented on the other pages, and what each
 milestone brought is in the [Changelog](Changelog).
 
-## Now: the compositor (milestone 5b)
+## Now: GPU rendering (milestone 6)
 
-eQuanticOS's own Wayland compositor, in Rust on [Smithay](https://github.com/Smithay/smithay). The
-first step is a compositor that runs on the bare kernel interfaces and is proved end to end in a test
-boot:
+The compositor draws in software today ([Graphics](Graphics)). Next, Mesa:
 
-- the display through KMS, drawn in software with pixman on dumb buffers;
-- input through libinput, keymaps through xkbcommon and xkeyboard-config, devices through libseat;
-- a real Wayland client drawing a window;
-- a test that reads the window back from the screen, moves the pointer and clicks through QEMU, and
-  checks that the cursor moved and the click reached the client.
-
-The libraries under it are already built: pixman, libevdev, mtdev, libinput, libxkbcommon,
-xkeyboard-config and seatd. forge is gaining Rust recipes, cross-compiled against the target's
-standard library.
+- **GBM and EGL**, so the compositor moves to Smithay's `DrmCompositor` with a GLES renderer, and
+  clients can draw with the GPU (linux-dmabuf).
+- **llvmpipe** as the software fallback, so the same path runs in QEMU and on a machine without a
+  supported GPU; **radeonsi** for AMD hardware.
+- **A test** that still reads the screen back, now with a client drawing through EGL.
 
 ## Then: the desktop
 
-- **GPU rendering**: Mesa, with radeonsi for AMD hardware and llvmpipe as the software fallback.
 - **Fonts and text**: FreeType, HarfBuzz, fontconfig.
 - **D-Bus and logind**: sessions, seats and the services desktops expect.
 - **The shell**: the eQuantic Glass design system applied to the compositor, panels, launcher and

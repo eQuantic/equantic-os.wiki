@@ -43,8 +43,15 @@ each recipe's `[source]` is the authority; this page gathers them.
 
 | Recipe | Version | For | Source verified by |
 |---|---|---|---|
-| `libdrm` | 2.4.134 | kernel modesetting (core library only) | signature by Simon Ser, the maintainer |
-| `eqos-kms-probe` | 1 | the KMS proof ([Graphics](Graphics)) | built from the recipe's folder |
+| `libdrm` | 2.4.134 | kernel modesetting (core library only); in no image yet, it waits for Mesa | signature by Simon Ser, the maintainer |
+| `pixman` | 0.46.4 | software rendering for the compositor | sha512 signed by Matt Turner |
+| `libevdev` | 1.14.0 | evdev devices for libinput | signature by Peter Hutterer |
+| `mtdev` | 1.1.7 | multitouch protocol A devices for libinput | no checksum published; the same sha256 on bitmath.org and Debian's copy |
+| `libinput` | 1.32.0 | keyboards, mice, touchpads, tablets | signed git tag by Peter Hutterer; the archive holds the tagged tree |
+| `libxkbcommon` | 1.13.1 | keymaps | unsigned tag; the archive's tree matched Debian's `orig` tarball |
+| `xkeyboard-config` | 2.48 | the keyboard layouts libxkbcommon reads | signature by Sergey Udaltsov |
+| `seatd` | 0.9.3 | libseat, with its builtin backend | unsigned tag; the same commit on sr.ht and the GitHub mirror, and the archive holds its tree |
+| `eqos-desktop` | 0.1.0 | `eqos-compositor` and `probe-client` ([Graphics](Graphics)) | built from `desktop/` in this repository; crates pinned by `Cargo.lock` |
 
 ## Kernel configuration
 
@@ -60,6 +67,7 @@ recipe fails if Kconfig drops any of its options:
 | disk boot | `EFI_PARTITION`, `EFIVAR_FS`, `VFAT_FS`, `NLS_CODEPAGE_437`, `NLS_ISO8859_1`, `EXT4_FS`, `EROFS_FS`, `BLK_DEV_NVME`, `SATA_AHCI` |
 | systemd credentials over SMBIOS | `DMI_SYSFS` |
 | graphics | `DRM`, `DRM_VIRTIO_GPU` |
+| input | `INPUT_EVDEV`, `VIRTIO_INPUT` |
 
 ## How a checksum is chosen
 

@@ -37,6 +37,7 @@ sha256 = "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
 | `depends` | les recettes dont ce build compile et lie les paquets |
 | `build` | un script bash, exécuté avec `-e -u -o pipefail` : la première commande qui échoue fait échouer le build |
 | `[source]` | ce qu'il faut télécharger : `url`, `sha256`, et éventuellement `file` et `unpack` |
+| `local` | à la place de `[source]` : un dossier de ce dépôt à construire, p. ex. `"desktop"` |
 
 `build` va **avant** `[source]` : en TOML, tout ce qui suit un en-tête de table appartient à cette
 table.
@@ -51,9 +52,11 @@ retiré, de sorte que le script démarre là où se trouve `./configure` ou `mes
   tags GitHub s'appellent toutes `v<version>.tar.gz`.
 - `unpack = false` copie un fichier unique au lieu de le décompresser (`ca-certificates` est un seul
   `.pem`).
-- Pas de `[source]` du tout : c'est une recette qui ne construit qu'à partir de son propre dossier.
-  `filesystem` crée la disposition racine, et `eqos-kms-probe` compile un fichier C conservé à côté de
-  sa recette.
+- `local = "<dossier>"` construit du code conservé dans ce dépôt plutôt que téléchargé : le dossier est
+  copié comme source (sans `target/`), et chacun de ses fichiers fait partie de la
+  [clé](#la-clé-de-build). `eqos-desktop` construit ainsi le workspace Cargo `desktop/`.
+- Ni `[source]` ni `local` : c'est une recette qui ne construit qu'à partir de son propre dossier.
+  `filesystem` crée la disposition racine à partir de rien.
 
 Le commentaire au-dessus de `[source]` dit d'où vient le checksum. C'est une règle, pas une habitude :
 un sha256 pris dans le checksum signé ou publié du projet, ou, quand le projet n'en publie aucun,
@@ -85,6 +88,11 @@ optionnels orientent un système de build vers la cible et le sysroot :
   pkg-config pointé sur le sysroot uniquement, et `HOST_ARGS` pour autotools (`--host`,
   `--prefix=/usr`, `--libdir=/usr/lib`, `--sbindir=/usr/bin`...).
 - `meson setup build --cross-file "$MESON_CROSS_FILE"` fait de même pour meson.
+- Pour Rust, `TOOLCHAIN_ENV` définit aussi `CARGO_BUILD_TARGET=x86_64-unknown-linux-gnu`, le gcc croisé
+  comme éditeur de liens avec `--sysroot`, `CARGO_TARGET_DIR` dans le dossier de travail du build et
+  `PKG_CONFIG_ALLOW_CROSS=1`, de sorte que `cargo build --release --locked` construise pour la cible et
+  lie contre le sysroot. Les crates viennent de crates.io telles que `Cargo.lock` les épingle, chacune
+  vérifiée par cargo contre son sha256.
 
 Ils sont optionnels parce que certains builds ont aussi besoin du compilateur propre à la machine de
 build : les outils hôtes du kernel, par exemple, doivent trouver les bibliothèques de la toolbox.
@@ -115,7 +123,7 @@ installez plutôt dans `/usr/bin` et `/usr/lib` (`HOST_ARGS` le dit déjà à au
 
 Un paquet est stocké sous `out/pkgs/<name>-<key>.tar.zst`. La clé est un sha256 de :
 
-- chaque fichier du dossier de la recette (sauf `.DS_Store`),
+- chaque fichier du dossier de la recette et de son dossier `local` (sauf `.DS_Store` et `target/`),
 - les clés de ses dépendances,
 - `FORGE_ABI`, une constante de forge incrémentée quand l'environnement de build change d'une manière
   que les recettes ne peuvent pas voir.
@@ -126,7 +134,7 @@ qui en dépend, et rien d'autre.
 ## Écrire une nouvelle recette
 
 1. Copiez une recette qui utilise le même système de build : `xz` (autotools), `libdrm` (meson), `zlib`
-   (configure simple), `eqos-kms-probe` (un fichier à nous).
+   (configure simple), `eqos-desktop` (Rust, depuis ce dépôt).
 2. Épinglez la source. Téléchargez-la, trouvez le checksum ou la signature publiés par le projet, et
    écrivez dans le commentaire comment vous l'avez vérifiée.
 3. Installez uniquement dans `/usr`, sans bibliothèques statiques ni documentation (`strip_dev` dans

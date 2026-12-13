@@ -43,8 +43,15 @@ Kommentar über dem `[source]` jedes Rezepts; diese Seite fasst sie zusammen.
 
 | Rezept | Version | Wofür | Quelle verifiziert durch |
 |---|---|---|---|
-| `libdrm` | 2.4.134 | Kernel-Modesetting (nur die Kernbibliothek) | Signatur von Simon Ser, dem Maintainer |
-| `eqos-kms-probe` | 1 | der KMS-Beweis ([Grafik](Graphics-de)) | aus dem Ordner des Rezepts gebaut |
+| `libdrm` | 2.4.134 | Kernel-Modesetting (nur die Kernbibliothek); in keinem Image, es wartet auf Mesa | Signatur von Simon Ser, dem Maintainer |
+| `pixman` | 0.46.4 | Software-Rendering für den Compositor | sha512, signiert von Matt Turner |
+| `libevdev` | 1.14.0 | evdev-Geräte für libinput | Signatur von Peter Hutterer |
+| `mtdev` | 1.1.7 | Multitouch-Protokoll-A-Geräte für libinput | keine Checksumme veröffentlicht; dasselbe sha256 auf bitmath.org und in der Kopie von Debian |
+| `libinput` | 1.32.0 | Tastaturen, Mäuse, Touchpads, Tablets | signierter Git-Tag von Peter Hutterer; das Archiv enthält den getaggten Baum |
+| `libxkbcommon` | 1.13.1 | Tastaturbelegungen | unsignierter Tag; der Baum des Archivs stimmte mit dem `orig`-Tarball von Debian überein |
+| `xkeyboard-config` | 2.48 | die Tastaturlayouts, die libxkbcommon liest | Signatur von Sergey Udaltsov |
+| `seatd` | 0.9.3 | libseat, mit seinem eingebauten Backend | unsignierter Tag; derselbe Commit auf sr.ht und im GitHub-Mirror, und das Archiv enthält seinen Baum |
+| `eqos-desktop` | 0.1.0 | `eqos-compositor` und `probe-client` ([Grafik](Graphics-de)) | aus `desktop/` in diesem Repository gebaut; Crates durch `Cargo.lock` festgelegt |
 
 ## Kernel-Konfiguration
 
@@ -60,6 +67,7 @@ Rezept scheitert, wenn Kconfig eine ihrer Optionen verwirft:
 | Disk-Boot | `EFI_PARTITION`, `EFIVAR_FS`, `VFAT_FS`, `NLS_CODEPAGE_437`, `NLS_ISO8859_1`, `EXT4_FS`, `EROFS_FS`, `BLK_DEV_NVME`, `SATA_AHCI` |
 | systemd-Credentials über SMBIOS | `DMI_SYSFS` |
 | Grafik | `DRM`, `DRM_VIRTIO_GPU` |
+| Eingabe | `INPUT_EVDEV`, `VIRTIO_INPUT` |
 
 ## Wie eine Checksumme gewählt wird
 

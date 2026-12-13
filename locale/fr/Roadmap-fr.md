@@ -5,25 +5,18 @@
 Ce qui est **devant nous**. Ce que le système fait déjà est documenté dans les autres pages, et ce
 qu'a apporté chaque jalon est dans le [Changelog](Changelog-fr).
 
-## Maintenant : le compositeur (jalon 5b)
+## Maintenant : le rendu GPU (jalon 6)
 
-Le compositeur Wayland propre à eQuanticOS, en Rust sur [Smithay](https://github.com/Smithay/smithay).
-La première étape est un compositeur qui tourne sur les interfaces brutes du kernel et qui est prouvé de
-bout en bout dans un démarrage de test :
+Le compositeur dessine en logiciel aujourd'hui ([Graphismes](Graphics-fr)). Ensuite, Mesa :
 
-- l'affichage via KMS, dessiné en logiciel avec pixman sur des dumb buffers ;
-- l'entrée via libinput, les keymaps via xkbcommon et xkeyboard-config, les périphériques via libseat ;
-- un vrai client Wayland qui dessine une fenêtre ;
-- un test qui relit la fenêtre depuis l'écran, déplace le pointeur et clique via QEMU, et vérifie que le
-  curseur a bougé et que le clic a atteint le client.
-
-Les bibliothèques en dessous sont déjà construites : pixman, libevdev, mtdev, libinput, libxkbcommon,
-xkeyboard-config et seatd. forge gagne des recettes Rust, compilées en croisé contre la bibliothèque
-standard de la cible.
+- **GBM et EGL**, pour que le compositeur passe au `DrmCompositor` de Smithay avec un moteur de rendu
+  GLES, et que les clients puissent dessiner avec le GPU (linux-dmabuf).
+- **llvmpipe** comme repli logiciel, pour que le même chemin tourne dans QEMU et sur une machine sans
+  GPU pris en charge ; **radeonsi** pour le matériel AMD.
+- **Un test** qui relit toujours l'écran, avec cette fois un client qui dessine via EGL.
 
 ## Ensuite : le bureau
 
-- **Rendu GPU** : Mesa, avec radeonsi pour le matériel AMD et llvmpipe comme repli logiciel.
 - **Polices et texte** : FreeType, HarfBuzz, fontconfig.
 - **D-Bus et logind** : sessions, seats et les services qu'attendent les bureaux.
 - **Le shell** : le design system eQuantic Glass appliqué au compositeur, aux panneaux, au lanceur et

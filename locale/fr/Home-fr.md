@@ -52,8 +52,9 @@ qu'a apporté chaque jalon et ce qui vient ensuite).
 
 ## État
 
-eQuanticOS démarre, se met à jour et revient en arrière dans QEMU aujourd'hui, et dessine sur un écran
-via le modesetting du kernel. Il n'a pas encore de bureau : le compositeur est le travail en cours. Le
+eQuanticOS démarre, se met à jour et revient en arrière dans QEMU aujourd'hui, et a son propre
+compositeur Wayland, qui affiche une fenêtre et suit le pointeur, en dessinant en logiciel. Il n'a pas
+encore de bureau que des gens utiliseraient : le rendu GPU, les polices et le shell viennent ensuite. Le
 [Changelog](Changelog-fr) liste ce qu'a apporté chaque jalon, et la [Roadmap](Roadmap-fr) ce qui vient
 ensuite, y compris le premier matériel de référence.
 

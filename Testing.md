@@ -32,7 +32,7 @@ cmdline = "equanticos.test=1"
 | `fail` | any of these on the console fails the boot at once |
 | `timeout_secs` | how long to wait for `pass` |
 | `cmdline` | added to the kernel command line for test boots |
-| `[test.display]` | check what the image draws on its screen ([below](#checking-the-screen)) |
+| `[[test.display]]` | steps that check the image's screen and drive its pointer ([below](#checking-the-screen)) |
 
 After `pass`, QEMU must exit cleanly: the image powers itself off. A test that passes its marker but
 leaves QEMU running, or exits with an error, fails. Every line of the console is written to
@@ -68,33 +68,53 @@ What it checks depends on files the image's overlay puts in `/etc/equanticos/`:
 |---|---|
 | `expect-disk` | `/usr` is erofs, mounted from a usr slot; `/` is ext4; systemd-boot booted it (its `LoaderInfo` EFI variable) |
 | `expect-network` | DHCP gave an IPv4 address within 30 seconds |
-| `expect-display` | `kms-probe` set a mode and drew ([Graphics](Graphics)) |
+| `expect-desktop` | in a test boot, `probe-client` showed a window and received the test's click ([Graphics](Graphics#the-proof)) |
 
 A new kind of fact goes the same way: a file that says the image expects it, a check in
 `boot-check`, and a word in `problems` when it fails.
 
 ## Checking the screen
 
-A console line saying "I drew" proves nothing about the screen. `[test.display]` reads the screen
-back from QEMU's display device and checks its pixels:
+A console line saying "I drew" proves nothing about the screen. `[[test.display]]` steps read the
+screen back from QEMU's display device, check its pixels, and drive the guest's pointer:
 
 ```toml
-[test.display]
-after = "EQUANTICOS_KMS_OK"
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client"
 pixels = [
-    { at = [0.25, 0.25], rgb = "#e0352b" },
-    { at = [0.75, 0.25], rgb = "#2bb24c" },
-    { at = [0.25, 0.75], rgb = "#1e5eff" },
-    { at = [0.75, 0.75], rgb = "#f5f5f7" },
+    { at = [0.05, 0.05], rgb = "#0f2540" },  # the desktop
+    { at = [0.30, 0.30], rgb = "#80b85c" },  # the window
 ]
+pointer = [0.5, 0.5]
+
+[[test.display]]
+wait = "EQUANTICOS_POINTER"
+pixels = [{ at = [0.5, 0.5], offset = [2, 6], rgb = "#ffffff" }]  # inside the arrow
+click = "left"
+
+[[test.display]]
+wait = "EQUANTICOS_CLIENT_CLICK button=272"
 ```
 
-With it, QEMU boots with a virtio-gpu display (and no default VGA, which would otherwise be the
-screen read) and a QMP socket. When `after` reaches the console, forge takes a `screendump`, and the
-test fails unless each pixel is within `tolerance` (8 by default) of its colour in every channel.
-Positions are fractions of the screen, so the check holds whatever mode the guest chose. It retries
-for a few seconds, since the host may show a frame late, and the test also fails if `after` never
-came. The screenshot stays in `out/images/<image>/screen.ppm`.
+| Field | Meaning |
+|---|---|
+| `wait` | the step runs when this text reaches the console |
+| `pixels` | each pixel must be within `tolerance` of its colour in every channel |
+| `at`, `offset` | where: fractions of the screen, plus a fixed number of pixels for something of a fixed size drawn there |
+| `tolerance` | per channel, 8 by default |
+| `pointer` | after the check, move the pointer here, as fractions of the screen |
+| `click` | after the check and the move, press and release `left`, `right` or `middle` |
+
+With steps, QEMU boots with a virtio-gpu display (and no default VGA, which would otherwise be the
+screen read), a virtio keyboard and tablet, and a QMP socket. The steps run in order, each on its own
+line of the console: forge takes a `screendump` and checks the pixels, retrying for a few seconds
+since the host may show a frame late, then sends the pointer and button through QMP's
+`input-send-event`. The test fails if a pixel is wrong, naming the pixel and what it found, or if a
+step's line never came. The last screenshot stays in `out/images/<image>/screen.ppm`.
+
+The guest says when to look. The compositor prints its markers at the vblank of the frame that shows
+what they say ([Graphics](Graphics#the-compositors-markers)), so the screenshot taken on the line
+shows it.
 
 ## Scenarios
 

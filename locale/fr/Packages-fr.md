@@ -43,8 +43,15 @@ du `[source]` de chaque recette fait foi ; cette page les rassemble.
 
 | Recette | Version | Sert à | Source vérifiée par |
 |---|---|---|---|
-| `libdrm` | 2.4.134 | kernel modesetting (bibliothèque de base uniquement) | signature de Simon Ser, le mainteneur |
-| `eqos-kms-probe` | 1 | la preuve KMS ([Graphismes](Graphics-fr)) | construit à partir du dossier de la recette |
+| `libdrm` | 2.4.134 | kernel modesetting (bibliothèque de base uniquement) ; dans aucune image pour l'instant, elle attend Mesa | signature de Simon Ser, le mainteneur |
+| `pixman` | 0.46.4 | rendu logiciel pour le compositeur | sha512 signé par Matt Turner |
+| `libevdev` | 1.14.0 | périphériques evdev pour libinput | signature de Peter Hutterer |
+| `mtdev` | 1.1.7 | périphériques multitouch du protocole A pour libinput | aucun checksum publié ; le même sha256 sur bitmath.org et dans la copie de Debian |
+| `libinput` | 1.32.0 | claviers, souris, touchpads, tablettes | tag git signé par Peter Hutterer ; l'archive contient l'arbre du tag |
+| `libxkbcommon` | 1.13.1 | keymaps | tag non signé ; l'arbre de l'archive correspondait au tarball `orig` de Debian |
+| `xkeyboard-config` | 2.48 | les dispositions de clavier que lit libxkbcommon | signature de Sergey Udaltsov |
+| `seatd` | 0.9.3 | libseat, avec son backend intégré | tag non signé ; le même commit sur sr.ht et sur le miroir GitHub, et l'archive contient son arbre |
+| `eqos-desktop` | 0.1.0 | `eqos-compositor` et `probe-client` ([Graphismes](Graphics-fr)) | construit à partir de `desktop/` dans ce dépôt ; crates épinglées par `Cargo.lock` |
 
 ## Configuration du kernel
 
@@ -60,6 +67,7 @@ recette échoue si Kconfig abandonne l'une de ses options :
 | démarrage disque | `EFI_PARTITION`, `EFIVAR_FS`, `VFAT_FS`, `NLS_CODEPAGE_437`, `NLS_ISO8859_1`, `EXT4_FS`, `EROFS_FS`, `BLK_DEV_NVME`, `SATA_AHCI` |
 | credentials systemd via SMBIOS | `DMI_SYSFS` |
 | graphismes | `DRM`, `DRM_VIRTIO_GPU` |
+| entrée | `INPUT_EVDEV`, `VIRTIO_INPUT` |
 
 ## Comment un checksum est choisi
 

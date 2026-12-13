@@ -5,27 +5,18 @@
 Lo que está **por delante**. Lo que el sistema ya hace está documentado en las demás páginas, y lo que
 trajo cada hito está en el [Changelog](Changelog-es).
 
-## Ahora: el compositor (hito 5b)
+## Ahora: renderizado por GPU (hito 6)
 
-El compositor Wayland propio de eQuanticOS, en Rust sobre [Smithay](https://github.com/Smithay/smithay).
-El primer paso es un compositor que corre sobre las interfaces desnudas del kernel y se demuestra de
-principio a fin en un boot de prueba:
+Hoy el compositor dibuja por software ([Gráficos](Graphics-es)). Lo siguiente, Mesa:
 
-- la pantalla mediante KMS, dibujada por software con pixman sobre dumb buffers;
-- entrada mediante libinput, keymaps mediante xkbcommon y xkeyboard-config, dispositivos mediante
-  libseat;
-- un cliente Wayland real dibujando una ventana;
-- una prueba que lee la ventana de vuelta desde la pantalla, mueve el puntero y hace clic mediante
-  QEMU, y comprueba que el cursor se movió y que el clic llegó al cliente.
-
-Las bibliotecas que hay debajo ya están construidas: pixman, libevdev, mtdev, libinput, libxkbcommon,
-xkeyboard-config y seatd. forge está ganando recetas de Rust, compiladas de forma cruzada contra la
-biblioteca estándar del destino.
+- **GBM y EGL**, para que el compositor pase al `DrmCompositor` de Smithay con un renderer GLES, y los
+  clientes puedan dibujar con la GPU (linux-dmabuf).
+- **llvmpipe** como alternativa por software, para que el mismo camino corra en QEMU y en una máquina
+  sin una GPU compatible; **radeonsi** para el hardware AMD.
+- **Una prueba** que siga leyendo la pantalla de vuelta, ahora con un cliente que dibuja mediante EGL.
 
 ## Después: el escritorio
 
-- **Renderizado por GPU**: Mesa, con radeonsi para hardware AMD y llvmpipe como alternativa por
-  software.
 - **Fuentes y texto**: FreeType, HarfBuzz, fontconfig.
 - **D-Bus y logind**: sesiones, seats y los servicios que esperan los escritorios.
 - **El shell**: el sistema de diseño eQuantic Glass aplicado al compositor, los paneles, el launcher y

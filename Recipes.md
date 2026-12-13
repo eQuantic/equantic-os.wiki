@@ -36,6 +36,7 @@ sha256 = "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
 | `depends` | recipes whose packages this build compiles and links against |
 | `build` | a bash script, run with `-e -u -o pipefail`: the first failing command fails the build |
 | `[source]` | what to download: `url`, `sha256`, and optionally `file` and `unpack` |
+| `local` | instead of `[source]`: a folder of this repository to build, e.g. `"desktop"` |
 
 `build` goes **before** `[source]`: in TOML, anything after a table header belongs to that table.
 
@@ -48,8 +49,11 @@ where `./configure` or `meson.build` is.
 - `file` names the download when the URL's last segment is a poor name: GitHub tag archives are all
   called `v<version>.tar.gz`.
 - `unpack = false` copies a single file instead of unpacking it (`ca-certificates` is one `.pem`).
-- No `[source]` at all is a recipe that builds only from its own folder: `filesystem` creates the
-  root layout, and `eqos-kms-probe` compiles a C file kept next to its recipe.
+- `local = "<folder>"` builds code kept in this repository rather than downloaded: the folder is
+  copied in as the source (without `target/`), and every file in it is part of the
+  [key](#the-build-key). `eqos-desktop` builds the `desktop/` Cargo workspace this way.
+- No `[source]` and no `local` is a recipe that builds only from its own folder: `filesystem`
+  creates the root layout from nothing.
 
 The comment above `[source]` says where the checksum came from. That is a rule, not a habit: a
 sha256 taken from the project's signed or published checksum, or, when the project publishes none,
@@ -81,6 +85,11 @@ system at the target and the sysroot:
   pkg-config pointed at the sysroot only, and `HOST_ARGS` for autotools (`--host`, `--prefix=/usr`,
   `--libdir=/usr/lib`, `--sbindir=/usr/bin`...).
 - `meson setup build --cross-file "$MESON_CROSS_FILE"` does the same for meson.
+- For Rust, `TOOLCHAIN_ENV` also sets `CARGO_BUILD_TARGET=x86_64-unknown-linux-gnu`, the cross gcc
+  as the linker with `--sysroot`, `CARGO_TARGET_DIR` in the build's scratch folder and
+  `PKG_CONFIG_ALLOW_CROSS=1`, so `cargo build --release --locked` builds for the target and links
+  against the sysroot. Crates come from crates.io as `Cargo.lock` pins them, each checked against its
+  sha256 by cargo.
 
 They are opt-in because some builds need the build machine's own compiler too: the kernel's host
 tools, for one, must find the toolbox's libraries.
@@ -110,7 +119,7 @@ package when they are empty, and fails the build when they hold something: insta
 
 A package is stored as `out/pkgs/<name>-<key>.tar.zst`. The key is a sha256 of:
 
-- every file in the recipe's folder (except `.DS_Store`),
+- every file in the recipe's folder and in its `local` folder (except `.DS_Store` and `target/`),
 - the keys of its dependencies,
 - `FORGE_ABI`, a constant in forge bumped when the build environment changes in a way recipes cannot
   see.
@@ -121,7 +130,7 @@ nothing else.
 ## Writing a new recipe
 
 1. Copy a recipe that uses the same build system: `xz` (autotools), `libdrm` (meson), `zlib` (plain
-   configure), `eqos-kms-probe` (a file of our own).
+   configure), `eqos-desktop` (Rust, from this repository).
 2. Pin the source. Download it, find the project's published checksum or signature, and write in the
    comment how you checked it.
 3. Install into `/usr` only, with no static libraries or documentation (`strip_dev` in the image

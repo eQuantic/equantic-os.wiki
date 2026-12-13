@@ -16,7 +16,7 @@ interne.
 | `build.rs` | construit une recette : fetch, sysroot, fichiers de toolchain, le script de build, le contrôle du `/usr` fusionné, le paquet |
 | `image.rs` | charge `image.toml`, assemble les images initramfs et disque, construit les releases de mise à jour |
 | `boot.rs` | exécute QEMU : interactif, tests à un seul démarrage, scénarios avec le serveur de mise à jour |
-| `display.rs` | relit l'écran via QMP et vérifie les pixels |
+| `display.rs` | exécute les étapes d'écran via QMP : relit l'écran et vérifie les pixels, déplace le pointeur, clique |
 | `keys.rs` | clés de signature de développement, signatures de manifestes, la CA de test |
 | `util.rs` | petits utilitaires partagés : exécution de commandes, hachage, décompression |
 
@@ -44,7 +44,7 @@ Pour chaque recette dans l'ordre des dépendances, sauf si son paquet existe dé
 
 1. **Fetch.** Télécharger la source une fois dans `out/sources/`, la refuser si son sha256 ne
    correspond pas, et la décompresser en retirant son répertoire racine (ou la copier, quand
-   `unpack = false`).
+   `unpack = false`). Une source `local` est copiée depuis le dépôt à la place.
 2. **Sysroot.** Décompresser le paquet de chaque dépendance, récursivement, dans un dossier sysroot.
 3. **Fichiers de toolchain.** Écrire `toolchain.env` et `meson-cross.ini`, tous deux pointant vers les
    compilateurs croisés et le sysroot.
@@ -75,13 +75,13 @@ détails comptent quand on les modifie :
 `boot.rs` construit une seule ligne de commande QEMU pour tous les usages : q35, `-cpu max`, 1 GiB, deux
 CPU, `-nographic` avec la console série sur stdio. Une image disque ajoute le code d'OVMF et une copie de
 son stockage de variables, le disque en virtio, des chaînes SMBIOS pour les credentials et la ligne de
-commande supplémentaire, et `-snapshot` pour les tests. Un test d'affichage ajoute virtio-gpu,
-`-vga none` et un socket QMP.
+commande supplémentaire, et `-snapshot` pour les tests. Un test avec des étapes d'écran ajoute virtio-gpu,
+`-vga none`, une tablette et un clavier virtio, et un socket QMP.
 
 `watch` lit stdout et stderr ligne par ligne, écrit chacune dans le log, échoue aussitôt sur un texte
-`fail`, avance à travers les étapes attendues dans l'ordre, exécute le contrôle de l'écran quand son
-marqueur apparaît, et exige que QEMU se termine proprement après la dernière étape. Un timeout nomme
-l'étape qu'il attendait.
+`fail`, avance à travers les étapes attendues dans l'ordre, exécute chaque étape d'écran quand sa
+ligne apparaît, et exige que QEMU se termine proprement après la dernière étape, toutes les étapes
+d'écran étant faites. Un timeout nomme l'étape qu'il attendait.
 
 Pour les scénarios, forge construit d'abord chaque release (un `/usr` erofs avec les overlays de la
 release et son UKI), écrit `SHA256SUMS`, le signe avec la clé du scénario, corrompt éventuellement chaque

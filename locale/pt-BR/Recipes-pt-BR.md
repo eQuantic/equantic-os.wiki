@@ -37,6 +37,7 @@ sha256 = "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
 | `depends` | receitas cujos pacotes este build compila e linka |
 | `build` | um script bash, executado com `-e -u -o pipefail`: o primeiro comando que falhar faz o build falhar |
 | `[source]` | o que baixar: `url`, `sha256` e, opcionalmente, `file` e `unpack` |
+| `local` | no lugar de `[source]`: uma pasta deste repositório a construir, p. ex. `"desktop"` |
 
 `build` vem **antes** de `[source]`: em TOML, tudo o que vem depois do cabeçalho de uma tabela pertence
 a essa tabela.
@@ -50,8 +51,11 @@ script começa onde estão o `./configure` ou o `meson.build`.
 - `file` dá nome ao download quando o último segmento da URL é um nome ruim: os arquivos de tag do
   GitHub se chamam todos `v<version>.tar.gz`.
 - `unpack = false` copia um único arquivo em vez de descompactá-lo (`ca-certificates` é um só `.pem`).
-- Sem nenhum `[source]` é uma receita que constrói apenas a partir da sua própria pasta: `filesystem`
-  cria o layout da raiz, e `eqos-kms-probe` compila um arquivo C mantido ao lado da sua receita.
+- `local = "<folder>"` constrói código mantido neste repositório em vez de baixado: a pasta é copiada
+  como a fonte (sem `target/`), e cada arquivo dela faz parte da [chave](#a-chave-de-build). O
+  `eqos-desktop` constrói o workspace Cargo `desktop/` assim.
+- Sem `[source]` e sem `local` é uma receita que constrói apenas a partir da sua própria pasta:
+  `filesystem` cria o layout da raiz a partir do nada.
 
 O comentário acima de `[source]` diz de onde veio o checksum. Isso é uma regra, não um hábito: um
 sha256 tirado do checksum assinado ou publicado pelo projeto ou, quando o projeto não publica nenhum,
@@ -83,6 +87,11 @@ arquivos opcionais apontam um sistema de build para o alvo e para o sysroot:
   pkg-config apontado apenas para o sysroot e `HOST_ARGS` para o autotools (`--host`, `--prefix=/usr`,
   `--libdir=/usr/lib`, `--sbindir=/usr/bin`...).
 - `meson setup build --cross-file "$MESON_CROSS_FILE"` faz o mesmo para o meson.
+- Para Rust, o `TOOLCHAIN_ENV` também define `CARGO_BUILD_TARGET=x86_64-unknown-linux-gnu`, o gcc
+  cruzado como linker com `--sysroot`, `CARGO_TARGET_DIR` na pasta de trabalho do build e
+  `PKG_CONFIG_ALLOW_CROSS=1`, de modo que `cargo build --release --locked` constrói para o alvo e
+  linka contra o sysroot. Os crates vêm do crates.io como o `Cargo.lock` os fixa, cada um conferido
+  pelo cargo contra o seu sha256.
 
 São opcionais porque alguns builds precisam também do compilador da própria máquina de build: as
 ferramentas de host do kernel, por exemplo, precisam encontrar as bibliotecas da toolbox.
@@ -113,7 +122,7 @@ pacote quando estão vazios, e faz o build falhar quando contêm algo: instale e
 
 Um pacote é armazenado como `out/pkgs/<name>-<key>.tar.zst`. A chave é um sha256 de:
 
-- todos os arquivos da pasta da receita (exceto `.DS_Store`),
+- todos os arquivos da pasta da receita e da sua pasta `local` (exceto `.DS_Store` e `target/`),
 - as chaves das suas dependências,
 - `FORGE_ABI`, uma constante no forge incrementada quando o ambiente de build muda de um jeito que as
   receitas não enxergam.
@@ -124,7 +133,7 @@ e nada além disso.
 ## Escrevendo uma nova receita
 
 1. Copie uma receita que use o mesmo sistema de build: `xz` (autotools), `libdrm` (meson), `zlib`
-   (configure simples), `eqos-kms-probe` (um arquivo nosso).
+   (configure simples), `eqos-desktop` (Rust, a partir deste repositório).
 2. Fixe a fonte. Baixe-a, encontre o checksum ou a assinatura publicados pelo projeto e escreva no
    comentário como você a verificou.
 3. Instale somente em `/usr`, sem bibliotecas estáticas nem documentação (o `strip_dev` da imagem

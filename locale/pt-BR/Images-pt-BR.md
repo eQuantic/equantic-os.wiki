@@ -13,7 +13,7 @@ o seu boot é testado.
 | `minimal` | um shell script do busybox | initramfs | o `/init` executa a glibc em si |
 | `base` | systemd | initramfs | `systemctl is-system-running --wait` diz `running`: nenhuma unit falhou |
 | `disk` | systemd | um disco GPT, por UEFI | como `base`, mais `/usr` é erofs a partir de um slot usr, a raiz é ext4, o systemd-boot deu boot nela e o DHCP deu um endereço; depois os seus [cenários de atualização](Updates-pt-BR#os-cenários) |
-| `desktop` | systemd | initramfs | como `base`, mais um modo definido por KMS e [a tela mostrando-o](Graphics-pt-BR) |
+| `desktop` | systemd | initramfs | como `base`, mais [o compositor](Graphics-pt-BR) mostrando a janela de um cliente, o ponteiro e o clique, cada um verificado na tela |
 
 Cada uma se apoia na de cima, e cada uma existe porque prova algo que as outras não provam.
 

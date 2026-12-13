@@ -18,7 +18,7 @@ Ein Debian-trixie-Image, das nativ auf der Architektur des Hosts läuft (arm64 a
 | Booten | `qemu-system-x86`, `ovmf` |
 | Schlüssel und TLS | `gnupg`, `openssl` |
 | Die Host-Werkzeuge des Kernels | `libelf-dev`, `libssl-dev` |
-| forge selbst | `cargo`, `rustc` |
+| Rust, für forge und für Rezepte | `cargo`, `rustc` und `libstd-rust-dev:amd64`, die Standardbibliothek für x86_64-Ziele (amd64 wird nur dafür als Fremdarchitektur hinzugefügt) |
 | Archive und Downloads | `cpio`, `xz-utils`, `bzip2`, `zstd`, `gzip`, `file`, `rsync`, `curl`, `ca-certificates`, `git` |
 
 ## Wie eqos sie ausführt

@@ -50,8 +50,9 @@ y qué viene después).
 
 ## Estado
 
-Hoy eQuanticOS arranca, se actualiza y hace rollback en QEMU, y dibuja en una pantalla mediante el
-modesetting del kernel. Todavía no tiene escritorio: el compositor es el trabajo en curso. El
+Hoy eQuanticOS arranca, se actualiza y hace rollback en QEMU, y tiene su propio compositor Wayland, que
+muestra una ventana y sigue al puntero, dibujando por software. Todavía no tiene un escritorio que la
+gente usaría: el renderizado por GPU, las fuentes y el shell vienen después. El
 [Changelog](Changelog-es) lista lo que trajo cada hito, y la [Hoja de ruta](Roadmap-es) lo que viene
 después, incluido el primer hardware de referencia.
 

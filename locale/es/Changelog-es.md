@@ -6,6 +6,21 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 5b: nuestro propio compositor
+
+*13 de diciembre de 2026* · [`07341ba`](https://github.com/eQuantic/equantic-os/commit/07341ba)
+
+`eqos-compositor`, el compositor Wayland propio de eQuanticOS, en Rust sobre Smithay, maneja la
+pantalla mediante KMS y dibuja por software (pixman sobre dumb buffers, todavía sin Mesa), con entrada
+mediante libinput, keymaps mediante xkbcommon y dispositivos mediante libseat. Muestra las ventanas
+centradas, sigue al puntero y da el teclado a la ventana en la que se hizo clic. La prueba `desktop` lo
+maneja como lo haría una persona: un cliente Wayland muestra una ventana, forge la lee de vuelta desde
+la pantalla, mueve el puntero mediante la tableta de QEMU y lee la flecha de vuelta, y después hace
+clic, y el clic debe llegar al cliente. Recetas nuevas: pixman, libevdev, mtdev, libinput, libxkbcommon,
+xkeyboard-config, seatd y `eqos-desktop`, la primera construida a partir de este repositorio (`local`)
+y la primera en Rust. `kms-probe` dio paso al compositor. Mira [Gráficos](Graphics-es) y
+[Pruebas](Testing-es#comprobar-la-pantalla).
+
 ## Hito 5a: píxeles en pantalla
 
 *13 de diciembre de 2026* · [`3a22b3a`](https://github.com/eQuantic/equantic-os/commit/3a22b3a)

@@ -6,6 +6,21 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 5b: unser eigener Compositor
+
+*13. Dezember 2026* · [`07341ba`](https://github.com/eQuantic/equantic-os/commit/07341ba)
+
+`eqos-compositor`, der eigene Wayland-Compositor von eQuanticOS in Rust auf Smithay, steuert das Display
+über KMS an und zeichnet in Software (pixman auf Dumb-Buffern, noch ohne Mesa), mit Eingabe über
+libinput, Tastaturbelegungen über xkbcommon und Geräten über libseat. Er zeigt Fenster zentriert, folgt
+dem Zeiger und gibt die Tastatur an das angeklickte Fenster. Der Test `desktop` bedient ihn wie ein
+Mensch: Ein Wayland-Client zeigt ein Fenster, forge liest es vom Bildschirm zurück, bewegt den Zeiger
+über das Tablet von QEMU und liest den Pfeil zurück, klickt dann, und der Klick muss den Client
+erreichen. Neue Rezepte: pixman, libevdev, mtdev, libinput, libxkbcommon, xkeyboard-config, seatd und
+`eqos-desktop`, das erste aus diesem Repository gebaute (`local`) und das erste in Rust. `kms-probe`
+musste dem Compositor weichen. Siehe [Grafik](Graphics-de) und
+[Tests](Testing-de#den-bildschirm-prüfen).
+
 ## Meilenstein 5a: Pixel auf dem Bildschirm
 
 *13. Dezember 2026* · [`3a22b3a`](https://github.com/eQuantic/equantic-os/commit/3a22b3a)

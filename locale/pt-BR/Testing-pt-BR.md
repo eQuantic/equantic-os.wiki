@@ -33,7 +33,7 @@ cmdline = "equanticos.test=1"
 | `fail` | qualquer um destes no console faz o boot falhar na hora |
 | `timeout_secs` | quanto esperar por `pass` |
 | `cmdline` | acrescentado à linha de comando do kernel nos boots de teste |
-| `[test.display]` | verifica o que a imagem desenha na sua tela ([abaixo](#verificando-a-tela)) |
+| `[[test.display]]` | passos que verificam a tela da imagem e conduzem o seu ponteiro ([abaixo](#verificando-a-tela)) |
 
 Depois de `pass`, o QEMU precisa sair de forma limpa: a imagem se desliga sozinha. Um teste que
 atinge o seu marcador mas deixa o QEMU rodando, ou sai com um erro, falha. Toda linha do console é
@@ -69,33 +69,55 @@ O que ele verifica depende de arquivos que o overlay da imagem coloca em `/etc/e
 |---|---|
 | `expect-disk` | `/usr` é erofs, montado a partir de um slot usr; `/` é ext4; o systemd-boot deu boot nele (a sua variável EFI `LoaderInfo`) |
 | `expect-network` | o DHCP deu um endereço IPv4 em até 30 segundos |
-| `expect-display` | o `kms-probe` definiu um modo e desenhou ([Gráficos](Graphics-pt-BR)) |
+| `expect-desktop` | em um boot de teste, o `probe-client` mostrou uma janela e recebeu o clique do teste ([Gráficos](Graphics-pt-BR#a-prova)) |
 
 Um novo tipo de fato segue o mesmo caminho: um arquivo que diz que a imagem o espera, uma verificação
 no `boot-check` e uma palavra em `problems` quando falha.
 
 ## Verificando a tela
 
-Uma linha de console dizendo "eu desenhei" não prova nada sobre a tela. `[test.display]` lê a tela
-de volta a partir do dispositivo de vídeo do QEMU e verifica os seus pixels:
+Uma linha de console dizendo "eu desenhei" não prova nada sobre a tela. Os passos `[[test.display]]`
+leem a tela de volta a partir do dispositivo de vídeo do QEMU, verificam os seus pixels e conduzem o
+ponteiro do guest:
 
 ```toml
-[test.display]
-after = "EQUANTICOS_KMS_OK"
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client"
 pixels = [
-    { at = [0.25, 0.25], rgb = "#e0352b" },
-    { at = [0.75, 0.25], rgb = "#2bb24c" },
-    { at = [0.25, 0.75], rgb = "#1e5eff" },
-    { at = [0.75, 0.75], rgb = "#f5f5f7" },
+    { at = [0.05, 0.05], rgb = "#0f2540" },  # the desktop
+    { at = [0.30, 0.30], rgb = "#80b85c" },  # the window
 ]
+pointer = [0.5, 0.5]
+
+[[test.display]]
+wait = "EQUANTICOS_POINTER"
+pixels = [{ at = [0.5, 0.5], offset = [2, 6], rgb = "#ffffff" }]  # inside the arrow
+click = "left"
+
+[[test.display]]
+wait = "EQUANTICOS_CLIENT_CLICK button=272"
 ```
 
-Com ele, o QEMU dá boot com um vídeo virtio-gpu (e sem o VGA padrão, que de outro modo seria a tela
-lida) e um socket QMP. Quando `after` chega ao console, o forge tira um `screendump`, e o teste falha
-a menos que cada pixel esteja dentro de `tolerance` (8 por padrão) da sua cor em todos os canais. As
-posições são frações da tela, então a verificação vale seja qual for o modo que o guest escolheu. Ele
-tenta de novo por alguns segundos, já que o host pode mostrar um quadro atrasado, e o teste também
-falha se `after` nunca chegou. A captura de tela fica em `out/images/<image>/screen.ppm`.
+| Campo | Significado |
+|---|---|
+| `wait` | o passo roda quando este texto chega ao console |
+| `pixels` | cada pixel precisa estar dentro de `tolerance` da sua cor em todos os canais |
+| `at`, `offset` | onde: frações da tela, mais um número fixo de pixels para algo de tamanho fixo desenhado ali |
+| `tolerance` | por canal, 8 por padrão |
+| `pointer` | depois da verificação, move o ponteiro para cá, como frações da tela |
+| `click` | depois da verificação e do movimento, pressiona e solta `left`, `right` ou `middle` |
+
+Com passos, o QEMU dá boot com um vídeo virtio-gpu (e sem o VGA padrão, que de outro modo seria a
+tela lida), um teclado e um tablet virtio e um socket QMP. Os passos rodam em ordem, cada um na sua
+própria linha do console: o forge tira um `screendump` e verifica os pixels, tentando de novo por
+alguns segundos, já que o host pode mostrar um quadro atrasado, depois envia o ponteiro e o botão pelo
+`input-send-event` do QMP. O teste falha se um pixel estiver errado, nomeando o pixel e o que foi
+encontrado, ou se a linha de um passo nunca chegou. A última captura de tela fica em
+`out/images/<image>/screen.ppm`.
+
+Quem diz quando olhar é o guest. O compositor imprime os seus marcadores no vblank do quadro que mostra
+o que eles dizem ([Gráficos](Graphics-pt-BR#os-marcadores-do-compositor)), então a captura tirada na
+linha o mostra.
 
 ## Cenários
 

@@ -19,7 +19,7 @@ avec :
 | Démarrage | `qemu-system-x86`, `ovmf` |
 | Clés et TLS | `gnupg`, `openssl` |
 | Outils hôtes du kernel | `libelf-dev`, `libssl-dev` |
-| forge lui-même | `cargo`, `rustc` |
+| Rust, pour forge et pour les recettes | `cargo`, `rustc`, et `libstd-rust-dev:amd64`, la bibliothèque standard pour les cibles x86_64 (amd64 est ajoutée comme architecture étrangère pour elle seule) |
 | Archives et téléchargements | `cpio`, `xz-utils`, `bzip2`, `zstd`, `gzip`, `file`, `rsync`, `curl`, `ca-certificates`, `git` |
 
 ## Comment eqos l'exécute

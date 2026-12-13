@@ -3,63 +3,98 @@
 > 🌐 Diese Seite auf: [English](Graphics) · [Português](Graphics-pt-BR) · [Español](Graphics-es) · [Français](Graphics-fr) · **Deutsch**
 
 Der Desktop wird von unten nach oben gebaut, und jede Schicht wird durch das bewiesen, was den
-Bildschirm erreicht. Heute ist die unterste Schicht fertig: Pixel erreichen das Display über
-Kernel-Modesetting. Der Compositor ist die laufende Arbeit ([Roadmap](Roadmap-de)).
+Bildschirm erreicht. Heute hat eQuanticOS einen eigenen Wayland-Compositor: Er zeigt das Fenster eines
+Clients, folgt dem Zeiger und reicht Klicks und Tasten an das Fenster darunter weiter. Vorerst zeichnet
+er in Software; GPU-Rendering kommt als Nächstes ([Roadmap](Roadmap-de)).
 
-## Kernel-Modesetting
+## Der Stack
 
-Der Kernel steuert Displays selbst (**KMS**, Kernel-Modesetting): Er kennt die Anschlüsse, ihre Modi
-und die Puffer, die sie ausgeben. `libdrm` ist die einzige Bibliothek zwischen einem Programm und ihm.
+| Schicht | Komponente | Aufgabe |
+|---|---|---|
+| Display | KMS des Kernels, `virtio-gpu` in QEMU | Modi, Anschlüsse, die Puffer auf dem Bildschirm |
+| Zeichnen | pixman, in Dumb-Buffer | Software-Rendering, bis Mesa kommt |
+| Eingabe | evdev, libevdev, mtdev, libinput | Tastaturen, Mäuse, Touchpads und Tablets |
+| Tastaturbelegungen | libxkbcommon, xkeyboard-config | Tastencodes in Symbole, in jedem Layout |
+| Seat | libseat (der eingebaute Backend von seatd) | Zugriff auf die Display- und Eingabegeräte |
+| Compositor | `eqos-compositor`, in Rust auf [Smithay](https://github.com/Smithay/smithay) | Fenster, Zeiger, Fokus, das Wayland-Protokoll |
 
-Der Kernel wird mit `CONFIG_DRM` und `CONFIG_DRM_VIRTIO_GPU` gebaut, dem Display von QEMU. Die Treiber
-für echte GPUs, zuerst amdgpu, kommen mit dem Hardware-Meilenstein, zusammen mit ihrer Firmware. Das
-Rezept `linux` lässt den Build scheitern, wenn Kconfig eine der beiden Optionen verwirft.
+Der Kernel wird mit `CONFIG_DRM`, `CONFIG_DRM_VIRTIO_GPU`, `CONFIG_INPUT_EVDEV` und
+`CONFIG_VIRTIO_INPUT` gebaut. Die Treiber für echte GPUs, zuerst amdgpu, kommen mit dem
+Hardware-Meilenstein, zusammen mit ihrer Firmware.
 
-## Der Beweis: kms-probe
+## Der Compositor
 
-`kms-probe` (`recipes/eqos-kms-probe`) ist ein C-Programm von etwa 150 Zeilen, das nur libdrm
-verwendet:
+`eqos-compositor` ist der eigene von eQuanticOS, in `desktop/compositor`: Der Bildschirm, die Fenster,
+die Eingabe und die Animation sind die Stellen, an denen man die Qualität des Systems spürt, und sie
+zu besitzen macht das Designsystem eQuantic Glass zu mehr als einem Theme. Gebaut wird er vom Rezept
+`eqos-desktop`, das den Cargo-Workspace `desktop/` aus diesem Repository für x86_64 kompiliert.
 
-1. Es öffnet die erste `/dev/dri/card*` mit einem angeschlossenen Display, das einen Modus hat.
-2. Es wählt den bevorzugten Modus des Anschlusses und einen CRTC, der ihn ansteuern kann.
-3. Es erzeugt einen Dumb-Buffer dieser Größe, malt seine vier Quadranten in festen Farben und setzt
-   damit den Modus.
-4. Es gibt `EQUANTICOS_KMS_OK card=card0 connector=Virtual-1 mode=1280x800@75` aus, hält das Bild die
-   Sekunden lang oben, die ihm gegeben wurden, und stellt wieder her, was vorher da war.
+Was er heute kann:
 
-| Quadrant | Farbe |
-|---|---|
-| oben links | `#e0352b` |
-| oben rechts | `#2bb24c` |
-| unten links | `#1e5eff` |
-| unten rechts | `#f5f5f7` |
+- **Bildschirm.** Er nimmt das erste angeschlossene Display über libseat, setzt dessen bevorzugten
+  Modus und zeichnet jedes Bild mit pixman in einen aus einem kleinen Swapchain von Dumb-Buffern, der
+  durch einen atomaren Commit und danach durch Page Flips angezeigt wird. Ein Bild wartet auf das
+  Vblank des vorherigen, und die Clients erhalten ihre Frame-Callbacks, wenn es kommt. Damage-Tracking
+  zeichnet nur neu, was sich geändert hat.
+- **Fenster.** wl_compositor, wl_shm, xdg-shell, wl_seat, wl_data_device und wl_output. Ein neues
+  Fenster wird auf dem Bildschirm zentriert, nach vorn geholt und erhält die Tastatur. Ein Klick holt
+  das Fenster unter dem Zeiger nach vorn und fokussiert es.
+- **Eingabe.** libinput über den Seat: relative und absolute Zeigerbewegung, Tasten, Scrollen und
+  Tastenanschläge, mit einer Tastaturbelegung aus xkeyboard-config. Der Zeiger ist ein Pfeil, den der
+  Compositor selbst zeichnet.
 
-Das Image `desktop` führt es aus `boot-check` aus (`/etc/equanticos/expect-display`), und sein Test
-liest den Bildschirm zurück: Sobald `EQUANTICOS_KMS_OK` die Konsole erreicht, macht forge über QMP
-einen Screenshot des virtio-gpu-Displays und lässt den Test scheitern, wenn nicht jeder Quadrant seine
-Farbe zeigt ([Tests](Testing-de#den-bildschirm-prüfen)).
+Er läuft als `eqos-compositor.service`, eine Unit mit `Type=notify`: systemd betrachtet ihn als
+gestartet, sobald sein erstes Bild auf dem Bildschirm ist, sodass ein Boot, der `running` erreicht,
+einen Desktop hat. Clients finden ihn unter `/run/equanticos-desktop/wayland-0`.
+
+Ohne Mesa gibt es kein GBM, daher wird der `DrmCompositor` von Smithay (der es braucht) noch nicht
+verwendet: Das Modul `screen.rs` des Compositors steuert die KMS-Oberfläche und den Swapchain selbst.
+Dieses Modul ist es, das der GPU-Weg ersetzt.
+
+## Der Beweis
+
+Der Test des Images `desktop` bedient den Compositor so, wie ein Mensch es täte, und liest jedes
+Ergebnis vom Bildschirm zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
+
+1. `boot-check` startet `probe-client`, einen Wayland-Client, der ein 640x400-Fenster in eQuantic-Grün
+   (`#80b85c`) zeigt und auf einen Klick wartet.
+2. Sobald der Compositor das Fenster auf dem Bildschirm meldet, macht forge einen Screenshot und
+   prüft den Desktop (`#0f2540`) und das Fenster, zentriert. Dann bewegt es den Zeiger über das
+   virtio-Tablet von QEMU in die Mitte des Bildschirms.
+3. Sobald der Compositor meldet, dass sich der Zeiger bewegt hat, prüft forge den weißen Pfeil an
+   dieser Stelle und das Fenster daneben und klickt.
+4. Der Klick muss den Client erreichen, der ausgibt, wo er in seinem Fenster gelandet ist, und
+   `boot-check` meldet den Boot als sauber.
 
 ```bash
 ./eqos test desktop
 ```
 
 ```
-  screen  1280x800, 4 pixels as expected (/eqos/out/images/desktop/screen.ppm)
-  step 1/1  EQUANTICOS_BOOT_OK ... display=Virtual-1:1280x800@75
+  screen 1/3  1280x800, 4 pixels as expected (...), pointer to 0.5,0.5
+          | EQUANTICOS_POINTER x=640 y=400
+  screen 2/3  1280x800, 2 pixels as expected (...), left click
+          | EQUANTICOS_CLIENT_CLICK button=272 x=320 y=200
+  screen 3/3  seen
+  step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
   PASS
 ```
 
-Die Prüfung hat sich ihren Platz bereits verdient: Ihr erster Lauf fand den Screenshot schwarz und
-720x400, weil das Standard-VGA von q35 der von QEMU gezeigte Bildschirm war, nicht das virtio-gpu, auf
-das die Probe zeichnete. Test-Boots mit Display haben jetzt kein Standard-VGA mehr.
+Die Prüfung scheitert laut: Wird sie gebeten, unter dem Pfeil Schwarz zu finden, bricht derselbe Test
+bei Schritt 2 ab, mit `(642,406) is #ffffff, expected #000000`. Ihre erste Version, in Meilenstein 5a,
+fing auf, dass der Screenshot das Standard-VGA von q35 statt virtio-gpu las; Test-Boots mit Display
+haben seitdem kein Standard-VGA mehr.
 
-## Was als Nächstes kommt
+## Die Marker des Compositors
 
-Der Compositor ist der eigene von eQuanticOS, in Rust auf [Smithay](https://github.com/Smithay/smithay)
-geschrieben: Der Bildschirm, die Fenster, die Eingabe und die Animation sind die Stellen, an denen man
-die Qualität des Systems spürt, und sie zu besitzen macht das Designsystem eQuantic Glass zu mehr als
-einem Theme. Er beginnt mit Software-Rendering (pixman auf Dumb-Buffern), Eingabe über libinput,
-Tastaturbelegungen über xkbcommon und Seat-Zugriff über libseat, sodass der ganze Weg bewiesen werden
-kann, bevor GPU-Beschleunigung (Mesa) hinzukommt. Sein Test wird ein Fenster eines echten
-Wayland-Clients zeichnen, den Zeiger über QEMU bewegen und klicken und jedes Ergebnis vom Bildschirm
-zurücklesen.
+In einem Test-Boot (`equanticos.test=1`) gibt der Compositor eine Zeile pro Fakt aus, den der Test
+prüft; außerhalb von Tests gibt er nichts aus:
+
+| Zeile | Wann |
+|---|---|
+| `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0` | sein erstes Bild ist auf dem Bildschirm |
+| `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h>` | ein Bild mit einem neuen Fenster ist auf dem Bildschirm |
+| `EQUANTICOS_POINTER x=<x> y=<y>` | ein Bild mit dem Zeiger dort, wohin die Eingabe ihn bewegt hat, ist auf dem Bildschirm |
+
+Jede wird beim Vblank des Bildes ausgegeben, das sie zeigt, nicht wenn das Bild gezeichnet wird, sodass
+ein Screenshot auf der Zeile zeigt, was sie sagt.

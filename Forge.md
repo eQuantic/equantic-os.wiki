@@ -15,7 +15,7 @@ it and runs it inside the [toolbox](Toolbox); this page is how it is built insid
 | `build.rs` | builds one recipe: fetch, sysroot, toolchain files, the build script, the merged-`/usr` check, the package |
 | `image.rs` | loads `image.toml`, assembles initramfs and disk images, builds update releases |
 | `boot.rs` | runs QEMU: interactive, single-boot tests, scenarios with the update server |
-| `display.rs` | reads the screen back through QMP and checks pixels |
+| `display.rs` | runs the screen steps through QMP: reads the screen back and checks pixels, moves the pointer, clicks |
 | `keys.rs` | development signing keys, manifest signatures, the test CA |
 | `util.rs` | small shared helpers: running commands, hashing, unpacking |
 
@@ -41,7 +41,8 @@ needs case-sensitive names stays inside the tmpfs or inside a tarball.
 For each recipe in dependency order, unless its package already exists:
 
 1. **Fetch.** Download the source once into `out/sources/`, refuse it unless its sha256 matches, and
-   unpack it with its top directory stripped (or copy it, when `unpack = false`).
+   unpack it with its top directory stripped (or copy it, when `unpack = false`). A `local` source is
+   copied from the repository instead.
 2. **Sysroot.** Unpack the package of every dependency, recursively, into a sysroot folder.
 3. **Toolchain files.** Write `toolchain.env` and `meson-cross.ini`, both pointing at the cross
    compilers and the sysroot.
@@ -70,11 +71,13 @@ describe the steps. Two details matter when changing them:
 `boot.rs` builds one QEMU command line for every use: q35, `-cpu max`, 1 GiB, two CPUs,
 `-nographic` with the serial console on stdio. A disk image adds OVMF's code and a copy of its
 variable store, the disk as virtio, SMBIOS strings for credentials and extra command line, and
-`-snapshot` for tests. A display test adds virtio-gpu, `-vga none` and a QMP socket.
+`-snapshot` for tests. A test with screen steps adds virtio-gpu, `-vga none`, a virtio tablet and
+keyboard, and a QMP socket.
 
 `watch` reads stdout and stderr line by line, writes each to the log, fails at once on a `fail`
-text, advances through the expected steps in order, runs the screen check when its marker appears,
-and requires QEMU to exit cleanly after the last step. A timeout names the step it was waiting for.
+text, advances through the expected steps in order, runs each screen step when its line appears,
+and requires QEMU to exit cleanly after the last step, with every screen step done. A timeout names
+the step it was waiting for.
 
 For scenarios, forge first builds each release (an erofs `/usr` with the release's overlays and its
 UKI), writes `SHA256SUMS`, signs it with the scenario's key, optionally corrupts each `/usr` image,

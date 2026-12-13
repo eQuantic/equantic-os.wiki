@@ -43,8 +43,15 @@ Toda receita do repositório, para que serve e como a sua fonte foi verificada. 
 
 | Receita | Versão | Para | Fonte verificada por |
 |---|---|---|---|
-| `libdrm` | 2.4.134 | kernel modesetting (apenas a biblioteca principal) | assinatura de Simon Ser, o mantenedor |
-| `eqos-kms-probe` | 1 | a prova de KMS ([Gráficos](Graphics-pt-BR)) | construído a partir da pasta da receita |
+| `libdrm` | 2.4.134 | kernel modesetting (apenas a biblioteca principal); em nenhuma imagem ainda, espera pelo Mesa | assinatura de Simon Ser, o mantenedor |
+| `pixman` | 0.46.4 | renderização por software para o compositor | sha512 assinado por Matt Turner |
+| `libevdev` | 1.14.0 | dispositivos evdev para o libinput | assinatura de Peter Hutterer |
+| `mtdev` | 1.1.7 | dispositivos multitouch do protocolo A para o libinput | nenhum checksum publicado; o mesmo sha256 em bitmath.org e na cópia do Debian |
+| `libinput` | 1.32.0 | teclados, mouses, touchpads, tablets | tag git assinada por Peter Hutterer; o arquivo contém a árvore da tag |
+| `libxkbcommon` | 1.13.1 | mapas de teclado | tag sem assinatura; a árvore do arquivo conferiu com o tarball `orig` do Debian |
+| `xkeyboard-config` | 2.48 | os layouts de teclado que o libxkbcommon lê | assinatura de Sergey Udaltsov |
+| `seatd` | 0.9.3 | libseat, com o seu backend embutido | tag sem assinatura; o mesmo commit no sr.ht e no espelho do GitHub, e o arquivo contém a sua árvore |
+| `eqos-desktop` | 0.1.0 | `eqos-compositor` e `probe-client` ([Gráficos](Graphics-pt-BR)) | construído a partir de `desktop/` neste repositório; crates fixados pelo `Cargo.lock` |
 
 ## Configuração do kernel
 
@@ -60,6 +67,7 @@ receita falha se o Kconfig descartar qualquer uma das suas opções:
 | boot por disco | `EFI_PARTITION`, `EFIVAR_FS`, `VFAT_FS`, `NLS_CODEPAGE_437`, `NLS_ISO8859_1`, `EXT4_FS`, `EROFS_FS`, `BLK_DEV_NVME`, `SATA_AHCI` |
 | credenciais do systemd por SMBIOS | `DMI_SYSFS` |
 | gráficos | `DRM`, `DRM_VIRTIO_GPU` |
+| entrada | `INPUT_EVDEV`, `VIRTIO_INPUT` |
 
 ## Como um checksum é escolhido
 

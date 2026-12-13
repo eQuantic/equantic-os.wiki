@@ -18,7 +18,7 @@ Uma imagem Debian trixie, rodando nativamente na arquitetura do host (arm64 em A
 | Boot | `qemu-system-x86`, `ovmf` |
 | Chaves e TLS | `gnupg`, `openssl` |
 | Ferramentas de host do kernel | `libelf-dev`, `libssl-dev` |
-| O próprio forge | `cargo`, `rustc` |
+| Rust, para o forge e para as receitas | `cargo`, `rustc` e `libstd-rust-dev:amd64`, a biblioteca padrão para alvos x86_64 (o amd64 é adicionado como arquitetura estrangeira só para ela) |
 | Arquivos e downloads | `cpio`, `xz-utils`, `bzip2`, `zstd`, `gzip`, `file`, `rsync`, `curl`, `ca-certificates`, `git` |
 
 ## Como o eqos a executa

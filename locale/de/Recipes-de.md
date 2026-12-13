@@ -37,6 +37,7 @@ sha256 = "753b33d20371fc0765e202763ef7771000b255fcb0b73951cf8c2baa86be47d2"
 | `depends` | Rezepte, deren Pakete dieser Build kompiliert und gegen die er linkt |
 | `build` | ein Bash-Skript, ausgeführt mit `-e -u -o pipefail`: Der erste fehlschlagende Befehl lässt den Build scheitern |
 | `[source]` | was heruntergeladen wird: `url`, `sha256` und optional `file` und `unpack` |
+| `local` | statt `[source]`: ein Ordner dieses Repositorys, der gebaut wird, z. B. `"desktop"` |
 
 `build` steht **vor** `[source]`: In TOML gehört alles nach einem Tabellenkopf zu dieser Tabelle.
 
@@ -50,8 +51,11 @@ Verzeichnis, sodass das Skript dort beginnt, wo `./configure` oder `meson.build`
   GitHub-Tag-Archive heißen alle `v<version>.tar.gz`.
 - `unpack = false` kopiert eine einzelne Datei, statt sie zu entpacken (`ca-certificates` ist eine
   einzige `.pem`).
-- Gar kein `[source]` ist ein Rezept, das nur aus seinem eigenen Ordner baut: `filesystem` erzeugt das
-  Root-Layout, und `eqos-kms-probe` kompiliert eine C-Datei, die neben seinem Rezept liegt.
+- `local = "<Ordner>"` baut Code, der in diesem Repository liegt, statt heruntergeladen zu werden: Der
+  Ordner wird (ohne `target/`) als Quelle hineinkopiert, und jede Datei darin gehört zum
+  [Key](#der-build-key). `eqos-desktop` baut auf diese Weise den Cargo-Workspace `desktop/`.
+- Weder `[source]` noch `local` ist ein Rezept, das nur aus seinem eigenen Ordner baut: `filesystem`
+  erzeugt das Root-Layout aus dem Nichts.
 
 Der Kommentar über `[source]` sagt, woher die Checksumme stammt. Das ist eine Regel, keine Gewohnheit:
 ein sha256 aus der signierten oder veröffentlichten Checksumme des Projekts oder, wenn das Projekt
@@ -83,6 +87,11 @@ Opt-in-Dateien richten ein Build-System auf das Ziel und den Sysroot aus:
   pkg-config nur auf den Sysroot gerichtet, und `HOST_ARGS` für Autotools (`--host`, `--prefix=/usr`,
   `--libdir=/usr/lib`, `--sbindir=/usr/bin`...).
 - `meson setup build --cross-file "$MESON_CROSS_FILE"` tut dasselbe für meson.
+- Für Rust setzt `TOOLCHAIN_ENV` außerdem `CARGO_BUILD_TARGET=x86_64-unknown-linux-gnu`, den
+  Cross-gcc als Linker mit `--sysroot`, `CARGO_TARGET_DIR` im Scratch-Ordner des Builds und
+  `PKG_CONFIG_ALLOW_CROSS=1`, sodass `cargo build --release --locked` für das Ziel baut und gegen den
+  Sysroot linkt. Crates kommen von crates.io, wie `Cargo.lock` sie festlegt, und cargo prüft jedes gegen
+  sein sha256.
 
 Sie sind Opt-in, weil manche Builds auch den eigenen Compiler des Build-Rechners brauchen: Die
 Host-Werkzeuge des Kernels zum Beispiel müssen die Bibliotheken der Toolbox finden.
@@ -113,7 +122,7 @@ Installieren Sie stattdessen nach `/usr/bin` und `/usr/lib` (`HOST_ARGS` sagt da
 
 Ein Paket wird als `out/pkgs/<name>-<key>.tar.zst` gespeichert. Der Key ist ein sha256 aus:
 
-- jeder Datei im Ordner des Rezepts (außer `.DS_Store`),
+- jeder Datei im Ordner des Rezepts und in seinem `local`-Ordner (außer `.DS_Store` und `target/`),
 - den Keys seiner Abhängigkeiten,
 - `FORGE_ABI`, einer Konstante in forge, die erhöht wird, wenn sich die Build-Umgebung auf eine Weise
   ändert, die Rezepte nicht sehen können.
@@ -124,7 +133,7 @@ allem, was davon abhängt, und sonst nichts.
 ## Ein neues Rezept schreiben
 
 1. Kopieren Sie ein Rezept, das dasselbe Build-System verwendet: `xz` (Autotools), `libdrm` (meson),
-   `zlib` (einfaches configure), `eqos-kms-probe` (eine eigene Datei).
+   `zlib` (einfaches configure), `eqos-desktop` (Rust, aus diesem Repository).
 2. Legen Sie die Quelle fest. Laden Sie sie herunter, finden Sie die veröffentlichte Checksumme oder
    Signatur des Projekts und schreiben Sie in den Kommentar, wie Sie sie geprüft haben.
 3. Installieren Sie nur nach `/usr`, ohne statische Bibliotheken oder Dokumentation (`strip_dev` im

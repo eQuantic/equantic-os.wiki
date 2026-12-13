@@ -15,7 +15,7 @@ baut es und führt es in der [Toolbox](Toolbox-de) aus; diese Seite beschreibt, 
 | `build.rs` | baut ein Rezept: Fetch, Sysroot, Toolchain-Dateien, das Build-Skript, die Merged-`/usr`-Prüfung, das Paket |
 | `image.rs` | lädt `image.toml`, setzt initramfs- und Disk-Images zusammen, baut Update-Releases |
 | `boot.rs` | führt QEMU aus: interaktiv, Single-Boot-Tests, Szenarien mit dem Update-Server |
-| `display.rs` | liest den Bildschirm über QMP zurück und prüft Pixel |
+| `display.rs` | führt die Bildschirmschritte über QMP aus: liest den Bildschirm zurück und prüft Pixel, bewegt den Zeiger, klickt |
 | `keys.rs` | Entwicklungs-Signaturschlüssel, Manifest-Signaturen, die Test-CA |
 | `util.rs` | kleine gemeinsame Helfer: Befehle ausführen, Hashing, Entpacken |
 
@@ -43,7 +43,7 @@ Für jedes Rezept in Abhängigkeitsreihenfolge, sofern sein Paket nicht schon ex
 
 1. **Fetch.** Die Quelle einmal nach `out/sources/` herunterladen, sie zurückweisen, wenn ihr sha256
    nicht passt, und sie mit entferntem obersten Verzeichnis entpacken (oder kopieren, bei
-   `unpack = false`).
+   `unpack = false`). Eine `local`-Quelle wird stattdessen aus dem Repository kopiert.
 2. **Sysroot.** Das Paket jeder Abhängigkeit, rekursiv, in einen Sysroot-Ordner entpacken.
 3. **Toolchain-Dateien.** `toolchain.env` und `meson-cross.ini` schreiben, beide auf die Cross-Compiler
    und den Sysroot gerichtet.
@@ -73,13 +73,13 @@ beim Ändern wichtig:
 `boot.rs` baut für jeden Verwendungszweck eine QEMU-Kommandozeile: q35, `-cpu max`, 1 GiB, zwei CPUs,
 `-nographic` mit der seriellen Konsole auf stdio. Ein Disk-Image fügt den Code von OVMF und eine Kopie
 seines Variablenspeichers hinzu, die Disk als virtio, SMBIOS-Strings für Credentials und zusätzliche
-Kommandozeile und `-snapshot` für Tests. Ein Display-Test fügt virtio-gpu, `-vga none` und einen
-QMP-Socket hinzu.
+Kommandozeile und `-snapshot` für Tests. Ein Test mit Bildschirmschritten fügt virtio-gpu, `-vga none`,
+ein virtio-Tablet und eine virtio-Tastatur und einen QMP-Socket hinzu.
 
 `watch` liest stdout und stderr Zeile für Zeile, schreibt jede ins Log, scheitert sofort bei einem
-`fail`-Text, geht die erwarteten Schritte der Reihe nach durch, führt die Bildschirmprüfung aus, wenn
-ihr Marker erscheint, und verlangt, dass QEMU nach dem letzten Schritt sauber beendet. Ein Timeout
-nennt den Schritt, auf den es wartete.
+`fail`-Text, geht die erwarteten Schritte der Reihe nach durch, führt jeden Bildschirmschritt aus, wenn
+seine Zeile erscheint, und verlangt, dass QEMU nach dem letzten Schritt sauber beendet, wobei jeder
+Bildschirmschritt erledigt sein muss. Ein Timeout nennt den Schritt, auf den es wartete.
 
 Für Szenarien baut forge zuerst jedes Release (ein erofs-`/usr` mit den Overlays des Releases und
 seinem UKI), schreibt `SHA256SUMS`, signiert es mit dem Schlüssel des Szenarios, beschädigt optional

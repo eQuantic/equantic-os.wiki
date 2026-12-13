@@ -6,6 +6,20 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 5b : notre propre compositeur
+
+*13 décembre 2026* · [`07341ba`](https://github.com/eQuantic/equantic-os/commit/07341ba)
+
+`eqos-compositor`, le compositeur Wayland propre à eQuanticOS, en Rust sur Smithay, pilote l'affichage
+via KMS et dessine en logiciel (pixman sur des dumb buffers, pas encore de Mesa), avec l'entrée via
+libinput, les keymaps via xkbcommon et les périphériques via libseat. Il affiche les fenêtres centrées,
+suit le pointeur et donne le clavier à la fenêtre cliquée. Le test `desktop` le pilote comme une
+personne : un client Wayland affiche une fenêtre, forge la relit depuis l'écran, déplace le pointeur
+via la tablette de QEMU et relit la flèche, puis clique, et le clic doit atteindre le client. Nouvelles
+recettes : pixman, libevdev, mtdev, libinput, libxkbcommon, xkeyboard-config, seatd et `eqos-desktop`,
+la première construite à partir de ce dépôt (`local`) et la première en Rust. `kms-probe` a cédé la
+place au compositeur. Voir [Graphismes](Graphics-fr) et [Tests](Testing-fr#vérifier-lécran).
+
 ## Jalon 5a : pixels à l'écran
 
 *13 décembre 2026* · [`3a22b3a`](https://github.com/eQuantic/equantic-os/commit/3a22b3a)

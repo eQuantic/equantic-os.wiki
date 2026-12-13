@@ -50,7 +50,7 @@ recipes/   ──forge build──▶  out/pkgs/*.tar.zst  ──forge image─�
 | Init und Dienste | systemd 262 | [Bootvorgang](BootProcess-de) |
 | Updates | systemd-sysupdate, signierte Manifeste, Boot-Zählung | [Updates und Rollback](Updates-de) |
 | Netzwerk | systemd-networkd, systemd-resolved, curl und OpenSSL | [Netzwerk und Vertrauen](NetworkAndTrust-de) |
-| Display | KMS, libdrm; der Compositor in Arbeit | [Grafik](Graphics-de) |
+| Display und Eingabe | KMS, libinput, xkbcommon, libseat; `eqos-compositor`, unser eigener, in Rust | [Grafik](Graphics-de) |
 
 ## Prinzipien
 

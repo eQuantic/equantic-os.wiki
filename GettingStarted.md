@@ -52,7 +52,7 @@ changes ([how that is decided](Recipes#the-build-key)).
 | `minimal` | a busybox shell script as PID 1, from an initramfs | kernel, glibc, busybox |
 | `base` | systemd as PID 1, from an initramfs | adds util-linux and systemd |
 | `disk` | a GPT disk through UEFI, with A/B `/usr` slots, then the update scenarios | adds TLS, curl, GnuPG; about 5 minutes of boots |
-| `desktop` | `base` plus a display, checked by reading the screen back | adds libdrm |
+| `desktop` | `base` plus the compositor and a Wayland client, driven with the pointer and checked on the screen | adds pixman, libinput, xkbcommon, seatd and the compositor (Rust) |
 
 ```bash
 ./eqos test base

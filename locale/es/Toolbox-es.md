@@ -19,7 +19,7 @@ Silicon), con:
 | Arranque | `qemu-system-x86`, `ovmf` |
 | Claves y TLS | `gnupg`, `openssl` |
 | Las herramientas de host del kernel | `libelf-dev`, `libssl-dev` |
-| El propio forge | `cargo`, `rustc` |
+| Rust, para forge y para las recetas | `cargo`, `rustc`, y `libstd-rust-dev:amd64`, la biblioteca estándar para destinos x86_64 (amd64 se añade como arquitectura foránea solo para ella) |
 | Archivos y descargas | `cpio`, `xz-utils`, `bzip2`, `zstd`, `gzip`, `file`, `rsync`, `curl`, `ca-certificates`, `git` |
 
 ## Cómo la ejecuta eqos

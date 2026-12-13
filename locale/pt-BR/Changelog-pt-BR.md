@@ -6,6 +6,21 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 5b: o nosso compositor
+
+*13 de dezembro de 2026* · [`07341ba`](https://github.com/eQuantic/equantic-os/commit/07341ba)
+
+O `eqos-compositor`, o compositor Wayland próprio do eQuanticOS, em Rust sobre o Smithay, controla o
+vídeo por KMS e desenha por software (pixman em dumb buffers, ainda sem Mesa), com entrada pelo
+libinput, mapas de teclado pelo xkbcommon e dispositivos pelo libseat. Ele mostra as janelas
+centralizadas, acompanha o ponteiro e dá o teclado à janela clicada. O teste `desktop` o conduz como
+uma pessoa: um cliente Wayland mostra uma janela, o forge a lê de volta a partir da tela, move o
+ponteiro pelo tablet do QEMU e lê a seta de volta, depois clica, e o clique precisa chegar ao cliente.
+Receitas novas: pixman, libevdev, mtdev, libinput, libxkbcommon, xkeyboard-config, seatd e
+`eqos-desktop`, a primeira construída a partir deste repositório (`local`) e a primeira em Rust. O
+`kms-probe` deu lugar ao compositor. Veja [Gráficos](Graphics-pt-BR) e
+[Testes](Testing-pt-BR#verificando-a-tela).
+
 ## Marco 5a: pixels na tela
 
 *13 de dezembro de 2026* · [`3a22b3a`](https://github.com/eQuantic/equantic-os/commit/3a22b3a)

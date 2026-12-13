@@ -34,7 +34,7 @@ cmdline = "equanticos.test=1"
 | `fail` | n'importe lequel de ceux-ci sur la console fait échouer le démarrage aussitôt |
 | `timeout_secs` | combien de temps attendre `pass` |
 | `cmdline` | ajouté à la ligne de commande du kernel pour les démarrages de test |
-| `[test.display]` | vérifie ce que l'image dessine sur son écran ([ci-dessous](#vérifier-lécran)) |
+| `[[test.display]]` | des étapes qui vérifient l'écran de l'image et pilotent son pointeur ([ci-dessous](#vérifier-lécran)) |
 
 Après `pass`, QEMU doit se terminer proprement : l'image s'éteint d'elle-même. Un test qui obtient son
 marqueur mais laisse QEMU tourner, ou qui se termine avec une erreur, échoue. Chaque ligne de la
@@ -70,34 +70,55 @@ Ce qu'il vérifie dépend de fichiers que l'overlay de l'image place dans `/etc/
 |---|---|
 | `expect-disk` | `/usr` est en erofs, monté depuis un slot usr ; `/` est en ext4 ; systemd-boot l'a démarré (sa variable EFI `LoaderInfo`) |
 | `expect-network` | le DHCP a donné une adresse IPv4 en moins de 30 secondes |
-| `expect-display` | `kms-probe` a réglé un mode et dessiné ([Graphismes](Graphics-fr)) |
+| `expect-desktop` | dans un démarrage de test, `probe-client` a affiché une fenêtre et reçu le clic du test ([Graphismes](Graphics-fr#la-preuve)) |
 
 Un nouveau type de fait suit le même chemin : un fichier qui dit que l'image l'attend, un contrôle dans
 `boot-check`, et un mot dans `problems` quand il échoue.
 
 ## Vérifier l'écran
 
-Une ligne de console qui dit « j'ai dessiné » ne prouve rien sur l'écran. `[test.display]` relit
-l'écran depuis le périphérique d'affichage de QEMU et vérifie ses pixels :
+Une ligne de console qui dit « j'ai dessiné » ne prouve rien sur l'écran. Les étapes `[[test.display]]`
+relisent l'écran depuis le périphérique d'affichage de QEMU, vérifient ses pixels et pilotent le
+pointeur de l'invité :
 
 ```toml
-[test.display]
-after = "EQUANTICOS_KMS_OK"
+[[test.display]]
+wait = "EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client"
 pixels = [
-    { at = [0.25, 0.25], rgb = "#e0352b" },
-    { at = [0.75, 0.25], rgb = "#2bb24c" },
-    { at = [0.25, 0.75], rgb = "#1e5eff" },
-    { at = [0.75, 0.75], rgb = "#f5f5f7" },
+    { at = [0.05, 0.05], rgb = "#0f2540" },  # the desktop
+    { at = [0.30, 0.30], rgb = "#80b85c" },  # the window
 ]
+pointer = [0.5, 0.5]
+
+[[test.display]]
+wait = "EQUANTICOS_POINTER"
+pixels = [{ at = [0.5, 0.5], offset = [2, 6], rgb = "#ffffff" }]  # inside the arrow
+click = "left"
+
+[[test.display]]
+wait = "EQUANTICOS_CLIENT_CLICK button=272"
 ```
 
-Avec lui, QEMU démarre avec un affichage virtio-gpu (et sans VGA par défaut, qui serait sinon l'écran
-lu) et un socket QMP. Quand `after` atteint la console, forge prend un `screendump`, et le test échoue
-sauf si chaque pixel est à moins de `tolerance` (8 par défaut) de sa couleur dans chaque canal. Les
-positions sont des fractions de l'écran, de sorte que le contrôle tient quel que soit le mode choisi
-par l'invité. Il réessaie pendant quelques secondes, puisque l'hôte peut afficher une image en retard,
-et le test échoue aussi si `after` n'est jamais venu. La capture d'écran reste dans
-`out/images/<image>/screen.ppm`.
+| Champ | Signification |
+|---|---|
+| `wait` | l'étape s'exécute quand ce texte atteint la console |
+| `pixels` | chaque pixel doit être à moins de `tolerance` de sa couleur dans chaque canal |
+| `at`, `offset` | où : des fractions de l'écran, plus un nombre fixe de pixels pour ce qui est dessiné là avec une taille fixe |
+| `tolerance` | par canal, 8 par défaut |
+| `pointer` | après le contrôle, déplace le pointeur ici, en fractions de l'écran |
+| `click` | après le contrôle et le déplacement, appuie sur `left`, `right` ou `middle` puis relâche |
+
+Avec des étapes, QEMU démarre avec un affichage virtio-gpu (et sans VGA par défaut, qui serait sinon
+l'écran lu), un clavier et une tablette virtio, et un socket QMP. Les étapes s'exécutent dans l'ordre,
+chacune sur sa propre ligne de la console : forge prend un `screendump` et vérifie les pixels, en
+réessayant pendant quelques secondes puisque l'hôte peut afficher une image en retard, puis envoie le
+pointeur et le bouton via `input-send-event` de QMP. Le test échoue si un pixel est faux, en nommant le
+pixel et ce qu'il a trouvé, ou si la ligne d'une étape n'est jamais venue. La dernière capture d'écran
+reste dans `out/images/<image>/screen.ppm`.
+
+C'est l'invité qui dit quand regarder. Le compositeur affiche ses marqueurs au vblank de l'image qui
+montre ce qu'ils disent ([Graphismes](Graphics-fr#les-marqueurs-du-compositeur)), de sorte que la
+capture prise sur la ligne le montre.
 
 ## Scénarios
 

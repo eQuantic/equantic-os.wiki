@@ -5,25 +5,18 @@
 Was **vor uns** liegt. Was das System bereits kann, ist auf den anderen Seiten dokumentiert, und was
 jeder Meilenstein gebracht hat, steht im [Changelog](Changelog-de).
 
-## Jetzt: der Compositor (Meilenstein 5b)
+## Jetzt: GPU-Rendering (Meilenstein 6)
 
-Der eigene Wayland-Compositor von eQuanticOS, in Rust auf [Smithay](https://github.com/Smithay/smithay).
-Der erste Schritt ist ein Compositor, der auf den nackten Kernel-Schnittstellen läuft und in einem
-Test-Boot durchgängig bewiesen wird:
+Der Compositor zeichnet heute in Software ([Grafik](Graphics-de)). Als Nächstes Mesa:
 
-- das Display über KMS, in Software mit pixman auf Dumb-Buffern gezeichnet;
-- Eingabe über libinput, Tastaturbelegungen über xkbcommon und xkeyboard-config, Geräte über libseat;
-- ein echter Wayland-Client, der ein Fenster zeichnet;
-- ein Test, der das Fenster vom Bildschirm zurückliest, den Zeiger über QEMU bewegt und klickt und
-  prüft, dass sich der Cursor bewegt hat und der Klick den Client erreicht hat.
-
-Die Bibliotheken darunter sind bereits gebaut: pixman, libevdev, mtdev, libinput, libxkbcommon,
-xkeyboard-config und seatd. forge bekommt Rust-Rezepte, per Cross-Compiling gegen die Standardbibliothek
-des Ziels gebaut.
+- **GBM und EGL**, damit der Compositor auf den `DrmCompositor` von Smithay mit einem GLES-Renderer
+  umsteigt und Clients mit der GPU zeichnen können (linux-dmabuf).
+- **llvmpipe** als Software-Fallback, sodass derselbe Weg in QEMU und auf einem Rechner ohne
+  unterstützte GPU läuft; **radeonsi** für AMD-Hardware.
+- **Ein Test**, der den Bildschirm weiterhin zurückliest, nun mit einem Client, der über EGL zeichnet.
 
 ## Danach: der Desktop
 
-- **GPU-Rendering**: Mesa, mit radeonsi für AMD-Hardware und llvmpipe als Software-Fallback.
 - **Schriften und Text**: FreeType, HarfBuzz, fontconfig.
 - **D-Bus und logind**: Sitzungen, Seats und die Dienste, die Desktops erwarten.
 - **Die Shell**: das Designsystem eQuantic Glass, angewendet auf Compositor, Leisten, Launcher und

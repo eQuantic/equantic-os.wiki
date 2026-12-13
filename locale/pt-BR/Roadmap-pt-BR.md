@@ -5,25 +5,18 @@
 O que está **adiante**. O que o sistema já faz está documentado nas outras páginas, e o que cada marco
 trouxe está no [Changelog](Changelog-pt-BR).
 
-## Agora: o compositor (marco 5b)
+## Agora: renderização por GPU (marco 6)
 
-O compositor Wayland próprio do eQuanticOS, em Rust sobre o [Smithay](https://github.com/Smithay/smithay).
-O primeiro passo é um compositor que roda sobre as interfaces cruas do kernel e é provado de ponta a
-ponta em um boot de teste:
+O compositor desenha por software hoje ([Gráficos](Graphics-pt-BR)). A seguir, o Mesa:
 
-- o vídeo por KMS, desenhado por software com pixman em dumb buffers;
-- entrada pelo libinput, mapas de teclado pelo xkbcommon e xkeyboard-config, dispositivos pelo libseat;
-- um cliente Wayland real desenhando uma janela;
-- um teste que lê a janela de volta a partir da tela, move o ponteiro e clica pelo QEMU, e verifica que
-  o cursor se moveu e que o clique chegou ao cliente.
-
-As bibliotecas por baixo dele já estão construídas: pixman, libevdev, mtdev, libinput, libxkbcommon,
-xkeyboard-config e seatd. O forge está ganhando receitas em Rust, compiladas de forma cruzada contra a
-biblioteca padrão do alvo.
+- **GBM e EGL**, para que o compositor passe ao `DrmCompositor` do Smithay com um renderer GLES, e os
+  clientes possam desenhar com a GPU (linux-dmabuf).
+- **llvmpipe** como fallback por software, para que o mesmo caminho rode no QEMU e em uma máquina sem
+  GPU suportada; **radeonsi** para hardware AMD.
+- **Um teste** que ainda lê a tela de volta, agora com um cliente desenhando por EGL.
 
 ## Depois: o desktop
 
-- **Renderização por GPU**: Mesa, com radeonsi para hardware AMD e llvmpipe como fallback por software.
 - **Fontes e texto**: FreeType, HarfBuzz, fontconfig.
 - **D-Bus e logind**: sessões, seats e os serviços que os desktops esperam.
 - **O shell**: o design system eQuantic Glass aplicado ao compositor, painéis, launcher e
