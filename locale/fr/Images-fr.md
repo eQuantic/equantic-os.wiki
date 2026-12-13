@@ -1,0 +1,95 @@
+# Images
+
+> 🌐 Cette page en : [English](Images) · [Português](Images-pt-BR) · [Español](Images-es) · **Français** · [Deutsch](Images-de)
+
+Une **image** est un système amorçable fait de paquets : `images/<name>/image.toml` dit quelles
+recettes y entrent, dans quel ordre, avec quels fichiers par-dessus et quelle ligne de commande du
+kernel, et comment son démarrage est testé.
+
+## Les images
+
+| Image | PID 1 | Démarre depuis | Son test réussit quand |
+|---|---|---|---|
+| `minimal` | un script shell busybox | initramfs | `/init` exécute glibc lui-même |
+| `base` | systemd | initramfs | `systemctl is-system-running --wait` dit `running` : aucune unit en échec |
+| `disk` | systemd | un disque GPT, via UEFI | comme `base`, plus `/usr` est en erofs depuis un slot usr, la racine est en ext4, systemd-boot l'a démarré et le DHCP a donné une adresse ; puis ses [scénarios de mise à jour](Updates-fr#les-scénarios) |
+| `desktop` | systemd | initramfs | comme `base`, plus un mode réglé via KMS et [l'écran qui l'affiche](Graphics-fr) |
+
+Chacune s'appuie sur celle du dessus, et chacune existe parce qu'elle prouve quelque chose que les
+autres ne prouvent pas.
+
+## image.toml
+
+```toml
+name = "base"
+kernel = "linux"
+# busybox before systemd: where both ship a tool (init, poweroff, halt...)
+# systemd's must win.
+packages = ["filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd"]
+cmdline = "console=ttyS0 panic=-1"
+strip_dev = true
+
+[test]
+pass = "EQUANTICOS_BOOT_OK"
+fail = ["EQUANTICOS_BOOT_FAIL", "Kernel panic", "Freezing execution"]
+timeout_secs = 300
+cmdline = "equanticos.test=1"
+```
+
+| Champ | Signification |
+|---|---|
+| `name` | doit être le nom du dossier |
+| `kernel` | la recette qui installe `/boot/vmlinuz` |
+| `packages` | recettes décompressées dans le système de fichiers racine, **dans cet ordre** : un paquet plus tardif écrase les fichiers d'un précédent |
+| `cmdline` | la ligne de commande du kernel ; dans une image disque, `@VERSION@` devient la version de l'image |
+| `overlays` | dossiers, relatifs à `images/`, copiés par-dessus le système de fichiers racine dans l'ordre ; par défaut, l'`overlay/` propre à l'image |
+| `strip_dev` | retire les en-têtes, les bibliothèques statiques et les fichiers objet, les pages man et info, et la documentation |
+| `[disk]` | présent pour une [image disque GPT](DiskLayout-fr) ; absent pour un kernel et un initramfs |
+| `[test]` | le test à un seul démarrage ([Tests](Testing-fr)) |
+| `[[scenario]]` | tests à plusieurs démarrages d'une image disque ([Mises à jour et rollback](Updates-fr#les-scénarios)) |
+
+Chaque dépendance d'un paquet listé est construite, mais seuls les paquets listés entrent dans l'image.
+Une bibliothèque dont un paquet a besoin à l'exécution doit être listée aussi : l'image `disk` liste
+zlib, xz, OpenSSL et curl parce que systemd-sysupdate les charge.
+
+## Overlays
+
+Un overlay est un arbre de fichiers copié par-dessus le système de fichiers racine après les paquets :
+units, presets, scripts, configuration. Les images les partagent : `disk` et `desktop` partent toutes
+deux de `base/overlay` et ajoutent le leur.
+
+Ce que contient `base/overlay` :
+
+| Fichier | Pourquoi |
+|---|---|
+| `/init` | un lien vers systemd, pour démarrer depuis un initramfs |
+| `etc/systemd/system/default.target` | `multi-user.target` |
+| `getty.target`, `systemd-firstboot.service` | masqués : il n'y a pas encore d'`agetty`, et les questions du premier démarrage seront l'onboarding d'eQuanticOS |
+| `equanticos-console.service` | un shell root sur la console série, hors démarrages de test |
+| `equanticos-boot-check.service` et `usr/lib/equanticos/boot-check` | rapporte l'état du démarrage sur la console ([Tests](Testing-fr#boot-check)) |
+| `usr/lib/systemd/system-preset/` | quelles units sont activées ([ci-dessous](#presets)) |
+| `usr/lib/systemd/network/89-equanticos-ethernet.network` | DHCP sur les réseaux filaires ([Réseau et confiance](NetworkAndTrust-fr)) |
+| `etc/nsswitch.conf` | résolution de noms via systemd-resolved |
+
+### Presets
+
+systemd active les units au premier démarrage à partir des presets, et il ne livre aucun `disable *`
+final : sans lui, le premier démarrage activerait chaque unit qui a une section `[Install]`, y compris
+les timers de mise à jour automatique et de redémarrage. `99-equanticos-default.preset` est ce
+`disable *`, de sorte qu'une unit ne tourne que si un preset ou un overlay l'active.
+`10-equanticos.preset` désactive `systemd-networkd-wait-online`, pour que le démarrage n'attende jamais
+le réseau.
+
+## Comment une image est assemblée
+
+`./eqos image <name>` construit chaque paquet dont elle a besoin, puis :
+
+- **Kernel et initramfs** (`minimal`, `base`, `desktop`) : les paquets et les overlays sont décompressés
+  dans un arbre, qui devient `out/images/<name>/initramfs.cpio.gz` à côté de `vmlinuz`.
+- **Disque** (`disk`) : le même arbre est séparé en `/usr` et le reste, `/usr` devient une image erofs,
+  un initrd systemd et une UKI sont construits, et systemd-repart écrit un disque GPT,
+  `out/images/disk/disk.raw`. [Organisation du disque](DiskLayout-fr) raconte tout.
+
+Les outils qui écrivent des systèmes de fichiers (systemd-repart, mkfs.erofs, mkfs.ext4, mkfs.vfat,
+systemd-sysusers) viennent de la toolbox. Ils ne font qu'écrire des fichiers ; aucun n'est livré dans
+l'image.

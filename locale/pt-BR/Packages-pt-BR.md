@@ -1,0 +1,75 @@
+# Pacotes
+
+> 🌐 Esta página em: [English](Packages) · **Português** · [Español](Packages-es) · [Français](Packages-fr) · [Deutsch](Packages-de)
+
+Toda receita do repositório, para que serve e como a sua fonte foi verificada. O comentário acima do
+`[source]` de cada receita é a autoridade; esta página os reúne.
+
+## Sistema base
+
+| Receita | Versão | Para | Fonte verificada por |
+|---|---|---|---|
+| `filesystem` | 0.1 | o layout da raiz e os symlinks do `/usr` mesclado | construído a partir da pasta da receita |
+| `linux-headers` | 7.3.8 | headers do kernel para a glibc e tudo acima dela | `sha256sums.asc` assinado do kernel.org |
+| `linux` | 7.3.8 | o kernel: defconfig x86_64, `kvm_guest.config` e `equanticos.config` | `sha256sums.asc` assinado do kernel.org |
+| `glibc` | 2.44 | a biblioteca C e o loader dinâmico | o mesmo sha256 em dois mirrors do GNU |
+| `gcc-runtime` | toolbox | `libgcc_s`, copiado do compilador da toolbox ([estágio 0](Toolbox-pt-BR#estágio-0)) | não é baixado |
+| `busybox` | 1.38.0 | o shell e pequenas ferramentas, até que cada uma seja substituída | sha256 publicado pelo busybox.net |
+| `util-linux` | 2.42.4 | libmount, libblkid, libuuid, libfdisk (só bibliotecas, por enquanto) | `sha256sums.asc` assinado do kernel.org |
+| `systemd` | 262.2 | init, udev, networkd, resolved, sysupdate, systemd-boot, ukify | arquivo de tag do GitHub; sem checksum publicado, o mesmo em dois downloads |
+
+## Compressão, TLS e confiança
+
+| Receita | Versão | Para | Fonte verificada por |
+|---|---|---|---|
+| `zlib` | 1.4 | compressão | sha256 publicado pelo zlib.net |
+| `xz` | 5.8.5 | compressão | o mesmo sha256 na release do GitHub e no SourceForge |
+| `openssl` | 3.5.10 | TLS, a linha 3.5 de suporte de longo prazo | sha256 publicado pelo OpenSSL |
+| `curl` | 8.24.0 | downloads HTTPS para o systemd-sysupdate | o mesmo sha256 no curl.se e na release do GitHub |
+| `ca-certificates` | 2026-12-03 | o conjunto de CAs da Mozilla, como extraído pelo curl | sha256 publicado pelo curl.se |
+
+## Assinaturas de atualização (GnuPG)
+
+| Receita | Versão | Para | Fonte verificada por |
+|---|---|---|---|
+| `libgpg-error` | 1.62 | a biblioteca de erros do GnuPG | SHA1 publicado pelo gnupg.org |
+| `libgcrypt` | 1.12.5 | a criptografia do GnuPG | SHA1 publicado pelo gnupg.org |
+| `libassuan` | 3.0.2 | o IPC do GnuPG | SHA1 publicado pelo gnupg.org |
+| `libksba` | 1.9.2 | X.509 e CMS para o GnuPG | SHA1 publicado pelo gnupg.org |
+| `npth` | 1.8 | as threads do GnuPG | SHA1 publicado pelo gnupg.org |
+| `gnupg` | 2.5.24 | `gpg`, que verifica os manifestos de atualização | SHA1 publicado pelo gnupg.org |
+
+## Gráficos e entrada
+
+| Receita | Versão | Para | Fonte verificada por |
+|---|---|---|---|
+| `libdrm` | 2.4.134 | kernel modesetting (apenas a biblioteca principal) | assinatura de Simon Ser, o mantenedor |
+| `eqos-kms-probe` | 1 | a prova de KMS ([Gráficos](Graphics-pt-BR)) | construído a partir da pasta da receita |
+
+## Configuração do kernel
+
+`recipes/linux/equanticos.config` é mesclado sobre o `x86_64_defconfig` e o `kvm_guest.config`. A
+receita falha se o Kconfig descartar qualquer uma das suas opções:
+
+| Grupo | Opções |
+|---|---|
+| boot por initramfs em um console serial | `BLK_DEV_INITRD`, `RD_GZIP`, `DEVTMPFS`, `DEVTMPFS_MOUNT`, `TMPFS`, `SERIAL_8250`, `SERIAL_8250_CONSOLE` |
+| máquinas virtuais | `VIRTIO_PCI`, `VIRTIO_BLK`, `VIRTIO_NET`, `VIRTIO_CONSOLE` |
+| UEFI | `EFI`, `EFI_STUB` |
+| o que o systemd precisa | `CGROUPS`, `MEMCG`, `FHANDLE`, `AUTOFS_FS`, `INOTIFY_USER`, `SIGNALFD`, `TIMERFD`, `EPOLL`, `UNIX`, `PROC_FS`, `SYSFS`, `TMPFS_POSIX_ACL`, `TMPFS_XATTR`, `SECCOMP`, `SECCOMP_FILTER` |
+| boot por disco | `EFI_PARTITION`, `EFIVAR_FS`, `VFAT_FS`, `NLS_CODEPAGE_437`, `NLS_ISO8859_1`, `EXT4_FS`, `EROFS_FS`, `BLK_DEV_NVME`, `SATA_AHCI` |
+| credenciais do systemd por SMBIOS | `DMI_SYSFS` |
+| gráficos | `DRM`, `DRM_VIRTIO_GPU` |
+
+## Como um checksum é escolhido
+
+Em ordem de preferência:
+
+1. Um checksum que o projeto publica e assina (o `sha256sums.asc` do kernel.org, o sha512 assinado do
+   pixman).
+2. Um checksum que o projeto publica no seu site (busybox, zlib, OpenSSL, a lista de SHA1 do
+   gnupg.org): o tarball precisa conferir com ele, e o seu sha256 é fixado.
+3. Uma assinatura destacada de um mantenedor, verificada com a chave dele.
+4. Uma tag git assinada, com a árvore do arquivo comparada à árvore da tag.
+5. Sem nenhuma das anteriores, duas cópias independentes que concordam (dois mirrors, ou o arquivo do
+   projeto e a cópia do Debian), e o comentário diz isso.

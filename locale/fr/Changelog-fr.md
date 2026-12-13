@@ -1,0 +1,67 @@
+# Changelog
+
+> 🌐 Cette page en : [English](Changelog) · [Português](Changelog-pt-BR) · [Español](Changelog-es) · **Français** · [Deutsch](Changelog-de)
+
+Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté, et où lire le reste. Il
+n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
+le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
+
+## Jalon 5a : pixels à l'écran
+
+*13 décembre 2026* · [`3a22b3a`](https://github.com/eQuantic/equantic-os/commit/3a22b3a)
+
+Le kernel pilote l'affichage via le modesetting, avec DRM et virtio-gpu, et libdrm 2.4.134 est
+construit. `kms-probe` règle le mode préféré de l'affichage et peint quatre quadrants, et le test de la
+nouvelle image `desktop` relit l'écran depuis QEMU via QMP et échoue sauf si chaque quadrant montre sa
+couleur. Sa première exécution a détecté que la capture lisait le VGA par défaut de q35 au lieu de
+virtio-gpu. Voir [Graphismes](Graphics-fr) et [Tests](Testing-fr#vérifier-lécran).
+
+## Jalon 4 : mises à jour signées via HTTPS
+
+*13 décembre 2026* · [`810c577`](https://github.com/eQuantic/equantic-os/commit/810c577)
+
+systemd-sysupdate télécharge les releases en HTTPS et n'installe rien à moins que le manifeste
+`SHA256SUMS` porte une signature valide de la clé de release et que chaque fichier lui corresponde. Le
+système gagne networkd avec DHCP, resolved sans DNS de repli intégré, GnuPG 2.5.24 et ses cinq
+bibliothèques, et l'ensemble de CA de Mozilla dans `/usr`. forge fabrique les clés de développement et
+la CA de test, signe les manifestes, et exécute les scénarios contre un vrai serveur HTTPS, en donnant à
+l'invité son URL et sa CA comme credentials systemd via SMBIOS. Nouveaux scénarios :
+`untrusted-signature` et `corrupt-download`. Voir [Mises à jour et rollback](Updates-fr) et
+[Réseau et confiance](NetworkAndTrust-fr).
+
+## Jalon 3b : mises à jour A/B atomiques avec rollback automatique
+
+*13 décembre 2026* · [`555e892`](https://github.com/eQuantic/equantic-os/commit/555e892)
+
+systemd-sysupdate installe une nouvelle version dans le slot `/usr` libre et son UKI avec trois essais.
+Une version qui démarre proprement est « blessed » et conservée ; une qui échoue trois fois est abandonnée, et
+systemd-boot revient à la version précédente. `equanticos-health-check` décide de ce que veut dire
+proprement sans D-Bus, et un preset `disable *` final empêche systemd d'activer des units que personne
+n'a choisies. Les premiers scénarios : `update` et `rollback`. Voir
+[Mises à jour et rollback](Updates-fr#comptage-des-démarrages).
+
+## Jalon 3a : un disque GPT via UEFI
+
+*13 décembre 2026* · [`082b311`](https://github.com/eQuantic/equantic-os/commit/082b311)
+
+L'image `disk` : un disque GPT fait par systemd-repart, avec une ESP, deux slots `/usr` (erofs, lecture
+seule) et une racine ext4. Il démarre via OVMF, systemd-boot et une UKI construite par le `ukify` de
+notre systemd, avec un initrd systemd qui monte `/usr` depuis le slot que l'UKI nomme. Voir
+[Processus de démarrage](BootProcess-fr) et [Organisation du disque](DiskLayout-fr).
+
+## Jalon 2 : systemd comme PID 1
+
+*13 décembre 2026* · [`8425336`](https://github.com/eQuantic/equantic-os/commit/8425336)
+
+systemd 262 démarre proprement l'image `base`, avec les bibliothèques d'util-linux en dessous.
+`boot-check` attend `systemctl is-system-running --wait` et rapporte `running` ou chaque unit en échec
+avec son journal. Voir [Tests](Testing-fr#boot-check).
+
+## Jalon 1 : une base amorçable construite à partir des sources
+
+*11 décembre 2026* · [`2f5d8df`](https://github.com/eQuantic/equantic-os/commit/2f5d8df)
+
+forge, la toolbox, et les premières recettes : Linux 7.3.8, glibc 2.44 et busybox, compilés en croisé
+depuis un hôte arm64 vers x86_64 et démarrés dans QEMU par l'image `minimal`, dont le test réussit sur le
+marqueur qu'affiche son `/init`. Chaque source épinglée par sha256, `/usr` fusionné imposé. Voir
+[Premiers pas](GettingStarted-fr) et [Recettes](Recipes-fr).

@@ -1,0 +1,67 @@
+# Toolbox
+
+> 🌐 Cette page en : [English](Toolbox) · [Português](Toolbox-pt-BR) · [Español](Toolbox-es) · **Français** · [Deutsch](Toolbox-de)
+
+La **toolbox** est le conteneur dans lequel tournent chaque build, image et démarrage, défini dans
+`toolbox/Containerfile`. C'est pourquoi l'hôte n'a besoin de rien d'autre que Docker.
+
+## Ce que c'est
+
+Une image Debian trixie, qui tourne nativement sur l'architecture de l'hôte (arm64 sur Apple Silicon),
+avec :
+
+| Groupe | Paquets |
+|---|---|
+| Compilateurs croisés vers x86_64 | `gcc-x86-64-linux-gnu`, `g++-x86-64-linux-gnu`, `binutils-x86-64-linux-gnu` |
+| Systèmes de build et leurs outils | `build-essential`, `meson`, `ninja-build`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
+| Build de systemd | `python3-jinja2`, `python3-pyelftools`, `python3-pefile` |
+| Outils d'image | `systemd-repart`, `systemd-standalone-sysusers`, `erofs-utils`, `e2fsprogs`, `dosfstools`, `mtools`, `fdisk` |
+| Démarrage | `qemu-system-x86`, `ovmf` |
+| Clés et TLS | `gnupg`, `openssl` |
+| Outils hôtes du kernel | `libelf-dev`, `libssl-dev` |
+| forge lui-même | `cargo`, `rustc` |
+| Archives et téléchargements | `cpio`, `xz-utils`, `bzip2`, `zstd`, `gzip`, `file`, `rsync`, `curl`, `ca-certificates`, `git` |
+
+## Comment eqos l'exécute
+
+```bash
+./eqos test base
+```
+
+1. L'image de la toolbox est taguée `equanticos-toolbox:<12 premiers caractères hex du sha256 du Containerfile>`.
+   Quand le Containerfile change, le tag change et `eqos` construit la nouvelle image ; rien d'autre ne
+   déclenche de rebuild.
+2. Le conteneur monte le dépôt sur `/eqos` et un **tmpfs de 12 Go** sur `/work` (`EQOS_WORK_SIZE` le
+   change). Les builds et l'assemblage des images se font dans le tmpfs : il est rapide, sensible à la
+   casse, et ne prend aucun espace disque.
+3. Le home et le target de Cargo vivent sous `out/`, de sorte que forge ne se compile qu'une fois et
+   reste compilé.
+4. Il exécute `cargo build --release` pour forge, puis forge avec les arguments donnés à `eqos`.
+
+## Compilation croisée
+
+La toolbox n'exécute jamais un binaire cible. Les recettes se construisent avec les compilateurs croisés
+x86_64 contre un sysroot fait de nos propres paquets
+([Recettes](Recipes-fr#ce-que-reçoit-le-script-de-build)), et QEMU exécute le résultat en émulation
+système complète. Sur un hôte x86_64, il en va de même : la toolbox y est x86_64, et les builds passent
+toujours par les compilateurs croisés et le sysroot, donc le résultat est le même.
+
+## Stage 0
+
+Le GCC de la toolbox est celui de Debian, et `gcc-runtime` copie son `libgcc_s` dans les images. Tant
+que GCC n'est pas lui aussi construit à partir des sources, la version du compilateur fait partie de
+chaque image : changer de release Debian pour la toolbox, c'est tout reconstruire, ce pour quoi
+`FORGE_ABI` existe.
+
+## Entretien
+
+Chaque changement du Containerfile laisse derrière lui l'image précédente de la toolbox (1,5 à 2 Go).
+Supprimez les anciennes :
+
+```bash
+docker images equanticos-toolbox
+```
+
+```bash
+docker rmi equanticos-toolbox:<old tag>
+```

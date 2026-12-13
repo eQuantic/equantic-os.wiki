@@ -1,0 +1,66 @@
+# Changelog
+
+> 🌐 Esta página en: [English](Changelog) · [Português](Changelog-pt-BR) · **Español** · [Français](Changelog-fr) · [Deutsch](Changelog-de)
+
+Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde leer el resto. Todavía no
+hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
+viene después está en la [Hoja de ruta](Roadmap-es).
+
+## Hito 5a: píxeles en pantalla
+
+*13 de diciembre de 2026* · [`3a22b3a`](https://github.com/eQuantic/equantic-os/commit/3a22b3a)
+
+El kernel maneja la pantalla mediante modesetting, con DRM y virtio-gpu, y se construye libdrm
+2.4.134. `kms-probe` fija el modo preferido de la pantalla y pinta cuatro cuadrantes, y la prueba de la
+nueva imagen `desktop` lee la pantalla de vuelta desde QEMU mediante QMP y falla a menos que cada
+cuadrante muestre su color. Su primera ejecución detectó que la captura leía la VGA por defecto de q35
+en lugar de virtio-gpu. Mira [Gráficos](Graphics-es) y
+[Pruebas](Testing-es#comprobar-la-pantalla).
+
+## Hito 4: actualizaciones firmadas por HTTPS
+
+*13 de diciembre de 2026* · [`810c577`](https://github.com/eQuantic/equantic-os/commit/810c577)
+
+systemd-sysupdate descarga releases por HTTPS y no instala nada a menos que el manifiesto `SHA256SUMS`
+lleve una firma válida de la clave de release y cada archivo coincida con él. El sistema gana networkd
+con DHCP, resolved sin DNS de reserva incorporado, GnuPG 2.5.24 y sus cinco bibliotecas, y el conjunto
+de CA de Mozilla en `/usr`. forge genera las claves de desarrollo y la CA de prueba, firma manifiestos
+y ejecuta los escenarios contra un servidor HTTPS real, entregándole al guest su URL y su CA como
+credenciales de systemd por SMBIOS. Escenarios nuevos: `untrusted-signature` y `corrupt-download`.
+Mira [Actualizaciones y rollback](Updates-es) y [Red y confianza](NetworkAndTrust-es).
+
+## Hito 3b: actualizaciones A/B atómicas con rollback automático
+
+*13 de diciembre de 2026* · [`555e892`](https://github.com/eQuantic/equantic-os/commit/555e892)
+
+systemd-sysupdate instala una versión nueva en el slot libre de `/usr` y su UKI con tres intentos. Una
+versión que arranca bien se bendice y se conserva; una que falla tres veces se abandona, y systemd-boot
+vuelve a la versión anterior. `equanticos-health-check` decide qué significa «bien» sin D-Bus, y un
+preset `disable *` final evita que systemd habilite unidades que nadie eligió. Los primeros
+escenarios: `update` y `rollback`. Mira [Actualizaciones y rollback](Updates-es#conteo-de-boots).
+
+## Hito 3a: un disco GPT mediante UEFI
+
+*13 de diciembre de 2026* · [`082b311`](https://github.com/eQuantic/equantic-os/commit/082b311)
+
+La imagen `disk`: un disco GPT hecho por systemd-repart, con una ESP, dos slots de `/usr` (erofs, solo
+lectura) y una raíz ext4. Arranca mediante OVMF, systemd-boot y una UKI construida con el `ukify` de
+nuestro systemd, con un initrd de systemd que monta `/usr` desde el slot que nombra la UKI. Mira
+[Proceso de arranque](BootProcess-es) y [Disposición del disco](DiskLayout-es).
+
+## Hito 2: systemd como PID 1
+
+*13 de diciembre de 2026* · [`8425336`](https://github.com/eQuantic/equantic-os/commit/8425336)
+
+systemd 262 arranca limpiamente la imagen `base`, con las bibliotecas de util-linux debajo.
+`boot-check` espera a `systemctl is-system-running --wait` e informa de `running` o de cada unidad
+fallida con su journal. Mira [Pruebas](Testing-es#boot-check).
+
+## Hito 1: una base arrancable construida desde el código fuente
+
+*11 de diciembre de 2026* · [`2f5d8df`](https://github.com/eQuantic/equantic-os/commit/2f5d8df)
+
+forge, la toolbox y las primeras recetas: Linux 7.3.8, glibc 2.44 y busybox, compilados de forma
+cruzada desde un host arm64 a x86_64 y arrancados en QEMU por la imagen `minimal`, cuya prueba pasa con
+el marcador que imprime su `/init`. Cada fuente fijada con sha256, `/usr` unificado impuesto. Mira
+[Primeros pasos](GettingStarted-es) y [Recetas](Recipes-es).

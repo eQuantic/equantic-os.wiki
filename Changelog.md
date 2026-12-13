@@ -1,0 +1,65 @@
+# Changelog
+
+> 🌐 This page in: **English** · [Português](Changelog-pt-BR) · [Español](Changelog-es) · [Français](Changelog-fr) · [Deutsch](Changelog-de)
+
+Every milestone of eQuanticOS, newest first: what it brought, and where to read the rest. There are
+no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
+comes next is in the [Roadmap](Roadmap).
+
+## Milestone 5a: pixels on screen
+
+*December 13, 2026* · [`3a22b3a`](https://github.com/eQuantic/equantic-os/commit/3a22b3a)
+
+The kernel drives the display through modesetting, with DRM and virtio-gpu, and libdrm 2.4.134 is
+built. `kms-probe` sets the display's preferred mode and paints four quadrants, and the new `desktop`
+image's test reads the screen back from QEMU through QMP and fails unless each quadrant shows its
+colour. Its first run caught the screenshot reading q35's default VGA instead of virtio-gpu. See
+[Graphics](Graphics) and [Testing](Testing#checking-the-screen).
+
+## Milestone 4: signed updates over HTTPS
+
+*December 13, 2026* · [`810c577`](https://github.com/eQuantic/equantic-os/commit/810c577)
+
+systemd-sysupdate downloads releases over HTTPS and installs nothing unless the `SHA256SUMS`
+manifest carries a valid signature from the release key and every file matches it. The system gains
+networkd with DHCP, resolved with no built-in fallback DNS, GnuPG 2.5.24 and its five libraries, and
+Mozilla's CA set in `/usr`. forge makes the development keys and the test CA, signs manifests, and
+runs the scenarios against a real HTTPS server, handing the guest its URL and CA as systemd
+credentials over SMBIOS. New scenarios: `untrusted-signature` and `corrupt-download`. See
+[Updates and Rollback](Updates) and [Network and Trust](NetworkAndTrust).
+
+## Milestone 3b: atomic A/B updates with automatic rollback
+
+*December 13, 2026* · [`555e892`](https://github.com/eQuantic/equantic-os/commit/555e892)
+
+systemd-sysupdate installs a new version into the free `/usr` slot and its UKI with three tries. A
+version that boots clean is blessed and kept; one that fails three times is abandoned, and
+systemd-boot returns to the previous version. `equanticos-health-check` decides what clean means
+without D-Bus, and a closing `disable *` preset keeps systemd from enabling units nobody chose. The
+first scenarios: `update` and `rollback`. See [Updates and Rollback](Updates#boot-counting).
+
+## Milestone 3a: a GPT disk through UEFI
+
+*December 13, 2026* · [`082b311`](https://github.com/eQuantic/equantic-os/commit/082b311)
+
+The `disk` image: a GPT disk made by systemd-repart, with an ESP, two `/usr` slots (erofs, read-only)
+and an ext4 root. It boots through OVMF, systemd-boot and a UKI built by our systemd's `ukify`, with a
+systemd initrd that mounts `/usr` from the slot the UKI names. See [Boot Process](BootProcess) and
+[Disk Layout](DiskLayout).
+
+## Milestone 2: systemd as PID 1
+
+*December 13, 2026* · [`8425336`](https://github.com/eQuantic/equantic-os/commit/8425336)
+
+systemd 262 boots the `base` image clean, with util-linux's libraries under it. `boot-check` waits for
+`systemctl is-system-running --wait` and reports `running` or every failed unit with its journal.
+See [Testing](Testing#boot-check).
+
+## Milestone 1: a bootable base built from source
+
+*December 11, 2026* · [`2f5d8df`](https://github.com/eQuantic/equantic-os/commit/2f5d8df)
+
+forge, the toolbox, and the first recipes: Linux 7.3.8, glibc 2.44 and busybox, cross-compiled from
+an arm64 host to x86_64 and booted in QEMU by the `minimal` image, whose test passes on the marker
+its `/init` prints. Every source pinned by sha256, merged `/usr` enforced. See
+[Getting Started](GettingStarted) and [Recipes](Recipes).

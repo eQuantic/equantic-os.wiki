@@ -1,0 +1,67 @@
+# Changelog
+
+> 🌐 Diese Seite auf: [English](Changelog) · [Português](Changelog-pt-BR) · [Español](Changelog-es) · [Français](Changelog-fr) · **Deutsch**
+
+Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo man den Rest liest. Es
+gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
+beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
+
+## Meilenstein 5a: Pixel auf dem Bildschirm
+
+*13. Dezember 2026* · [`3a22b3a`](https://github.com/eQuantic/equantic-os/commit/3a22b3a)
+
+Der Kernel steuert das Display über Modesetting an, mit DRM und virtio-gpu, und libdrm 2.4.134 wird
+gebaut. `kms-probe` setzt den bevorzugten Modus des Displays und malt vier Quadranten, und der Test des
+neuen Images `desktop` liest den Bildschirm über QMP von QEMU zurück und scheitert, wenn nicht jeder
+Quadrant seine Farbe zeigt. Sein erster Lauf fing auf, dass der Screenshot das Standard-VGA von q35
+statt virtio-gpu las. Siehe [Grafik](Graphics-de) und [Tests](Testing-de#den-bildschirm-prüfen).
+
+## Meilenstein 4: signierte Updates über HTTPS
+
+*13. Dezember 2026* · [`810c577`](https://github.com/eQuantic/equantic-os/commit/810c577)
+
+systemd-sysupdate lädt Releases über HTTPS herunter und installiert nichts, wenn das Manifest
+`SHA256SUMS` nicht eine gültige Signatur des Release-Schlüssels trägt und jede Datei zu ihm passt. Das
+System erhält networkd mit DHCP, resolved ohne eingebauten Fallback-DNS, GnuPG 2.5.24 und seine fünf
+Bibliotheken sowie Mozillas CA-Set in `/usr`. forge erzeugt die Entwicklungsschlüssel und die Test-CA,
+signiert Manifeste und führt die Szenarien gegen einen echten HTTPS-Server aus, wobei es dem Gast seine
+URL und CA als systemd-Credentials über SMBIOS übergibt. Neue Szenarien: `untrusted-signature` und
+`corrupt-download`. Siehe [Updates und Rollback](Updates-de) und
+[Netzwerk und Vertrauen](NetworkAndTrust-de).
+
+## Meilenstein 3b: atomare A/B-Updates mit automatischem Rollback
+
+*13. Dezember 2026* · [`555e892`](https://github.com/eQuantic/equantic-os/commit/555e892)
+
+systemd-sysupdate installiert eine neue Version in den freien `/usr`-Slot und ihr UKI mit drei
+Versuchen. Eine Version, die sauber bootet, wird gesegnet und behalten; eine, die dreimal scheitert,
+wird verworfen, und systemd-boot kehrt zur vorherigen Version zurück. `equanticos-health-check`
+entscheidet ohne D-Bus, was sauber heißt, und ein abschließendes `disable *`-Preset hält systemd davon
+ab, Units zu aktivieren, die niemand gewählt hat. Die ersten Szenarien: `update` und `rollback`. Siehe
+[Updates und Rollback](Updates-de#boot-zählung).
+
+## Meilenstein 3a: eine GPT-Disk über UEFI
+
+*13. Dezember 2026* · [`082b311`](https://github.com/eQuantic/equantic-os/commit/082b311)
+
+Das Image `disk`: eine von systemd-repart erzeugte GPT-Disk mit einer ESP, zwei `/usr`-Slots (erofs,
+schreibgeschützt) und einem ext4-Root. Es bootet über OVMF, systemd-boot und ein UKI, gebaut vom
+`ukify` unseres systemd, mit einem systemd-initrd, das `/usr` aus dem Slot einhängt, den das UKI nennt.
+Siehe [Bootvorgang](BootProcess-de) und [Festplattenlayout](DiskLayout-de).
+
+## Meilenstein 2: systemd als PID 1
+
+*13. Dezember 2026* · [`8425336`](https://github.com/eQuantic/equantic-os/commit/8425336)
+
+systemd 262 bootet das Image `base` sauber, mit den Bibliotheken von util-linux darunter. `boot-check`
+wartet auf `systemctl is-system-running --wait` und meldet `running` oder jede fehlgeschlagene Unit mit
+ihrem Journal. Siehe [Tests](Testing-de#boot-check).
+
+## Meilenstein 1: eine bootfähige Basis aus dem Quellcode
+
+*11. Dezember 2026* · [`2f5d8df`](https://github.com/eQuantic/equantic-os/commit/2f5d8df)
+
+forge, die Toolbox und die ersten Rezepte: Linux 7.3.8, glibc 2.44 und busybox, von einem arm64-Host
+per Cross-Compiling für x86_64 gebaut und in QEMU vom Image `minimal` gebootet, dessen Test auf den
+Marker besteht, den sein `/init` ausgibt. Jede Quelle per sha256 festgelegt, Merged `/usr` erzwungen.
+Siehe [Erste Schritte](GettingStarted-de) und [Rezepte](Recipes-de).

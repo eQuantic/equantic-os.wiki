@@ -1,0 +1,64 @@
+# Toolbox
+
+> 🌐 Diese Seite auf: [English](Toolbox) · [Português](Toolbox-pt-BR) · [Español](Toolbox-es) · [Français](Toolbox-fr) · **Deutsch**
+
+Die **Toolbox** ist der Container, in dem jeder Build, jedes Image und jeder Boot läuft, definiert in
+`toolbox/Containerfile`. Deshalb braucht der Host nichts außer Docker.
+
+## Was sie ist
+
+Ein Debian-trixie-Image, das nativ auf der Architektur des Hosts läuft (arm64 auf Apple Silicon), mit:
+
+| Gruppe | Pakete |
+|---|---|
+| Cross-Compiler für x86_64 | `gcc-x86-64-linux-gnu`, `g++-x86-64-linux-gnu`, `binutils-x86-64-linux-gnu` |
+| Build-Systeme und ihre Werkzeuge | `build-essential`, `meson`, `ninja-build`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
+| Der Build von systemd | `python3-jinja2`, `python3-pyelftools`, `python3-pefile` |
+| Image-Werkzeuge | `systemd-repart`, `systemd-standalone-sysusers`, `erofs-utils`, `e2fsprogs`, `dosfstools`, `mtools`, `fdisk` |
+| Booten | `qemu-system-x86`, `ovmf` |
+| Schlüssel und TLS | `gnupg`, `openssl` |
+| Die Host-Werkzeuge des Kernels | `libelf-dev`, `libssl-dev` |
+| forge selbst | `cargo`, `rustc` |
+| Archive und Downloads | `cpio`, `xz-utils`, `bzip2`, `zstd`, `gzip`, `file`, `rsync`, `curl`, `ca-certificates`, `git` |
+
+## Wie eqos sie ausführt
+
+```bash
+./eqos test base
+```
+
+1. Das Toolbox-Image wird mit `equanticos-toolbox:<first 12 hex of the Containerfile's sha256>`
+   getaggt. Ändert sich das Containerfile, ändert sich der Tag, und `eqos` baut das neue Image; nichts
+   anderes löst einen Neubau aus.
+2. Der Container hängt das Repository unter `/eqos` und ein **12-GB-tmpfs** unter `/work` ein
+   (`EQOS_WORK_SIZE` ändert das). Builds und das Zusammensetzen von Images geschehen im tmpfs: Es ist
+   schnell, unterscheidet Groß- und Kleinschreibung und belegt keinen Plattenplatz.
+3. Cargos Home und Target liegen unter `out/`, sodass forge einmal kompiliert und kompiliert bleibt.
+4. Es führt `cargo build --release` für forge aus, dann forge mit den Argumenten, die `eqos` erhielt.
+
+## Cross-Kompilierung
+
+Die Toolbox führt nie ein Ziel-Binary aus. Rezepte bauen mit den x86_64-Cross-Compilern gegen einen
+Sysroot aus unseren eigenen Paketen ([Rezepte](Recipes-de#was-das-build-skript-bekommt)), und QEMU
+führt das Ergebnis in Vollsystem-Emulation aus. Auf einem x86_64-Host gilt dasselbe: Die Toolbox ist
+dort x86_64, und Builds laufen weiterhin über die Cross-Compiler und den Sysroot, sodass das Ergebnis
+dasselbe ist.
+
+## Stage 0
+
+Das GCC der Toolbox ist das von Debian, und `gcc-runtime` kopiert dessen `libgcc_s` in Images. Solange
+GCC nicht ebenfalls aus dem Quellcode gebaut wird, ist die Version des Compilers Teil jedes Images: Die
+Debian-Version der Toolbox anzuheben heißt, alles neu zu bauen, wofür `FORGE_ABI` existiert.
+
+## Aufräumen
+
+Jede Änderung am Containerfile hinterlässt das vorherige Toolbox-Image (1,5 bis 2 GB). Entfernen Sie
+die alten:
+
+```bash
+docker images equanticos-toolbox
+```
+
+```bash
+docker rmi equanticos-toolbox:<old tag>
+```

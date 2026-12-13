@@ -1,0 +1,75 @@
+# Packages
+
+> 🌐 This page in: **English** · [Português](Packages-pt-BR) · [Español](Packages-es) · [Français](Packages-fr) · [Deutsch](Packages-de)
+
+Every recipe in the repository, what it is for, and how its source was verified. The comment above
+each recipe's `[source]` is the authority; this page gathers them.
+
+## Base system
+
+| Recipe | Version | For | Source verified by |
+|---|---|---|---|
+| `filesystem` | 0.1 | the root layout and the merged-`/usr` symlinks | built from the recipe's folder |
+| `linux-headers` | 7.3.8 | kernel headers for glibc and everything above it | kernel.org's signed `sha256sums.asc` |
+| `linux` | 7.3.8 | the kernel: x86_64 defconfig, `kvm_guest.config` and `equanticos.config` | kernel.org's signed `sha256sums.asc` |
+| `glibc` | 2.44 | the C library and the dynamic loader | the same sha256 on two GNU mirrors |
+| `gcc-runtime` | toolbox | `libgcc_s`, copied from the toolbox's compiler ([stage 0](Toolbox#stage-0)) | not downloaded |
+| `busybox` | 1.38.0 | the shell and small tools, until each is replaced | busybox.net's published sha256 |
+| `util-linux` | 2.42.4 | libmount, libblkid, libuuid, libfdisk (libraries only, for now) | kernel.org's signed `sha256sums.asc` |
+| `systemd` | 262.2 | init, udev, networkd, resolved, sysupdate, systemd-boot, ukify | GitHub's tag archive; no published checksum, the same on two downloads |
+
+## Compression, TLS and trust
+
+| Recipe | Version | For | Source verified by |
+|---|---|---|---|
+| `zlib` | 1.4 | compression | zlib.net's published sha256 |
+| `xz` | 5.8.5 | compression | the same sha256 on GitHub's release and on SourceForge |
+| `openssl` | 3.5.10 | TLS, the 3.5 long-term support line | OpenSSL's published sha256 |
+| `curl` | 8.24.0 | HTTPS downloads for systemd-sysupdate | the same sha256 on curl.se and GitHub's release |
+| `ca-certificates` | 2026-12-03 | Mozilla's CA set, as extracted by curl | curl.se's published sha256 |
+
+## Update signatures (GnuPG)
+
+| Recipe | Version | For | Source verified by |
+|---|---|---|---|
+| `libgpg-error` | 1.62 | GnuPG's error library | gnupg.org's published SHA1 |
+| `libgcrypt` | 1.12.5 | GnuPG's cryptography | gnupg.org's published SHA1 |
+| `libassuan` | 3.0.2 | GnuPG's IPC | gnupg.org's published SHA1 |
+| `libksba` | 1.9.2 | X.509 and CMS for GnuPG | gnupg.org's published SHA1 |
+| `npth` | 1.8 | GnuPG's threads | gnupg.org's published SHA1 |
+| `gnupg` | 2.5.24 | `gpg`, which checks update manifests | gnupg.org's published SHA1 |
+
+## Graphics and input
+
+| Recipe | Version | For | Source verified by |
+|---|---|---|---|
+| `libdrm` | 2.4.134 | kernel modesetting (core library only) | signature by Simon Ser, the maintainer |
+| `eqos-kms-probe` | 1 | the KMS proof ([Graphics](Graphics)) | built from the recipe's folder |
+
+## Kernel configuration
+
+`recipes/linux/equanticos.config` is merged on top of `x86_64_defconfig` and `kvm_guest.config`. The
+recipe fails if Kconfig drops any of its options:
+
+| Group | Options |
+|---|---|
+| initramfs boot on a serial console | `BLK_DEV_INITRD`, `RD_GZIP`, `DEVTMPFS`, `DEVTMPFS_MOUNT`, `TMPFS`, `SERIAL_8250`, `SERIAL_8250_CONSOLE` |
+| virtual machines | `VIRTIO_PCI`, `VIRTIO_BLK`, `VIRTIO_NET`, `VIRTIO_CONSOLE` |
+| UEFI | `EFI`, `EFI_STUB` |
+| what systemd needs | `CGROUPS`, `MEMCG`, `FHANDLE`, `AUTOFS_FS`, `INOTIFY_USER`, `SIGNALFD`, `TIMERFD`, `EPOLL`, `UNIX`, `PROC_FS`, `SYSFS`, `TMPFS_POSIX_ACL`, `TMPFS_XATTR`, `SECCOMP`, `SECCOMP_FILTER` |
+| disk boot | `EFI_PARTITION`, `EFIVAR_FS`, `VFAT_FS`, `NLS_CODEPAGE_437`, `NLS_ISO8859_1`, `EXT4_FS`, `EROFS_FS`, `BLK_DEV_NVME`, `SATA_AHCI` |
+| systemd credentials over SMBIOS | `DMI_SYSFS` |
+| graphics | `DRM`, `DRM_VIRTIO_GPU` |
+
+## How a checksum is chosen
+
+In order of preference:
+
+1. A checksum the project publishes and signs (kernel.org's `sha256sums.asc`, pixman's signed
+   sha512).
+2. A checksum the project publishes on its site (busybox, zlib, OpenSSL, gnupg.org's SHA1 list): the
+   tarball must match it, and its sha256 is pinned.
+3. A detached signature by a maintainer, checked with their key.
+4. A signed git tag, with the archive's tree compared to the tagged tree.
+5. With none of those, two independent copies that agree (two mirrors, or the project's archive and
+   Debian's copy), and the comment says so.

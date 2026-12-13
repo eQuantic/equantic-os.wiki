@@ -1,0 +1,75 @@
+# Pakete
+
+> 🌐 Diese Seite auf: [English](Packages) · [Português](Packages-pt-BR) · [Español](Packages-es) · [Français](Packages-fr) · **Deutsch**
+
+Jedes Rezept im Repository, wofür es da ist und wie seine Quelle verifiziert wurde. Maßgeblich ist der
+Kommentar über dem `[source]` jedes Rezepts; diese Seite fasst sie zusammen.
+
+## Basissystem
+
+| Rezept | Version | Wofür | Quelle verifiziert durch |
+|---|---|---|---|
+| `filesystem` | 0.1 | das Root-Layout und die Merged-`/usr`-Symlinks | aus dem Ordner des Rezepts gebaut |
+| `linux-headers` | 7.3.8 | Kernel-Header für glibc und alles darüber | die signierte `sha256sums.asc` von kernel.org |
+| `linux` | 7.3.8 | der Kernel: x86_64-defconfig, `kvm_guest.config` und `equanticos.config` | die signierte `sha256sums.asc` von kernel.org |
+| `glibc` | 2.44 | die C-Bibliothek und der dynamische Loader | derselbe sha256 auf zwei GNU-Mirrors |
+| `gcc-runtime` | Toolbox | `libgcc_s`, aus dem Compiler der Toolbox kopiert ([Stage 0](Toolbox-de#stage-0)) | nicht heruntergeladen |
+| `busybox` | 1.38.0 | die Shell und kleine Werkzeuge, bis jedes ersetzt ist | der veröffentlichte sha256 von busybox.net |
+| `util-linux` | 2.42.4 | libmount, libblkid, libuuid, libfdisk (vorerst nur Bibliotheken) | die signierte `sha256sums.asc` von kernel.org |
+| `systemd` | 262.2 | init, udev, networkd, resolved, sysupdate, systemd-boot, ukify | Tag-Archiv von GitHub; keine veröffentlichte Checksumme, bei zwei Downloads gleich |
+
+## Kompression, TLS und Vertrauen
+
+| Rezept | Version | Wofür | Quelle verifiziert durch |
+|---|---|---|---|
+| `zlib` | 1.4 | Kompression | der veröffentlichte sha256 von zlib.net |
+| `xz` | 5.8.5 | Kompression | derselbe sha256 im GitHub-Release und auf SourceForge |
+| `openssl` | 3.5.10 | TLS, die Linie 3.5 mit Langzeitunterstützung | der veröffentlichte sha256 von OpenSSL |
+| `curl` | 8.24.0 | HTTPS-Downloads für systemd-sysupdate | derselbe sha256 auf curl.se und im GitHub-Release |
+| `ca-certificates` | 2026-12-03 | Mozillas CA-Set, wie von curl extrahiert | der veröffentlichte sha256 von curl.se |
+
+## Update-Signaturen (GnuPG)
+
+| Rezept | Version | Wofür | Quelle verifiziert durch |
+|---|---|---|---|
+| `libgpg-error` | 1.62 | die Fehlerbibliothek von GnuPG | die veröffentlichte SHA1 von gnupg.org |
+| `libgcrypt` | 1.12.5 | die Kryptografie von GnuPG | die veröffentlichte SHA1 von gnupg.org |
+| `libassuan` | 3.0.2 | die IPC von GnuPG | die veröffentlichte SHA1 von gnupg.org |
+| `libksba` | 1.9.2 | X.509 und CMS für GnuPG | die veröffentlichte SHA1 von gnupg.org |
+| `npth` | 1.8 | die Threads von GnuPG | die veröffentlichte SHA1 von gnupg.org |
+| `gnupg` | 2.5.24 | `gpg`, das Update-Manifeste prüft | die veröffentlichte SHA1 von gnupg.org |
+
+## Grafik und Eingabe
+
+| Rezept | Version | Wofür | Quelle verifiziert durch |
+|---|---|---|---|
+| `libdrm` | 2.4.134 | Kernel-Modesetting (nur die Kernbibliothek) | Signatur von Simon Ser, dem Maintainer |
+| `eqos-kms-probe` | 1 | der KMS-Beweis ([Grafik](Graphics-de)) | aus dem Ordner des Rezepts gebaut |
+
+## Kernel-Konfiguration
+
+`recipes/linux/equanticos.config` wird auf `x86_64_defconfig` und `kvm_guest.config` aufgespielt. Das
+Rezept scheitert, wenn Kconfig eine ihrer Optionen verwirft:
+
+| Gruppe | Optionen |
+|---|---|
+| initramfs-Boot auf einer seriellen Konsole | `BLK_DEV_INITRD`, `RD_GZIP`, `DEVTMPFS`, `DEVTMPFS_MOUNT`, `TMPFS`, `SERIAL_8250`, `SERIAL_8250_CONSOLE` |
+| virtuelle Maschinen | `VIRTIO_PCI`, `VIRTIO_BLK`, `VIRTIO_NET`, `VIRTIO_CONSOLE` |
+| UEFI | `EFI`, `EFI_STUB` |
+| was systemd braucht | `CGROUPS`, `MEMCG`, `FHANDLE`, `AUTOFS_FS`, `INOTIFY_USER`, `SIGNALFD`, `TIMERFD`, `EPOLL`, `UNIX`, `PROC_FS`, `SYSFS`, `TMPFS_POSIX_ACL`, `TMPFS_XATTR`, `SECCOMP`, `SECCOMP_FILTER` |
+| Disk-Boot | `EFI_PARTITION`, `EFIVAR_FS`, `VFAT_FS`, `NLS_CODEPAGE_437`, `NLS_ISO8859_1`, `EXT4_FS`, `EROFS_FS`, `BLK_DEV_NVME`, `SATA_AHCI` |
+| systemd-Credentials über SMBIOS | `DMI_SYSFS` |
+| Grafik | `DRM`, `DRM_VIRTIO_GPU` |
+
+## Wie eine Checksumme gewählt wird
+
+In der Reihenfolge der Präferenz:
+
+1. Eine Checksumme, die das Projekt veröffentlicht und signiert (die `sha256sums.asc` von kernel.org,
+   das signierte sha512 von pixman).
+2. Eine Checksumme, die das Projekt auf seiner Website veröffentlicht (busybox, zlib, OpenSSL, die
+   SHA1-Liste von gnupg.org): Der Tarball muss ihr entsprechen, und sein sha256 wird festgelegt.
+3. Eine abgetrennte Signatur eines Maintainers, mit dessen Schlüssel geprüft.
+4. Ein signierter Git-Tag, wobei der Baum des Archivs mit dem Baum des Tags verglichen wird.
+5. Ohne all das zwei unabhängige Kopien, die übereinstimmen (zwei Mirrors oder das Archiv des
+   Projekts und die Kopie von Debian), und der Kommentar sagt es.

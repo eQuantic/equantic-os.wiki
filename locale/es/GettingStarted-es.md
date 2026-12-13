@@ -1,0 +1,98 @@
+# Primeros pasos
+
+> 🌐 Esta página en: [English](GettingStarted) · [Português](GettingStarted-pt-BR) · **Español** · [Français](GettingStarted-fr) · [Deutsch](GettingStarted-de)
+
+## Lo que necesitas
+
+- **Docker.** Todo lo demás (los compiladores cruzados, Rust, meson, QEMU, el firmware UEFI) corre
+  dentro del contenedor de build, la [toolbox](Toolbox-es).
+- Unos **20 GB** libres para descargas, paquetes e imágenes, y una máquina con al menos 16 GB de
+  memoria: los builds corren en un tmpfs de 12 GB dentro del contenedor.
+
+El host puede ser un Mac con Apple Silicon. La toolbox corre de forma nativa en la arquitectura del
+host y compila de forma cruzada a x86_64, lo que es mucho más rápido que emular x86_64.
+
+## Obtén el código fuente
+
+```bash
+git clone git@github.com:eQuantic/equantic-os.git
+```
+
+```bash
+cd equantic-os
+```
+
+## El primer build
+
+```bash
+./eqos test minimal
+```
+
+La primera ejecución construye la imagen de la toolbox y después todos los componentes que necesita la
+imagen `minimal`: el kernel Linux, glibc y busybox. La primera vez tarda un rato (el kernel y glibc
+son la mayor parte). Después forge los empaqueta en un initramfs, lo arranca en QEMU y vigila la
+consola serie:
+
+```
+  test    equanticos.test=1
+          | EQUANTICOS_BOOT_OK ...
+  step 1/1  EQUANTICOS_BOOT_OK ...
+  PASS
+```
+
+`PASS` significa que la imagen imprimió su marcador de éxito y después se apagó sola. Cualquier otra
+cosa (un kernel panic, un marcador de fallo, un timeout) hace fallar el comando con la línea que lo
+provocó.
+
+Una segunda ejecución tarda segundos: un componente solo se reconstruye cuando cambia su receta o algo
+de lo que depende ([cómo se decide](Recipes-es#la-clave-de-build)).
+
+## Las demás imágenes
+
+| Imagen | Qué arranca | Primera ejecución |
+|---|---|---|
+| `minimal` | un script de shell de busybox como PID 1, desde un initramfs | kernel, glibc, busybox |
+| `base` | systemd como PID 1, desde un initramfs | añade util-linux y systemd |
+| `disk` | un disco GPT mediante UEFI, con slots A/B de `/usr`, y después los escenarios de actualización | añade TLS, curl, GnuPG; unos 5 minutos de boots |
+| `desktop` | `base` más una pantalla, comprobada leyendo la pantalla de vuelta | añade libdrm |
+
+```bash
+./eqos test base
+```
+
+```bash
+./eqos test disk
+```
+
+[Imágenes](Images-es) describe cada una, y [Pruebas](Testing-es) lo que comprueba cada prueba.
+
+## Arrancar una tú mismo
+
+```bash
+./eqos run base
+```
+
+La consola serie llega a tu terminal. Fuera de un boot de prueba hay un shell de root en ella. `Ctrl-A
+X` cierra QEMU.
+
+`./eqos run disk` arranca la imagen de disco de verdad: a diferencia de un boot de prueba, lo que
+cambia en el disco se queda.
+
+## Dónde queda cada cosa
+
+Todo lo que forge produce va a `out/`, que nunca se commitea:
+
+| Ruta | Qué |
+|---|---|
+| `out/sources/` | tarballs de código fuente descargados, conservados tras la primera descarga |
+| `out/pkgs/` | paquetes construidos, `<name>-<key>.tar.zst` |
+| `out/logs/` | la salida completa del último build de cada receta |
+| `out/images/<image>/` | el kernel, initramfs o disco, los logs de boot y las capturas de pantalla |
+| `out/keys/` | claves de firma de desarrollo y la CA de prueba ([Actualizaciones](Updates-es#claves)) |
+
+Cuando una receta falla, forge imprime las últimas líneas de su log, y el log completo está en
+`out/logs/<recipe>.log`.
+
+## Siguiente
+
+El [Tutorial](Tutorial-es) añade un componente al sistema y lo demuestra con un boot.

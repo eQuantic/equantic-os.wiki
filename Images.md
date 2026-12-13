@@ -1,0 +1,92 @@
+# Images
+
+> 🌐 This page in: **English** · [Português](Images-pt-BR) · [Español](Images-es) · [Français](Images-fr) · [Deutsch](Images-de)
+
+An **image** is a bootable system made of packages: `images/<name>/image.toml` says which recipes
+go in, in which order, with which files on top and which kernel command line, and how its boot is
+tested.
+
+## The images
+
+| Image | PID 1 | Boots from | Its test passes when |
+|---|---|---|---|
+| `minimal` | a busybox shell script | initramfs | `/init` runs glibc itself |
+| `base` | systemd | initramfs | `systemctl is-system-running --wait` says `running`: no unit failed |
+| `disk` | systemd | a GPT disk, through UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4, systemd-boot booted it and DHCP gave an address; then its [update scenarios](Updates#the-scenarios) |
+| `desktop` | systemd | initramfs | as `base`, plus a mode set through KMS and [the screen showing it](Graphics) |
+
+Each one builds on the one above it, and each exists because it proves something the others do not.
+
+## image.toml
+
+```toml
+name = "base"
+kernel = "linux"
+# busybox before systemd: where both ship a tool (init, poweroff, halt...)
+# systemd's must win.
+packages = ["filesystem", "glibc", "gcc-runtime", "util-linux", "busybox", "systemd"]
+cmdline = "console=ttyS0 panic=-1"
+strip_dev = true
+
+[test]
+pass = "EQUANTICOS_BOOT_OK"
+fail = ["EQUANTICOS_BOOT_FAIL", "Kernel panic", "Freezing execution"]
+timeout_secs = 300
+cmdline = "equanticos.test=1"
+```
+
+| Field | Meaning |
+|---|---|
+| `name` | must be the folder's name |
+| `kernel` | the recipe that installs `/boot/vmlinuz` |
+| `packages` | recipes unpacked into the root filesystem, **in this order**: a later package overwrites an earlier one's files |
+| `cmdline` | the kernel command line; in a disk image `@VERSION@` becomes the image's version |
+| `overlays` | folders, relative to `images/`, copied over the root filesystem in order; the default is the image's own `overlay/` |
+| `strip_dev` | drop headers, static libraries and object files, man and info pages, and documentation |
+| `[disk]` | present for a [GPT disk image](DiskLayout); absent for a kernel and initramfs |
+| `[test]` | the single-boot test ([Testing](Testing)) |
+| `[[scenario]]` | multi-boot tests of a disk image ([Updates](Updates#the-scenarios)) |
+
+Every dependency of a listed package is built, but only the packages listed go into the image. A
+library some package needs at run time must be listed too: the `disk` image lists zlib, xz, OpenSSL
+and curl because systemd-sysupdate loads them.
+
+## Overlays
+
+An overlay is a tree of files copied over the root filesystem after the packages: units, presets,
+scripts, configuration. Images share them: `disk` and `desktop` both start from `base/overlay` and
+add their own.
+
+What `base/overlay` holds:
+
+| File | Why |
+|---|---|
+| `/init` | a link to systemd, for booting from an initramfs |
+| `etc/systemd/system/default.target` | `multi-user.target` |
+| `getty.target`, `systemd-firstboot.service` | masked: there is no `agetty` yet, and the first-boot questions will be eQuanticOS's onboarding |
+| `equanticos-console.service` | a root shell on the serial console, outside test boots |
+| `equanticos-boot-check.service` and `usr/lib/equanticos/boot-check` | reports the boot's state on the console ([Testing](Testing#boot-check)) |
+| `usr/lib/systemd/system-preset/` | which units are enabled ([below](#presets)) |
+| `usr/lib/systemd/network/89-equanticos-ethernet.network` | DHCP on wired networks ([Network and Trust](NetworkAndTrust)) |
+| `etc/nsswitch.conf` | name lookups through systemd-resolved |
+
+### Presets
+
+systemd enables units on first boot from presets, and it ships no closing `disable *`: without
+one, the first boot would enable every unit that has an `[Install]` section, the automatic update
+and reboot timers included. `99-equanticos-default.preset` is that `disable *`, so a unit runs only
+when a preset or an overlay enables it. `10-equanticos.preset` disables
+`systemd-networkd-wait-online`, so the boot never waits for the network.
+
+## How an image is assembled
+
+`./eqos image <name>` builds every package it needs, then:
+
+- **Kernel and initramfs** (`minimal`, `base`, `desktop`): the packages and overlays are unpacked
+  into a tree, which becomes `out/images/<name>/initramfs.cpio.gz` next to `vmlinuz`.
+- **Disk** (`disk`): the same tree is split into `/usr` and the rest, `/usr` becomes an erofs image,
+  a systemd initrd and a UKI are built, and systemd-repart writes a GPT disk,
+  `out/images/disk/disk.raw`. [Disk Layout](DiskLayout) tells the whole of it.
+
+The tools that write filesystems (systemd-repart, mkfs.erofs, mkfs.ext4, mkfs.vfat,
+systemd-sysusers) come from the toolbox. They only write files; none of them ships in the image.
