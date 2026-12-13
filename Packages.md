@@ -44,7 +44,10 @@ each recipe's `[source]` is the authority; this page gathers them.
 | Recipe | Version | For | Source verified by |
 |---|---|---|---|
 | `libdrm` | 2.4.134 | kernel modesetting, for Mesa (core library only) | signature by Simon Ser, the maintainer |
-| `mesa` | 26.3.2 | GBM, EGL and OpenGL ES, with softpipe (and `kms_swrast` on displays no GPU driver claims) | signature by Dylan Baker, Mesa's release manager |
+| `libffi` | 3.8.3 | calls whose signature is known only at run time, for libwayland | no checksum published; every file it shares with Debian's copy of the tagged tree is the same, apart from generated ones |
+| `wayland` | 1.26.0 | libwayland-client, -server, -egl, -cursor: what C clients and Mesa's EGL are built on | published sha256 and a signature by Simon Ser |
+| `wayland-protocols` | 1.50 | the protocols beyond the core (xdg-shell, linux-dmabuf...), as XML | published sha256 and a signature by Daniel Stone |
+| `mesa` | 26.3.2 | GBM, EGL and OpenGL ES, with softpipe (and `kms_swrast` on displays no GPU driver claims), and EGL's Wayland platform for clients | signature by Dylan Baker, Mesa's release manager |
 | `libevdev` | 1.14.0 | evdev devices for libinput | signature by Peter Hutterer |
 | `mtdev` | 1.1.7 | multitouch protocol A devices for libinput | no checksum published; the same sha256 on bitmath.org and Debian's copy |
 | `libinput` | 1.32.0 | keyboards, mice, touchpads, tablets | signed git tag by Peter Hutterer; the archive holds the tagged tree |
@@ -52,6 +55,7 @@ each recipe's `[source]` is the authority; this page gathers them.
 | `xkeyboard-config` | 2.48 | the keyboard layouts libxkbcommon reads | signature by Sergey Udaltsov |
 | `seatd` | 0.9.3 | libseat, with its builtin backend | unsigned tag; the same commit on sr.ht and the GitHub mirror, and the archive holds its tree |
 | `eqos-desktop` | 0.1.0 | `eqos-compositor` and `probe-client` ([Graphics](Graphics)) | built from `desktop/` in this repository; crates pinned by `Cargo.lock` |
+| `eqos-probes` | 1 | `probe-gl` and `probe-dmabuf`, the C clients of the desktop test ([Graphics](Graphics#the-proof)) | built from the recipe's folder |
 
 ## Kernel configuration
 

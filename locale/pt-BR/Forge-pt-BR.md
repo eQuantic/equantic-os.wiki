@@ -60,12 +60,14 @@ A chave é um sha256 dos arquivos da receita, das chaves das suas dependências 
 ## Montando uma imagem
 
 [Imagens](Images-pt-BR#como-uma-imagem-é-montada) e [Layout de disco](DiskLayout-pt-BR#como-o-disco-é-construído)
-descrevem os passos. Dois detalhes importam ao alterá-los:
+descrevem os passos. Três detalhes importam ao alterá-los:
 
 - Uma imagem de disco recusa definições do repart com `Type=usr` ou `Type=root` simples, que
   significariam a arquitetura da máquina de build.
 - O `systemd-repart` roda com `TMPDIR` no tmpfs de trabalho; por padrão, ele gravaria os seus arquivos
   temporários na própria camada do contêiner.
+- Os scripts de shell (`#!/bin/sh`) de cada overlay são verificados com `sh -n` antes de serem
+  copiados, então um script que não faz parse derruba a imagem, e não o boot.
 
 ## Dando boot e julgando
 

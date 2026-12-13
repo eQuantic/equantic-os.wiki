@@ -6,6 +6,20 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 6b: clientes en la ruta de la GPU
+
+*13 de diciembre de 2026* · [`0c3b6f1`](https://github.com/eQuantic/equantic-os/commit/0c3b6f1)
+
+Los clientes pueden dibujar con EGL y OpenGL ES en sus propias ventanas, mediante la plataforma Wayland
+de Mesa sobre libwayland 1.26, y entregar dma-bufs, que el compositor importa a OpenGL ES mediante
+linux-dmabuf. La prueba `desktop` ahora apila tres ventanas: una wl_shm, una dma-buf de un cliente que
+reserva su propio buffer en el dispositivo de pantalla, y una dibujada con OpenGL ES, y lee las tres de
+vuelta desde la pantalla antes de que el clic vaya al cliente GL. El compositor informa del tipo de
+buffer que envió cada ventana. Recetas nuevas: libffi, wayland, wayland-protocols y `eqos-probes`; la
+toolbox construye su propio `wayland-scanner`. forge ahora comprueba los scripts de shell de los
+overlays con `sh -n`, después de que un `boot-check` roto le costara a una prueba todo su timeout.
+Véase [Gráficos](Graphics-es#clientes).
+
 ## Hito 6a: dibujar con OpenGL ES
 
 *13 de diciembre de 2026* · [`ae50e3d`](https://github.com/eQuantic/equantic-os/commit/ae50e3d)

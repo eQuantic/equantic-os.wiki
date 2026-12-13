@@ -62,13 +62,15 @@ La clé est un sha256 des fichiers de la recette, des clés de ses dépendances 
 ## Assembler une image
 
 [Images](Images-fr#comment-une-image-est-assemblée) et
-[Organisation du disque](DiskLayout-fr#comment-le-disque-est-construit) décrivent les étapes. Deux
+[Organisation du disque](DiskLayout-fr#comment-le-disque-est-construit) décrivent les étapes. Trois
 détails comptent quand on les modifie :
 
 - Une image disque refuse les définitions repart avec un `Type=usr` ou `Type=root` nu, qui désignerait
   l'architecture de la machine de build.
 - `systemd-repart` s'exécute avec `TMPDIR` dans le tmpfs de travail ; par défaut, il écrirait ses
   fichiers temporaires dans la couche propre du conteneur.
+- Les scripts shell (`#!/bin/sh`) de chaque overlay sont vérifiés avec `sh -n` avant d'être copiés : un
+  script qui ne se parse pas fait échouer l'image, pas le démarrage.
 
 ## Démarrer et juger
 

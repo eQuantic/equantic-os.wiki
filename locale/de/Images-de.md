@@ -13,7 +13,7 @@ und wie sein Boot getestet wird.
 | `minimal` | ein busybox-Shellskript | initramfs | `/init` glibc selbst ausführt |
 | `base` | systemd | initramfs | `systemctl is-system-running --wait` `running` meldet: keine Unit ist gescheitert |
 | `disk` | systemd | eine GPT-Disk, über UEFI | wie `base`, dazu ist `/usr` erofs aus einem usr-Slot, root ist ext4, systemd-boot hat es gebootet und DHCP hat eine Adresse vergeben; danach seine [Update-Szenarien](Updates-de#die-szenarien) |
-| `desktop` | systemd | initramfs | wie `base`, dazu [der Compositor](Graphics-de), der das Fenster eines Clients, den Zeiger und den Klick zeigt, jeweils auf dem Bildschirm geprüft |
+| `desktop` | systemd | initramfs | wie `base`, dazu [der Compositor](Graphics-de), der mit OpenGL ES zeichnet, die Fenster dreier Clients (wl_shm, linux-dmabuf, EGL), den Zeiger und den Klick, jeweils auf dem Bildschirm geprüft |
 
 Jedes baut auf dem darüber auf, und jedes existiert, weil es etwas beweist, was die anderen nicht
 beweisen.
@@ -57,6 +57,10 @@ Image `disk` führt zlib, xz, OpenSSL und curl auf, weil systemd-sysupdate sie l
 Ein Overlay ist ein Dateibaum, der nach den Paketen über das Root-Dateisystem kopiert wird: Units,
 Presets, Skripte, Konfiguration. Images teilen sie: `disk` und `desktop` beginnen beide bei
 `base/overlay` und fügen ihr eigenes hinzu.
+
+forge prüft jedes Shell-Skript in einem Overlay mit `sh -n`, bevor es kopiert wird: Ein Skript, das sich
+nicht parsen lässt, lässt den Build scheitern, statt beim Boot zu scheitern und einen Test sein Timeout
+abwarten zu lassen.
 
 Was `base/overlay` enthält:
 

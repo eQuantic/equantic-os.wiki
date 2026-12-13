@@ -5,20 +5,15 @@
 O que está **adiante**. O que o sistema já faz está documentado nas outras páginas, e o que cada marco
 trouxe está no [Changelog](Changelog-pt-BR).
 
-## Agora: clientes na GPU (marco 6b)
+## Agora: llvmpipe e texto
 
-O compositor desenha com OpenGL ES pelo Mesa ([Gráficos](Graphics-pt-BR)). A seguir, os seus clientes:
-
-- **A plataforma Wayland do Mesa** (wayland, wayland-protocols), para que um cliente possa desenhar
-  com EGL na sua própria janela, e **linux-dmabuf** no compositor, para que ele mostre esses buffers
-  sem copiá-los.
 - **llvmpipe**, o renderer por software mais rápido do Mesa, como fallback em máquinas sem GPU
   suportada; ele precisa do LLVM, construído a partir do código-fonte.
-- **Um teste** com um cliente desenhando por EGL, lido de volta a partir da tela.
+- **Fontes e texto**: FreeType, HarfBuzz e fontconfig, e o compositor desenhando texto, a primeira
+  coisa de que o shell precisa.
 
 ## Depois: o desktop
 
-- **Fontes e texto**: FreeType, HarfBuzz, fontconfig.
 - **D-Bus e logind**: sessões, seats e os serviços que os desktops esperam.
 - **O shell**: o design system eQuantic Glass aplicado ao compositor, painéis, launcher e
   notificações.

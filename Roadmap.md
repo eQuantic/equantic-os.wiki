@@ -5,19 +5,15 @@
 What is **ahead**. What the system already does is documented on the other pages, and what each
 milestone brought is in the [Changelog](Changelog).
 
-## Now: clients on the GPU (milestone 6b)
+## Now: llvmpipe and text
 
-The compositor draws with OpenGL ES through Mesa ([Graphics](Graphics)). Next, its clients:
-
-- **Mesa's Wayland platform** (wayland, wayland-protocols), so a client can draw with EGL into its
-  own window, and **linux-dmabuf** in the compositor, so it shows those buffers without copying them.
 - **llvmpipe**, Mesa's faster software renderer, as the fallback on machines without a supported
   GPU; it needs LLVM, built from source.
-- **A test** with a client drawing through EGL, read back from the screen.
+- **Fonts and text**: FreeType, HarfBuzz and fontconfig, and the compositor drawing text, the first
+  thing the shell needs.
 
 ## Then: the desktop
 
-- **Fonts and text**: FreeType, HarfBuzz, fontconfig.
 - **D-Bus and logind**: sessions, seats and the services desktops expect.
 - **The shell**: the eQuantic Glass design system applied to the compositor, panels, launcher and
   notifications.

@@ -44,7 +44,10 @@ Cada receta del repositorio, para qué sirve y cómo se verificó su fuente. El 
 | Receta | Versión | Para | Fuente verificada por |
 |---|---|---|---|
 | `libdrm` | 2.4.134 | kernel modesetting, para Mesa (solo la biblioteca principal) | firma de Simon Ser, el maintainer |
-| `mesa` | 26.3.2 | GBM, EGL y OpenGL ES, con softpipe (y `kms_swrast` en pantallas que ningún driver de GPU reclama) | firma de Dylan Baker, el release manager de Mesa |
+| `libffi` | 3.8.3 | llamadas cuya firma solo se conoce en tiempo de ejecución, para libwayland | no publica checksum; todos los archivos que comparte con la copia de Debian del árbol del tag son iguales, salvo los generados |
+| `wayland` | 1.26.0 | libwayland-client, -server, -egl, -cursor: sobre lo que se construyen los clientes en C y el EGL de Mesa | sha256 publicado y firma de Simon Ser |
+| `wayland-protocols` | 1.50 | los protocolos más allá del núcleo (xdg-shell, linux-dmabuf...), como XML | sha256 publicado y firma de Daniel Stone |
+| `mesa` | 26.3.2 | GBM, EGL y OpenGL ES, con softpipe (y `kms_swrast` en pantallas que ningún driver de GPU reclama), y la plataforma Wayland de EGL para los clientes | firma de Dylan Baker, el release manager de Mesa |
 | `libevdev` | 1.14.0 | dispositivos evdev para libinput | firma de Peter Hutterer |
 | `mtdev` | 1.1.7 | dispositivos multitáctiles del protocolo A para libinput | no publica checksum; el mismo sha256 en bitmath.org y en la copia de Debian |
 | `libinput` | 1.32.0 | teclados, ratones, touchpads, tabletas | tag git firmado por Peter Hutterer; el archivo contiene el árbol del tag |
@@ -52,6 +55,7 @@ Cada receta del repositorio, para qué sirve y cómo se verificó su fuente. El 
 | `xkeyboard-config` | 2.48 | las distribuciones de teclado que lee libxkbcommon | firma de Sergey Udaltsov |
 | `seatd` | 0.9.3 | libseat, con su backend builtin | tag sin firmar; el mismo commit en sr.ht y en el mirror de GitHub, y el archivo contiene su árbol |
 | `eqos-desktop` | 0.1.0 | `eqos-compositor` y `probe-client` ([Gráficos](Graphics-es)) | construida a partir de `desktop/` en este repositorio; crates fijados por `Cargo.lock` |
+| `eqos-probes` | 1 | `probe-gl` y `probe-dmabuf`, los clientes en C de la prueba del escritorio ([Gráficos](Graphics-es#la-prueba)) | construida a partir de la carpeta de la receta |
 
 ## Configuración del kernel
 

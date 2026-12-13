@@ -70,7 +70,7 @@ Lo que comprueba depende de los archivos que el overlay de la imagen pone en `/e
 |---|---|
 | `expect-disk` | `/usr` es erofs, montado desde un slot usr; `/` es ext4; systemd-boot lo arrancó (su variable EFI `LoaderInfo`) |
 | `expect-network` | DHCP dio una dirección IPv4 en 30 segundos |
-| `expect-desktop` | en un boot de prueba, `probe-client` mostró una ventana y recibió el clic de la prueba ([Gráficos](Graphics-es#la-prueba)) |
+| `expect-desktop` | en un boot de prueba, tres clientes de prueba mostraron sus ventanas y el GL recibió el clic de la prueba ([Gráficos](Graphics-es#la-prueba)) |
 
 Un nuevo tipo de dato sigue el mismo camino: un archivo que dice que la imagen lo espera, una
 comprobación en `boot-check`, y una palabra en `problems` cuando falla.

@@ -15,12 +15,18 @@ Ein Debian-trixie-Image, das nativ auf der Architektur des Hosts läuft (arm64 a
 | Build-Systeme und ihre Werkzeuge | `build-essential`, `meson`, `ninja-build`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
 | Der Build von systemd | `python3-jinja2`, `python3-pyelftools`, `python3-pefile` |
 | Der Build von Mesa | `python3-mako`, `python3-yaml`, `python3-packaging` |
+| Wayland-Codegenerierung | `wayland-scanner`, im Containerfile aus demselben Tarball gebaut wie `recipes/wayland` (mit `libexpat1-dev`) |
 | Image-Werkzeuge | `systemd-repart`, `systemd-standalone-sysusers`, `erofs-utils`, `e2fsprogs`, `dosfstools`, `mtools`, `fdisk` |
 | Booten | `qemu-system-x86`, `ovmf` |
 | Schlüssel und TLS | `gnupg`, `openssl` |
 | Die Host-Werkzeuge des Kernels | `libelf-dev`, `libssl-dev` |
 | Rust, für forge und für Rezepte | `cargo`, `rustc` und `libstd-rust-dev:amd64`, die Standardbibliothek für x86_64-Ziele (amd64 wird nur dafür als Fremdarchitektur hinzugefügt) |
 | Archive und Downloads | `cpio`, `xz-utils`, `bzip2`, `zstd`, `gzip`, `file`, `rsync`, `curl`, `ca-certificates`, `git` |
+
+Cross-Builds, die Wayland-Code generieren (wayland selbst, Mesa), brauchen einen `wayland-scanner` in
+derselben Version wie die libwayland, gegen die sie bauen; daher baut die Toolbox ihren eigenen aus dem
+Release, das das Rezept `wayland` verwendet, geprüft gegen denselben sha256. Das Rezept `wayland`
+scheitert, wenn die beiden Versionen auseinanderlaufen.
 
 ## Wie eqos sie ausführt
 

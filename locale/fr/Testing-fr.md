@@ -70,7 +70,7 @@ Ce qu'il vérifie dépend de fichiers que l'overlay de l'image place dans `/etc/
 |---|---|
 | `expect-disk` | `/usr` est en erofs, monté depuis un slot usr ; `/` est en ext4 ; systemd-boot l'a démarré (sa variable EFI `LoaderInfo`) |
 | `expect-network` | le DHCP a donné une adresse IPv4 en moins de 30 secondes |
-| `expect-desktop` | dans un démarrage de test, `probe-client` a affiché une fenêtre et reçu le clic du test ([Graphismes](Graphics-fr#la-preuve)) |
+| `expect-desktop` | dans un démarrage de test, trois clients de sonde ont affiché leurs fenêtres et celui en GL a reçu le clic du test ([Graphismes](Graphics-fr#la-preuve)) |
 
 Un nouveau type de fait suit le même chemin : un fichier qui dit que l'image l'attend, un contrôle dans
 `boot-check`, et un mot dans `problems` quand il échoue.

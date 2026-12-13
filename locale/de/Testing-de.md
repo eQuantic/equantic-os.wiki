@@ -70,7 +70,7 @@ Was es prüft, hängt von Dateien ab, die das Overlay des Images in `/etc/equant
 |---|---|
 | `expect-disk` | `/usr` ist erofs, aus einem usr-Slot eingehängt; `/` ist ext4; systemd-boot hat es gebootet (seine EFI-Variable `LoaderInfo`) |
 | `expect-network` | DHCP hat innerhalb von 30 Sekunden eine IPv4-Adresse vergeben |
-| `expect-desktop` | in einem Test-Boot hat `probe-client` ein Fenster gezeigt und den Klick des Tests erhalten ([Grafik](Graphics-de#der-beweis)) |
+| `expect-desktop` | in einem Test-Boot haben drei Probe-Clients ihre Fenster gezeigt, und der GL-Client hat den Klick des Tests erhalten ([Grafik](Graphics-de#der-beweis)) |
 
 Eine neue Art von Fakt läuft genauso: eine Datei, die sagt, dass das Image sie erwartet, eine Prüfung
 in `boot-check` und ein Wort in `problems`, wenn sie scheitert.

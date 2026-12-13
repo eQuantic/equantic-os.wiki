@@ -63,13 +63,15 @@ La clave es un sha256 de los archivos de la receta, las claves de sus dependenci
 ## Ensamblar una imagen
 
 [Imágenes](Images-es#cómo-se-ensambla-una-imagen) y
-[Disposición del disco](DiskLayout-es#cómo-se-construye-el-disco) describen los pasos. Dos detalles
+[Disposición del disco](DiskLayout-es#cómo-se-construye-el-disco) describen los pasos. Tres detalles
 importan al cambiarlos:
 
 - Una imagen de disco rechaza las definiciones de repart con un `Type=usr` o `Type=root` a secas, que
   significarían la arquitectura de la máquina de build.
 - `systemd-repart` corre con `TMPDIR` en el tmpfs de trabajo; por defecto escribiría sus archivos
   temporales en la capa propia del contenedor.
+- Los scripts de shell (`#!/bin/sh`) de cada overlay se comprueban con `sh -n` antes de copiarse, de
+  modo que un script que no se puede analizar hace fallar la imagen, no el boot.
 
 ## Arrancar y juzgar
 

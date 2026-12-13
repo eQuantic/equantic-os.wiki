@@ -13,7 +13,7 @@ o seu boot é testado.
 | `minimal` | um shell script do busybox | initramfs | o `/init` executa a glibc em si |
 | `base` | systemd | initramfs | `systemctl is-system-running --wait` diz `running`: nenhuma unit falhou |
 | `disk` | systemd | um disco GPT, por UEFI | como `base`, mais `/usr` é erofs a partir de um slot usr, a raiz é ext4, o systemd-boot deu boot nela e o DHCP deu um endereço; depois os seus [cenários de atualização](Updates-pt-BR#os-cenários) |
-| `desktop` | systemd | initramfs | como `base`, mais [o compositor](Graphics-pt-BR) mostrando a janela de um cliente, o ponteiro e o clique, cada um verificado na tela |
+| `desktop` | systemd | initramfs | como `base`, mais [o compositor](Graphics-pt-BR) desenhando com OpenGL ES, as janelas de três clientes (wl_shm, linux-dmabuf, EGL), o ponteiro e o clique, cada um verificado na tela |
 
 Cada uma se apoia na de cima, e cada uma existe porque prova algo que as outras não provam.
 
@@ -56,6 +56,9 @@ biblioteca de que algum pacote precisa em tempo de execução também precisa se
 Um overlay é uma árvore de arquivos copiada por cima do sistema de arquivos raiz depois dos pacotes:
 units, presets, scripts, configuração. As imagens os compartilham: `disk` e `desktop` partem ambos de
 `base/overlay` e adicionam os seus.
+
+O forge verifica cada script de shell de um overlay com `sh -n` antes de copiá-lo: um script que não
+faz parse derruba o build, em vez de falhar no boot e deixar um teste esperando o seu timeout.
 
 O que `base/overlay` contém:
 

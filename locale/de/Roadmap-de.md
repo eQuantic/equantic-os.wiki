@@ -5,20 +5,15 @@
 Was **vor uns** liegt. Was das System bereits kann, ist auf den anderen Seiten dokumentiert, und was
 jeder Meilenstein gebracht hat, steht im [Changelog](Changelog-de).
 
-## Jetzt: Clients auf der GPU (Meilenstein 6b)
+## Jetzt: llvmpipe und Text
 
-Der Compositor zeichnet mit OpenGL ES über Mesa ([Grafik](Graphics-de)). Als Nächstes seine Clients:
-
-- **Die Wayland-Plattform von Mesa** (wayland, wayland-protocols), damit ein Client mit EGL in sein
-  eigenes Fenster zeichnen kann, und **linux-dmabuf** im Compositor, damit er diese Puffer ohne
-  Kopieren zeigt.
 - **llvmpipe**, der schnellere Software-Renderer von Mesa, als Fallback auf Rechnern ohne
   unterstützte GPU; er braucht LLVM, aus dem Quellcode gebaut.
-- **Ein Test** mit einem Client, der über EGL zeichnet, vom Bildschirm zurückgelesen.
+- **Schriften und Text**: FreeType, HarfBuzz und fontconfig, und der Compositor, der Text zeichnet, das
+  Erste, was die Shell braucht.
 
 ## Danach: der Desktop
 
-- **Schriften und Text**: FreeType, HarfBuzz, fontconfig.
 - **D-Bus und logind**: Sitzungen, Seats und die Dienste, die Desktops erwarten.
 - **Die Shell**: das Designsystem eQuantic Glass, angewendet auf Compositor, Leisten, Launcher und
   Benachrichtigungen.

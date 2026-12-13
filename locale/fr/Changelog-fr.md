@@ -6,6 +6,20 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 6b : les clients sur le chemin GPU
+
+*13 décembre 2026* · [`0c3b6f1`](https://github.com/eQuantic/equantic-os/commit/0c3b6f1)
+
+Les clients peuvent dessiner avec EGL et OpenGL ES dans leurs propres fenêtres, via la plateforme
+Wayland de Mesa sur libwayland 1.26, et transmettre des dma-bufs, que le compositeur importe dans
+OpenGL ES via linux-dmabuf. Le test `desktop` empile désormais trois fenêtres : une en wl_shm, une en
+dma-buf venant d'un client qui alloue son propre buffer sur le périphérique d'affichage, et une dessinée
+avec OpenGL ES, et relit les trois depuis l'écran avant que le clic n'aille au client GL. Le
+compositeur signale le type de buffer envoyé par chaque fenêtre. Nouvelles recettes : libffi, wayland,
+wayland-protocols et `eqos-probes` ; la toolbox construit son propre `wayland-scanner`. forge vérifie
+maintenant les scripts shell des overlays avec `sh -n`, après qu'un `boot-check` cassé a coûté à un
+test tout son délai. Voir [Graphismes](Graphics-fr#clients).
+
 ## Jalon 6a : dessiner avec OpenGL ES
 
 *13 décembre 2026* · [`ae50e3d`](https://github.com/eQuantic/equantic-os/commit/ae50e3d)

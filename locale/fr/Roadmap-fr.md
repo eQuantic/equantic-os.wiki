@@ -5,20 +5,15 @@
 Ce qui est **devant nous**. Ce que le système fait déjà est documenté dans les autres pages, et ce
 qu'a apporté chaque jalon est dans le [Changelog](Changelog-fr).
 
-## Maintenant : les clients sur le GPU (jalon 6b)
+## Maintenant : llvmpipe et le texte
 
-Le compositeur dessine avec OpenGL ES via Mesa ([Graphismes](Graphics-fr)). Ensuite, ses clients :
-
-- **La plateforme Wayland de Mesa** (wayland, wayland-protocols), pour qu'un client puisse dessiner
-  avec EGL dans sa propre fenêtre, et **linux-dmabuf** dans le compositeur, pour qu'il affiche ces
-  buffers sans les copier.
 - **llvmpipe**, le moteur de rendu logiciel plus rapide de Mesa, comme repli sur les machines sans GPU
   pris en charge ; il demande LLVM, construit à partir des sources.
-- **Un test** avec un client qui dessine via EGL, relu depuis l'écran.
+- **Polices et texte** : FreeType, HarfBuzz et fontconfig, et le compositeur qui dessine du texte, la
+  première chose dont le shell a besoin.
 
 ## Ensuite : le bureau
 
-- **Polices et texte** : FreeType, HarfBuzz, fontconfig.
 - **D-Bus et logind** : sessions, seats et les services qu'attendent les bureaux.
 - **Le shell** : le design system eQuantic Glass appliqué au compositeur, aux panneaux, au lanceur et
   aux notifications.

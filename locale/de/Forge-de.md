@@ -60,13 +60,15 @@ Der Key ist ein sha256 aus den Dateien des Rezepts, den Keys seiner Abhängigkei
 ## Ein Image zusammensetzen
 
 [Images](Images-de#wie-ein-image-zusammengesetzt-wird) und
-[Festplattenlayout](DiskLayout-de#wie-die-disk-gebaut-wird) beschreiben die Schritte. Zwei Details sind
+[Festplattenlayout](DiskLayout-de#wie-die-disk-gebaut-wird) beschreiben die Schritte. Drei Details sind
 beim Ändern wichtig:
 
 - Ein Disk-Image weist repart-Definitionen mit einem bloßen `Type=usr` oder `Type=root` zurück, die die
   Architektur des Build-Rechners bedeuten würden.
 - `systemd-repart` läuft mit `TMPDIR` im Arbeits-tmpfs; standardmäßig würde es seine temporären
   Dateien in die eigene Schicht des Containers schreiben.
+- Die Shell-Skripte (`#!/bin/sh`) jedes Overlays werden vor dem Kopieren mit `sh -n` geprüft, sodass ein
+  Skript, das sich nicht parsen lässt, das Image scheitern lässt, nicht den Boot.
 
 ## Booten und beurteilen
 

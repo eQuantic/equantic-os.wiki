@@ -44,7 +44,10 @@ Kommentar über dem `[source]` jedes Rezepts; diese Seite fasst sie zusammen.
 | Rezept | Version | Wofür | Quelle verifiziert durch |
 |---|---|---|---|
 | `libdrm` | 2.4.134 | Kernel-Modesetting, für Mesa (nur die Kernbibliothek) | Signatur von Simon Ser, dem Maintainer |
-| `mesa` | 26.3.2 | GBM, EGL und OpenGL ES, mit softpipe (und `kms_swrast` auf Displays, die kein GPU-Treiber beansprucht) | Signatur von Dylan Baker, dem Release Manager von Mesa |
+| `libffi` | 3.8.3 | Aufrufe, deren Signatur erst zur Laufzeit bekannt ist, für libwayland | keine Prüfsumme veröffentlicht; jede Datei, die er mit der Debian-Kopie des getaggten Baums teilt, ist gleich, abgesehen von generierten |
+| `wayland` | 1.26.0 | libwayland-client, -server, -egl, -cursor: worauf C-Clients und das EGL von Mesa aufbauen | veröffentlichter sha256 und Signatur von Simon Ser |
+| `wayland-protocols` | 1.50 | die Protokolle über den Kern hinaus (xdg-shell, linux-dmabuf...), als XML | veröffentlichter sha256 und Signatur von Daniel Stone |
+| `mesa` | 26.3.2 | GBM, EGL und OpenGL ES, mit softpipe (und `kms_swrast` auf Displays, die kein GPU-Treiber beansprucht), und die Wayland-Plattform von EGL für Clients | Signatur von Dylan Baker, dem Release Manager von Mesa |
 | `libevdev` | 1.14.0 | evdev-Geräte für libinput | Signatur von Peter Hutterer |
 | `mtdev` | 1.1.7 | Multitouch-Protokoll-A-Geräte für libinput | keine Checksumme veröffentlicht; dasselbe sha256 auf bitmath.org und in der Kopie von Debian |
 | `libinput` | 1.32.0 | Tastaturen, Mäuse, Touchpads, Tablets | signierter Git-Tag von Peter Hutterer; das Archiv enthält den getaggten Baum |
@@ -52,6 +55,7 @@ Kommentar über dem `[source]` jedes Rezepts; diese Seite fasst sie zusammen.
 | `xkeyboard-config` | 2.48 | die Tastaturlayouts, die libxkbcommon liest | Signatur von Sergey Udaltsov |
 | `seatd` | 0.9.3 | libseat, mit seinem eingebauten Backend | unsignierter Tag; derselbe Commit auf sr.ht und im GitHub-Mirror, und das Archiv enthält seinen Baum |
 | `eqos-desktop` | 0.1.0 | `eqos-compositor` und `probe-client` ([Grafik](Graphics-de)) | aus `desktop/` in diesem Repository gebaut; Crates durch `Cargo.lock` festgelegt |
+| `eqos-probes` | 1 | `probe-gl` und `probe-dmabuf`, die C-Clients des Desktop-Tests ([Grafik](Graphics-de#der-beweis)) | aus dem Ordner des Rezepts gebaut |
 
 ## Kernel-Konfiguration
 

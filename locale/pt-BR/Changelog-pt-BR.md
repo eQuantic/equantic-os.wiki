@@ -6,6 +6,20 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 6b: clientes no caminho da GPU
+
+*13 de dezembro de 2026* · [`0c3b6f1`](https://github.com/eQuantic/equantic-os/commit/0c3b6f1)
+
+Os clientes podem desenhar com EGL e OpenGL ES nas suas próprias janelas, pela plataforma Wayland do
+Mesa sobre o libwayland 1.26, e entregar dma-bufs, que o compositor importa para o OpenGL ES pelo
+linux-dmabuf. O teste `desktop` agora empilha três janelas: uma wl_shm, uma dma-buf de um cliente que
+aloca o seu próprio buffer no dispositivo de vídeo, e uma desenhada com OpenGL ES, e lê as três de
+volta a partir da tela antes de o clique ir para o cliente GL. O compositor informa o tipo de buffer
+que cada janela enviou. Receitas novas: libffi, wayland, wayland-protocols e `eqos-probes`; o toolbox
+constrói o seu próprio `wayland-scanner`. O forge agora verifica os scripts de shell dos overlays com
+`sh -n`, depois que um `boot-check` quebrado custou a um teste o timeout inteiro. Veja
+[Gráficos](Graphics-pt-BR#clientes).
+
 ## Marco 6a: desenhando com OpenGL ES
 
 *13 de dezembro de 2026* · [`ae50e3d`](https://github.com/eQuantic/equantic-os/commit/ae50e3d)

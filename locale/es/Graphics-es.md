@@ -17,6 +17,7 @@ clientes que dibujan con la GPU ellos mismos vienen después ([Hoja de ruta](Roa
 | Keymaps | libxkbcommon, xkeyboard-config | códigos de tecla a símbolos, en todas las distribuciones |
 | Seat | libseat (el backend builtin de seatd) | acceso a los dispositivos de pantalla y de entrada |
 | Compositor | `eqos-compositor`, en Rust sobre [Smithay](https://github.com/Smithay/smithay) | ventanas, puntero, foco, el protocolo Wayland |
+| Clientes | libwayland, el EGL de Mesa sobre Wayland | sobre lo que se construyen los clientes en C y EGL |
 
 El kernel se construye con `CONFIG_DRM`, `CONFIG_DRM_VIRTIO_GPU`, `CONFIG_INPUT_EVDEV` y
 `CONFIG_VIRTIO_INPUT`. Los drivers de las GPU reales, amdgpu primero, llegan con el hito de hardware,
@@ -35,7 +36,7 @@ Lo que hace hoy:
   GBM reserva buffers que la pantalla puede mostrar, EGL y OpenGL ES dibujan en ellos, y el
   `DrmCompositor` de Smithay mantiene el swapchain, vuelve a dibujar solo lo que cambió y hace el flip.
   Un frame espera el vblank del anterior, y los clientes reciben sus frame callbacks cuando llega.
-- **Ventanas.** wl_compositor, wl_shm, xdg-shell, wl_seat, wl_data_device y wl_output. Una ventana
+- **Ventanas.** wl_compositor, wl_shm, linux-dmabuf, xdg-shell, wl_seat, wl_data_device y wl_output. Una ventana
   nueva se centra en la pantalla, se sube al frente y recibe el teclado. Un clic sube al frente la
   ventana que está bajo el puntero y le da el foco.
 - **Entrada.** libinput mediante el seat: movimiento relativo y absoluto del puntero, botones,
@@ -52,6 +53,21 @@ el compositor corre el mismo camino de OpenGL ES en todas las pruebas que correr
 puntero se dibuja dentro del frame y no en un cursor plane, porque el screendump de QEMU no muestra el
 cursor plane de virtio-gpu, y una prueba que no puede ver el puntero no puede demostrarlo.
 
+## Clientes
+
+Un cliente Wayland entrega al compositor el contenido de su ventana en un buffer, de dos maneras, y el
+compositor acepta ambas:
+
+- **wl_shm**: píxeles en memoria compartida, dibujados por la CPU. El compositor los sube a OpenGL ES.
+- **linux-dmabuf**: un buffer en la GPU, entregado como descriptor de archivo dma-buf, que el
+  compositor importa a OpenGL ES sin copiarlo. El compositor anuncia los formatos que su renderer
+  puede leer y el dispositivo en el que reservarlos (el render node).
+
+Los clientes que dibujan con OpenGL ES lo hacen mediante el EGL de Mesa y su plataforma Wayland, sobre
+libwayland. En QEMU, Mesa no tiene driver para el render node de virtio-gpu, así que un cliente EGL
+recurre al software y envía buffers wl_shm (Mesa dice `failed to create dri2 screen` en la consola,
+como hace aquí). En una GPU envía dma-bufs.
+
 ## La prueba
 
 La prueba de la imagen `desktop` primero exige que el compositor informe de que dibuja con OpenGL ES
@@ -59,15 +75,23 @@ La prueba de la imagen `desktop` primero exige que el compositor informe de que 
 compositor como lo haría una persona, y lee cada resultado de vuelta desde la pantalla
 ([Pruebas](Testing-es#comprobar-la-pantalla)):
 
-1. `boot-check` inicia `probe-client`, un cliente Wayland que muestra una ventana de 640x400 en verde
-   eQuantic (`#80b85c`) y espera un clic.
-2. Cuando el compositor informa de la ventana en pantalla, forge toma una captura y comprueba el
-   escritorio (`#0f2540`) y la ventana, centrada. Después mueve el puntero al centro de la pantalla
-   mediante la tableta virtio de QEMU.
-3. Cuando el compositor informa de que el puntero se movió, forge comprueba la flecha blanca en ese
-   punto y la ventana a su lado, y hace clic.
-4. El clic debe llegar al cliente, que imprime dónde cayó en su ventana, y `boot-check` informa de que
-   el boot salió limpio.
+1. `boot-check` inicia tres clientes Wayland, uno tras otro, de modo que cada ventana queda centrada
+   sobre la anterior:
+   - `probe-client`, en Rust, una ventana de 640x400 en verde eQuantic (`#80b85c`) en un buffer wl_shm;
+   - `probe-dmabuf`, en C, una ventana de 480x300 en lima eQuantic (`#acf27f`) en un dumb buffer que
+     reserva en el dispositivo de pantalla y entrega mediante linux-dmabuf, de modo que el camino
+     dma-buf también se demuestra en QEMU;
+   - `probe-gl`, en C, una ventana de 320x200 borrada a azul eQuantic (`#1f6fd1`) con OpenGL ES
+     mediante EGL, que espera un clic.
+2. El compositor informa de cada ventana con el tipo de buffer que recibió, y la prueba exige
+   `buffer=shm` para la primera y `buffer=dmabuf` para la segunda.
+3. Cuando la ventana GL está en pantalla, forge toma una captura y comprueba el escritorio (`#0f2540`)
+   y las tres ventanas, anidadas. Después mueve el puntero al centro de la pantalla mediante la tableta
+   virtio de QEMU.
+4. Cuando el compositor informa de que el puntero se movió, forge comprueba la flecha blanca en ese
+   punto y la ventana GL a su lado, y hace clic.
+5. El clic debe llegar al cliente GL, que imprime dónde cayó en su ventana, y `boot-check` informa de
+   que el boot salió limpio.
 
 ```bash
 ./eqos test desktop
@@ -75,20 +99,26 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:softpipe
-  screen 1/4  seen
-  screen 2/4  1280x800, 4 pixels as expected (...), pointer to 0.5,0.5
+  screen 1/6  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm
+  screen 2/6  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf
+  screen 3/6  seen
+          | EQUANTICOS_GL_SHOWN renderer=softpipe linux-dmabuf=yes
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200 buffer=shm
+  screen 4/6  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
           | EQUANTICOS_POINTER x=640 y=400
-  screen 3/4  1280x800, 2 pixels as expected (...), left click
-          | EQUANTICOS_CLIENT_CLICK button=272 x=320 y=200
-  screen 4/4  seen
+  screen 5/6  1280x800, 2 pixels as expected (...), left click
+          | EQUANTICOS_GL_CLICK button=272 x=160 y=100
+  screen 6/6  seen
   step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
   PASS
 ```
 
 La comprobación falla en voz alta: si se le pide encontrar negro bajo la flecha, la misma prueba se
-detiene en el paso 2 con `(642,406) is #ffffff, expected #000000`. Su primera versión, en el hito 5a,
-detectó que la captura leía la VGA por defecto de q35 en lugar de virtio-gpu; desde entonces los boots
-de prueba con pantalla no tienen VGA por defecto.
+detiene en el paso del puntero con `(642,406) is #ffffff, expected #000000`. Su primera versión, en el
+hito 5a, detectó que la captura leía la VGA por defecto de q35 en lugar de virtio-gpu; desde entonces
+los boots de prueba con pantalla no tienen VGA por defecto.
 
 ## Los marcadores del compositor
 
@@ -98,7 +128,7 @@ comprueba; fuera de las pruebas no imprime nada:
 | Línea | Cuándo |
 |---|---|
 | `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer>` | su primer frame está en la pantalla |
-| `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h>` | un frame que muestra una ventana nueva está en la pantalla |
+| `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h> buffer=<shm\|dmabuf>` | un frame que muestra una ventana nueva está en la pantalla |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | un frame que muestra el puntero donde lo movió la entrada está en la pantalla |
 
 Cada uno se imprime en el vblank del frame que lo muestra, no cuando el frame se dibuja, de modo que

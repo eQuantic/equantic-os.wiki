@@ -13,7 +13,7 @@ kernel, et comment son démarrage est testé.
 | `minimal` | un script shell busybox | initramfs | `/init` exécute glibc lui-même |
 | `base` | systemd | initramfs | `systemctl is-system-running --wait` dit `running` : aucune unit en échec |
 | `disk` | systemd | un disque GPT, via UEFI | comme `base`, plus `/usr` est en erofs depuis un slot usr, la racine est en ext4, systemd-boot l'a démarré et le DHCP a donné une adresse ; puis ses [scénarios de mise à jour](Updates-fr#les-scénarios) |
-| `desktop` | systemd | initramfs | comme `base`, plus [le compositeur](Graphics-fr) qui affiche la fenêtre d'un client, le pointeur et le clic, chacun vérifié sur l'écran |
+| `desktop` | systemd | initramfs | comme `base`, plus [le compositeur](Graphics-fr) qui dessine avec OpenGL ES, les fenêtres de trois clients (wl_shm, linux-dmabuf, EGL), le pointeur et le clic, chacun vérifié sur l'écran |
 
 Chacune s'appuie sur celle du dessus, et chacune existe parce qu'elle prouve quelque chose que les
 autres ne prouvent pas.
@@ -57,6 +57,10 @@ zlib, xz, OpenSSL et curl parce que systemd-sysupdate les charge.
 Un overlay est un arbre de fichiers copié par-dessus le système de fichiers racine après les paquets :
 units, presets, scripts, configuration. Les images les partagent : `disk` et `desktop` partent toutes
 deux de `base/overlay` et ajoutent le leur.
+
+forge vérifie chaque script shell d'un overlay avec `sh -n` avant de le copier : un script qui ne se
+parse pas fait échouer le build, au lieu d'échouer au démarrage et de laisser un test attendre la fin de
+son délai.
 
 Ce que contient `base/overlay` :
 

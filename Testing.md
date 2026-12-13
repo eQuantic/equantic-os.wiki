@@ -68,7 +68,7 @@ What it checks depends on files the image's overlay puts in `/etc/equanticos/`:
 |---|---|
 | `expect-disk` | `/usr` is erofs, mounted from a usr slot; `/` is ext4; systemd-boot booted it (its `LoaderInfo` EFI variable) |
 | `expect-network` | DHCP gave an IPv4 address within 30 seconds |
-| `expect-desktop` | in a test boot, `probe-client` showed a window and received the test's click ([Graphics](Graphics#the-proof)) |
+| `expect-desktop` | in a test boot, three probe clients showed their windows and the GL one received the test's click ([Graphics](Graphics#the-proof)) |
 
 A new kind of fact goes the same way: a file that says the image expects it, a check in
 `boot-check`, and a word in `problems` when it fails.

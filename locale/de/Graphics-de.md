@@ -17,6 +17,7 @@ OpenGL ES über Mesa. Clients, die selbst mit der GPU zeichnen, kommen als Näch
 | Tastaturbelegungen | libxkbcommon, xkeyboard-config | Tastencodes in Symbole, in jedem Layout |
 | Seat | libseat (der eingebaute Backend von seatd) | Zugriff auf die Display- und Eingabegeräte |
 | Compositor | `eqos-compositor`, in Rust auf [Smithay](https://github.com/Smithay/smithay) | Fenster, Zeiger, Fokus, das Wayland-Protokoll |
+| Clients | libwayland, das EGL von Mesa auf Wayland | worauf C-Clients und EGL aufbauen |
 
 Der Kernel wird mit `CONFIG_DRM`, `CONFIG_DRM_VIRTIO_GPU`, `CONFIG_INPUT_EVDEV` und
 `CONFIG_VIRTIO_INPUT` gebaut. Die Treiber für echte GPUs, zuerst amdgpu, kommen mit dem
@@ -36,7 +37,7 @@ Was er heute kann:
   der `DrmCompositor` von Smithay führt den Swapchain, zeichnet nur neu, was sich geändert hat, und
   flippt. Ein Bild wartet auf das Vblank des vorherigen, und die Clients erhalten ihre
   Frame-Callbacks, wenn es kommt.
-- **Fenster.** wl_compositor, wl_shm, xdg-shell, wl_seat, wl_data_device und wl_output. Ein neues
+- **Fenster.** wl_compositor, wl_shm, linux-dmabuf, xdg-shell, wl_seat, wl_data_device und wl_output. Ein neues
   Fenster wird auf dem Bildschirm zentriert, nach vorn geholt und erhält die Tastatur. Ein Klick holt
   das Fenster unter dem Zeiger nach vorn und fokussiert es.
 - **Eingabe.** libinput über den Seat: relative und absolute Zeigerbewegung, Tasten, Scrollen und
@@ -53,6 +54,22 @@ Der Compositor führt in jedem Test denselben OpenGL-ES-Weg aus wie später auf 
 wird ins Bild gezeichnet statt auf eine Cursor-Plane, weil der Screendump von QEMU die Cursor-Plane
 von virtio-gpu nicht zeigt und ein Test, der den Zeiger nicht sehen kann, ihn nicht beweisen kann.
 
+## Clients
+
+Ein Wayland-Client übergibt dem Compositor den Inhalt seines Fensters in einem Puffer, auf eine von zwei
+Arten, und der Compositor nimmt beide:
+
+- **wl_shm**: Pixel im gemeinsamen Speicher, von der CPU gezeichnet. Der Compositor lädt sie in OpenGL ES
+  hoch.
+- **linux-dmabuf**: ein Puffer auf der GPU, als dma-buf-Dateideskriptor übergeben, den der Compositor ohne
+  Kopieren in OpenGL ES importiert. Der Compositor gibt die Formate an, die sein Renderer lesen kann,
+  und das Gerät, auf dem sie zu allokieren sind (der Render-Node).
+
+Clients, die mit OpenGL ES zeichnen, tun es über das EGL von Mesa und dessen Wayland-Plattform, auf
+libwayland. In QEMU hat Mesa keinen Treiber für den Render-Node von virtio-gpu, daher fällt ein
+EGL-Client auf Software zurück und sendet wl_shm-Puffer (Mesa sagt dabei `failed to create dri2 screen`
+auf der Konsole, wie es das tut). Auf einer GPU sendet er dma-bufs.
+
 ## Der Beweis
 
 Der Test des Images `desktop` verlangt zuerst, dass der Compositor meldet, mit OpenGL ES zu zeichnen
@@ -60,14 +77,22 @@ Der Test des Images `desktop` verlangt zuerst, dass der Compositor meldet, mit O
 Dann bedient er den Compositor so, wie ein Mensch es täte, und liest jedes Ergebnis vom Bildschirm
 zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
 
-1. `boot-check` startet `probe-client`, einen Wayland-Client, der ein 640x400-Fenster in eQuantic-Grün
-   (`#80b85c`) zeigt und auf einen Klick wartet.
-2. Sobald der Compositor das Fenster auf dem Bildschirm meldet, macht forge einen Screenshot und
-   prüft den Desktop (`#0f2540`) und das Fenster, zentriert. Dann bewegt es den Zeiger über das
+1. `boot-check` startet drei Wayland-Clients, einen nach dem anderen, sodass jedes Fenster zentriert über
+   dem vorherigen liegt:
+   - `probe-client`, in Rust, ein 640x400-Fenster in eQuantic-Grün (`#80b85c`) in einem wl_shm-Puffer;
+   - `probe-dmabuf`, in C, ein 480x300-Fenster in eQuantic-Limette (`#acf27f`) in einem Dumb-Buffer, den
+     er auf dem Display-Gerät allokiert und über linux-dmabuf übergibt, sodass der dma-buf-Weg auch in
+     QEMU bewiesen wird;
+   - `probe-gl`, in C, ein 320x200-Fenster, mit OpenGL ES über EGL in eQuantic-Blau (`#1f6fd1`)
+     geleert, das auf einen Klick wartet.
+2. Der Compositor meldet jedes Fenster mit der Art Puffer, die er erhalten hat, und der Test verlangt
+   `buffer=shm` für das erste und `buffer=dmabuf` für das zweite.
+3. Sobald das GL-Fenster auf dem Bildschirm ist, macht forge einen Screenshot und prüft den Desktop
+   (`#0f2540`) und die drei Fenster, ineinander gestapelt. Dann bewegt es den Zeiger über das
    virtio-Tablet von QEMU in die Mitte des Bildschirms.
-3. Sobald der Compositor meldet, dass sich der Zeiger bewegt hat, prüft forge den weißen Pfeil an
-   dieser Stelle und das Fenster daneben und klickt.
-4. Der Klick muss den Client erreichen, der ausgibt, wo er in seinem Fenster gelandet ist, und
+4. Sobald der Compositor meldet, dass sich der Zeiger bewegt hat, prüft forge den weißen Pfeil an
+   dieser Stelle und das GL-Fenster daneben und klickt.
+5. Der Klick muss den GL-Client erreichen, der ausgibt, wo er in seinem Fenster gelandet ist, und
    `boot-check` meldet den Boot als sauber.
 
 ```bash
@@ -76,20 +101,26 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:softpipe
-  screen 1/4  seen
-  screen 2/4  1280x800, 4 pixels as expected (...), pointer to 0.5,0.5
+  screen 1/6  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm
+  screen 2/6  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf
+  screen 3/6  seen
+          | EQUANTICOS_GL_SHOWN renderer=softpipe linux-dmabuf=yes
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200 buffer=shm
+  screen 4/6  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
           | EQUANTICOS_POINTER x=640 y=400
-  screen 3/4  1280x800, 2 pixels as expected (...), left click
-          | EQUANTICOS_CLIENT_CLICK button=272 x=320 y=200
-  screen 4/4  seen
+  screen 5/6  1280x800, 2 pixels as expected (...), left click
+          | EQUANTICOS_GL_CLICK button=272 x=160 y=100
+  screen 6/6  seen
   step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
   PASS
 ```
 
 Die Prüfung scheitert laut: Wird sie gebeten, unter dem Pfeil Schwarz zu finden, bricht derselbe Test
-bei Schritt 2 ab, mit `(642,406) is #ffffff, expected #000000`. Ihre erste Version, in Meilenstein 5a,
-fing auf, dass der Screenshot das Standard-VGA von q35 statt virtio-gpu las; Test-Boots mit Display
-haben seitdem kein Standard-VGA mehr.
+beim Schritt des Zeigers ab, mit `(642,406) is #ffffff, expected #000000`. Ihre erste Version, in
+Meilenstein 5a, fing auf, dass der Screenshot das Standard-VGA von q35 statt virtio-gpu las; Test-Boots
+mit Display haben seitdem kein Standard-VGA mehr.
 
 ## Die Marker des Compositors
 
@@ -99,7 +130,7 @@ prüft; außerhalb von Tests gibt er nichts aus:
 | Zeile | Wann |
 |---|---|
 | `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer>` | sein erstes Bild ist auf dem Bildschirm |
-| `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h>` | ein Bild mit einem neuen Fenster ist auf dem Bildschirm |
+| `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h> buffer=<shm\|dmabuf>` | ein Bild mit einem neuen Fenster ist auf dem Bildschirm |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | ein Bild mit dem Zeiger dort, wohin die Eingabe ihn bewegt hat, ist auf dem Bildschirm |
 
 Jede wird beim Vblank des Bildes ausgegeben, das sie zeigt, nicht wenn das Bild gezeichnet wird, sodass

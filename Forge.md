@@ -59,12 +59,14 @@ The key is a sha256 of the recipe's files, its dependencies' keys and `FORGE_ABI
 ## Assembling an image
 
 [Images](Images#how-an-image-is-assembled) and [Disk Layout](DiskLayout#how-the-disk-is-built)
-describe the steps. Two details matter when changing them:
+describe the steps. Three details matter when changing them:
 
 - A disk image refuses repart definitions with a bare `Type=usr` or `Type=root`, which would mean the
   build machine's architecture.
 - `systemd-repart` runs with `TMPDIR` in the work tmpfs; by default it would write its temporary
   files into the container's own layer.
+- Every overlay's shell scripts (`#!/bin/sh`) are checked with `sh -n` before they are copied, so a
+  script that does not parse fails the image, not the boot.
 
 ## Booting and judging
 

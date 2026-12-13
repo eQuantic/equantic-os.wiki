@@ -16,12 +16,18 @@ Silicon), con:
 | Sistemas de build y sus herramientas | `build-essential`, `meson`, `ninja-build`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
 | El build de systemd | `python3-jinja2`, `python3-pyelftools`, `python3-pefile` |
 | El build de Mesa | `python3-mako`, `python3-yaml`, `python3-packaging` |
+| Generación de código Wayland | `wayland-scanner`, construido en el Containerfile a partir del mismo tarball que `recipes/wayland` (con `libexpat1-dev`) |
 | Herramientas de imagen | `systemd-repart`, `systemd-standalone-sysusers`, `erofs-utils`, `e2fsprogs`, `dosfstools`, `mtools`, `fdisk` |
 | Arranque | `qemu-system-x86`, `ovmf` |
 | Claves y TLS | `gnupg`, `openssl` |
 | Las herramientas de host del kernel | `libelf-dev`, `libssl-dev` |
 | Rust, para forge y para las recetas | `cargo`, `rustc`, y `libstd-rust-dev:amd64`, la biblioteca estándar para destinos x86_64 (amd64 se añade como arquitectura foránea solo para ella) |
 | Archivos y descargas | `cpio`, `xz-utils`, `bzip2`, `zstd`, `gzip`, `file`, `rsync`, `curl`, `ca-certificates`, `git` |
+
+Los builds cruzados que generan código Wayland (wayland mismo, Mesa) necesitan un `wayland-scanner` de
+la misma versión que la libwayland contra la que construyen, así que la toolbox construye el suyo a
+partir de la release que usa la receta `wayland`, comprobada con el mismo sha256. La receta `wayland`
+falla si las dos versiones difieren.
 
 ## Cómo la ejecuta eqos
 

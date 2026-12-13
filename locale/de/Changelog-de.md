@@ -6,6 +6,20 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 6b: Clients auf dem GPU-Weg
+
+*13. Dezember 2026* · [`0c3b6f1`](https://github.com/eQuantic/equantic-os/commit/0c3b6f1)
+
+Clients können in ihren eigenen Fenstern mit EGL und OpenGL ES zeichnen, über die Wayland-Plattform von
+Mesa auf libwayland 1.26, und dma-bufs übergeben, die der Compositor über linux-dmabuf in OpenGL ES
+importiert. Der Test `desktop` stapelt nun drei Fenster: eines per wl_shm, eines per dma-buf von einem
+Client, der seinen eigenen Puffer auf dem Display-Gerät allokiert, und eines mit OpenGL ES gezeichnet,
+und liest alle drei vom Bildschirm zurück, bevor der Klick an den GL-Client geht. Der Compositor meldet,
+welche Art Puffer jedes Fenster gesendet hat. Neue Rezepte: libffi, wayland, wayland-protocols und
+`eqos-probes`; die Toolbox baut ihren eigenen `wayland-scanner`. forge prüft nun Shell-Skripte aus
+Overlays mit `sh -n`, nachdem ein kaputtes `boot-check` einen Test sein ganzes Timeout gekostet hat.
+Siehe [Grafik](Graphics-de#clients).
+
 ## Meilenstein 6a: Zeichnen mit OpenGL ES
 
 *13. Dezember 2026* · [`ae50e3d`](https://github.com/eQuantic/equantic-os/commit/ae50e3d)
