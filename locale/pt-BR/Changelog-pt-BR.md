@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 7a: texto no desktop
 
-*13 de dezembro de 2026*
+*13 de dezembro de 2026* · [`bb5a8ef`](https://github.com/eQuantic/equantic-os/commit/bb5a8ef)
 
 O compositor desenha texto, com cosmic-text em Rust, a partir das fontes em `/usr/share/fonts`, e a
 imagem do desktop traz a Inter, a fonte que o design system nomeia para a interface. O seu primeiro

@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 7a : du texte sur le bureau
 
-*13 décembre 2026*
+*13 décembre 2026* · [`bb5a8ef`](https://github.com/eQuantic/equantic-os/commit/bb5a8ef)
 
 Le compositeur dessine du texte, avec cosmic-text en Rust, à partir des polices sous
 `/usr/share/fonts`, et l'image du bureau livre Inter, la police que le design system nomme pour

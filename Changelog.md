@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 7a: text on the desktop
 
-*December 13, 2026*
+*December 13, 2026* · [`bb5a8ef`](https://github.com/eQuantic/equantic-os/commit/bb5a8ef)
 
 The compositor draws text, with cosmic-text in Rust, from the fonts under `/usr/share/fonts`, and the
 desktop image ships Inter, the typeface the design system names for the interface. Its first text is

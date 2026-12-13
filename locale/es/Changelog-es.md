@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 7a: texto en el escritorio
 
-*13 de diciembre de 2026*
+*13 de diciembre de 2026* · [`bb5a8ef`](https://github.com/eQuantic/equantic-os/commit/bb5a8ef)
 
 El compositor dibuja texto, con cosmic-text en Rust, a partir de las fuentes bajo `/usr/share/fonts`, y
 la imagen del escritorio incluye Inter, la tipografía que el sistema de diseño nombra para la

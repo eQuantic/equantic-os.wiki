@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 7a: Text auf dem Desktop
 
-*13. Dezember 2026*
+*13. Dezember 2026* · [`bb5a8ef`](https://github.com/eQuantic/equantic-os/commit/bb5a8ef)
 
 Der Compositor zeichnet Text, mit cosmic-text in Rust, aus den Schriften unter `/usr/share/fonts`, und
 das Desktop-Image liefert Inter aus, die Schriftart, die das Designsystem für die Oberfläche nennt. Sein
