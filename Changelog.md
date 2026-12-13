@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 6b: clients on the GPU path
 
-*December 13, 2026* · [`0c3b6f1`](https://github.com/eQuantic/equantic-os/commit/0c3b6f1)
+*December 13, 2026* · [`017873b`](https://github.com/eQuantic/equantic-os/commit/017873b)
 
 Clients can draw with EGL and OpenGL ES in their own windows, through Mesa's Wayland platform on
 libwayland 1.26, and hand over dma-bufs, which the compositor imports into OpenGL ES through

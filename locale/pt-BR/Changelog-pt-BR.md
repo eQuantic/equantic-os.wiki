@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 6b: clientes no caminho da GPU
 
-*13 de dezembro de 2026* · [`0c3b6f1`](https://github.com/eQuantic/equantic-os/commit/0c3b6f1)
+*13 de dezembro de 2026* · [`017873b`](https://github.com/eQuantic/equantic-os/commit/017873b)
 
 Os clientes podem desenhar com EGL e OpenGL ES nas suas próprias janelas, pela plataforma Wayland do
 Mesa sobre o libwayland 1.26, e entregar dma-bufs, que o compositor importa para o OpenGL ES pelo

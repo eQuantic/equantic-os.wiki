@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 6b: Clients auf dem GPU-Weg
 
-*13. Dezember 2026* · [`0c3b6f1`](https://github.com/eQuantic/equantic-os/commit/0c3b6f1)
+*13. Dezember 2026* · [`017873b`](https://github.com/eQuantic/equantic-os/commit/017873b)
 
 Clients können in ihren eigenen Fenstern mit EGL und OpenGL ES zeichnen, über die Wayland-Plattform von
 Mesa auf libwayland 1.26, und dma-bufs übergeben, die der Compositor über linux-dmabuf in OpenGL ES

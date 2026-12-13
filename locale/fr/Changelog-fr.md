@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 6b : les clients sur le chemin GPU
 
-*13 décembre 2026* · [`0c3b6f1`](https://github.com/eQuantic/equantic-os/commit/0c3b6f1)
+*13 décembre 2026* · [`017873b`](https://github.com/eQuantic/equantic-os/commit/017873b)
 
 Les clients peuvent dessiner avec EGL et OpenGL ES dans leurs propres fenêtres, via la plateforme
 Wayland de Mesa sur libwayland 1.26, et transmettre des dma-bufs, que le compositeur importe dans
