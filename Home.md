@@ -43,8 +43,8 @@ Read these in order the first time. Each page builds on the one before:
 
 The sidebar keeps that order, then the sections to open when you need them: **The running system**
 (network, trust and graphics), **How it works** (the architecture, forge and the build container),
-**Reference** (every command and every package) and **Project** (what each milestone brought and
-what comes next).
+**Reference** (every command and every package) and **Project** (what each milestone brought, what
+comes next, and how to contribute).
 
 ## Status
 
@@ -73,8 +73,10 @@ These come from the repository's `CLAUDE.md`, and every page here assumes them:
 
 The wiki follows the main branch of
 [eQuantic/equantic-os](https://github.com/eQuantic/equantic-os). A change that someone building or
-running the OS would notice updates the page that describes it in the same piece of work, and a
-milestone adds its entry to the [Changelog](Changelog).
+running the OS would notice updates the page that describes it in the same pull request, on a branch
+of this wiki named exactly like the pull request's, merged into master when the pull request merges;
+a milestone adds its entry to the [Changelog](Changelog). [Contributing](Contributing) tells the
+whole path of a change, from the issue on the board to the merge.
 
 Pages are written in English first. Each translation lives in `locale/<language>/` as
 `<Page>-<language>.md`, with the same headings in the same order, and every page starts with the

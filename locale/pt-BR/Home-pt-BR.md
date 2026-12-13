@@ -45,7 +45,7 @@ Leia estas páginas em ordem na primeira vez. Cada uma se apoia na anterior:
 A barra lateral mantém essa ordem e depois traz as seções para abrir quando precisar: **O sistema em
 execução** (rede, confiança e gráficos), **Como funciona** (a arquitetura, o forge e o contêiner de
 build), **Referência** (todos os comandos e todos os pacotes) e **Projeto** (o que cada marco
-trouxe e o que vem a seguir).
+trouxe, o que vem a seguir e como contribuir).
 
 ## Status
 
@@ -73,8 +73,11 @@ Elas vêm do `CLAUDE.md` do repositório, e todas as páginas daqui as pressupõ
 
 A wiki acompanha a branch principal de
 [eQuantic/equantic-os](https://github.com/eQuantic/equantic-os). Uma mudança que quem constrói ou
-usa o SO notaria atualiza, no mesmo trabalho, a página que a descreve, e um marco adiciona a sua
-entrada ao [Changelog](Changelog-pt-BR).
+usa o SO notaria atualiza a página que a descreve no mesmo pull request, em uma branch desta wiki
+com exatamente o mesmo nome da branch do pull request, mesclada na master quando o pull request é
+mesclado; um marco adiciona a sua entrada ao [Changelog](Changelog-pt-BR).
+[Contribuindo](Contributing-pt-BR) conta o caminho inteiro de uma mudança, da issue no quadro até o
+merge.
 
 As páginas são escritas primeiro em inglês. Cada tradução fica em `locale/<idioma>/` como
 `<Página>-<idioma>.md`, com os mesmos títulos na mesma ordem, e toda página começa com a linha de

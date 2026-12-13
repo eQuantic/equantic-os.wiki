@@ -40,3 +40,4 @@
 
 - [Changelog](Changelog-es)
 - [Hoja de ruta](Roadmap-es)
+- [Contribuir](Contributing-es)

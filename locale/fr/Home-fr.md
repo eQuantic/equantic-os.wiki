@@ -48,7 +48,7 @@ Lisez ces pages dans l'ordre la première fois. Chacune s'appuie sur la précéd
 La barre latérale garde cet ordre, puis viennent les sections à ouvrir quand vous en avez besoin :
 **Le système en fonctionnement** (réseau, confiance et graphismes), **Fonctionnement** (l'architecture,
 forge et le conteneur de build), **Référence** (chaque commande et chaque paquet) et **Projet** (ce
-qu'a apporté chaque jalon et ce qui vient ensuite).
+qu'a apporté chaque jalon, ce qui vient ensuite, et comment contribuer).
 
 ## État
 
@@ -77,8 +77,11 @@ Elles viennent du `CLAUDE.md` du dépôt, et chaque page ici les suppose :
 
 Le wiki suit la branche principale de
 [eQuantic/equantic-os](https://github.com/eQuantic/equantic-os). Un changement que remarquerait
-quelqu'un qui construit ou fait tourner l'OS met à jour la page qui le décrit dans le même travail, et
-un jalon ajoute son entrée au [Changelog](Changelog-fr).
+quelqu'un qui construit ou fait tourner l'OS met à jour la page qui le décrit dans la même pull request,
+sur une branche de ce wiki nommée exactement comme celle de la pull request, fusionnée dans master quand
+la pull request est fusionnée ; un jalon ajoute son entrée au [Changelog](Changelog-fr).
+[Contribuer](Contributing-fr) décrit tout le chemin d'un changement, de l'issue sur le tableau jusqu'à la
+fusion.
 
 Les pages sont d'abord écrites en anglais. Chaque traduction vit dans `locale/<language>/` sous la forme
 `<Page>-<language>.md`, avec les mêmes titres dans le même ordre, et chaque page commence par la ligne

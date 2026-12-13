@@ -47,7 +47,7 @@ Lesen Sie diese Seiten beim ersten Mal der Reihe nach. Jede baut auf der vorheri
 Die Seitenleiste hält diese Reihenfolge ein, danach kommen die Abschnitte, die Sie öffnen, wenn Sie
 sie brauchen: **Das laufende System** (Netzwerk, Vertrauen und Grafik), **So funktioniert es** (die
 Architektur, forge und der Build-Container), **Referenz** (jeder Befehl und jedes Paket) und
-**Projekt** (was jeder Meilenstein gebracht hat und was als Nächstes kommt).
+**Projekt** (was jeder Meilenstein gebracht hat, was als Nächstes kommt und wie man mitwirkt).
 
 ## Status
 
@@ -78,8 +78,11 @@ Sie stammen aus der `CLAUDE.md` des Repositorys, und jede Seite hier setzt sie v
 
 Das Wiki folgt dem Main-Branch von
 [eQuantic/equantic-os](https://github.com/eQuantic/equantic-os). Eine Änderung, die jemand beim Bauen
-oder Betreiben des Betriebssystems bemerken würde, aktualisiert im selben Arbeitsgang die Seite, die
-sie beschreibt, und ein Meilenstein fügt seinen Eintrag zum [Changelog](Changelog-de) hinzu.
+oder Betreiben des Betriebssystems bemerken würde, aktualisiert im selben Pull Request die Seite, die
+sie beschreibt, und zwar auf einem Branch dieses Wikis, der genauso heißt wie der des Pull Requests
+und in master gemergt wird, wenn der Pull Request gemergt wird; ein Meilenstein fügt seinen Eintrag
+zum [Changelog](Changelog-de) hinzu. [Mitwirken](Contributing-de) beschreibt den ganzen Weg einer
+Änderung, vom Issue auf dem Board bis zum Merge.
 
 Seiten werden zuerst auf Englisch geschrieben. Jede Übersetzung liegt in `locale/<language>/` als
 `<Page>-<language>.md`, mit denselben Überschriften in derselben Reihenfolge, und jede Seite beginnt

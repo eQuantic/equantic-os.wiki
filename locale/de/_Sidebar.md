@@ -40,3 +40,4 @@
 
 - [Changelog](Changelog-de)
 - [Roadmap](Roadmap-de)
+- [Mitwirken](Contributing-de)
