@@ -6,6 +6,22 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8a: molduras das janelas
+
+*14 de dezembro de 2026*
+
+As janelas ganham a moldura do sistema: a barra de título compacta do design eQuantic Glass, desenhada
+pelo compositor para todo cliente que a pede pelo xdg-decoration. O título fica em Inter, centralizado
+na janela, e fechar, minimizar e maximizar ficam à esquerda, coloridos na janela ativa e neutros nas
+outras. Arrastar a barra move a janela, fechar pede ao cliente que feche, e maximizar ou um clique
+duplo preenche a tela e restaura a janela; minimizar espera pelo dock. A moldura é desenhada por um
+crate novo, o `eqos-chrome`, cujos testes rodam na máquina de build. O teste do desktop compara uma
+barra ativa e uma inativa com imagens de referência, arrasta, fecha, maximiza e restaura janelas, e
+exige que cada cliente diga o que recebeu; os passos de tela do forge aprenderam a arrastar e a dar
+clique duplo. O primeiro clique duplo achou que o libinput fazia debounce dos botões do tablet virtual
+do QEMU e perdia o segundo clique sempre que o compositor lia a entrada com atraso; o tablet agora é
+marcado como virtual, como o do spice. Veja [Gráficos](Graphics-pt-BR#molduras-das-janelas).
+
 ## Marco 7b: llvmpipe
 
 *14 de dezembro de 2026* · [`e0300be`](https://github.com/eQuantic/equantic-os/commit/e0300be)

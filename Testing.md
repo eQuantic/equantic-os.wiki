@@ -68,7 +68,7 @@ What it checks depends on files the image's overlay puts in `/etc/equanticos/`:
 |---|---|
 | `expect-disk` | `/usr` is erofs, mounted from a usr slot; `/` is ext4; systemd-boot booted it (its `LoaderInfo` EFI variable) |
 | `expect-network` | DHCP gave an IPv4 address within 30 seconds |
-| `expect-desktop` | in a test boot, three probe clients showed their windows and the GL one received the test's click ([Graphics](Graphics#the-proof)) |
+| `expect-desktop` | in a test boot, three probe clients showed their windows, the GL one received the test's click, the dma-buf one received the close its frame sent, and the software one was maximised and restored ([Graphics](Graphics#the-proof)) |
 
 A new kind of fact goes the same way: a file that says the image expects it, a check in
 `boot-check`, and a word in `problems` when it fails.
@@ -105,12 +105,15 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `golden` | `{ at = [x, y], size = [w, h], file = "<path>" }`: the region at that pixel, that size, must match the PPM file (relative to the repository's root) within `tolerance`; with `FORGE_UPDATE_GOLDENS=1` the region is written to the file instead |
 | `pointer` | after the check, move the pointer here, as fractions of the screen |
 | `click` | after the check and the move, press and release `left`, `right` or `middle` |
+| `clicks` | how many times to click, 1 by default: 2 is a double-click |
+| `drag_to` | after the move, press the left button, move the pointer to this point (fractions of the screen) in ten steps, and release it; the drag starts at `pointer` |
 
 With steps, QEMU boots with a virtio-gpu display (and no default VGA, which would otherwise be the
 screen read), a virtio keyboard and tablet, and a QMP socket. The steps run in order, each on its own
 line of the console: forge takes a `screendump` and checks the pixels, retrying for a few seconds
 since the host may show a frame late, then sends the pointer and button through QMP's
-`input-send-event`. The test fails if a pixel is wrong, naming the pixel and what it found, or if a
+`input-send-event`. A click is held 50 ms, and the two clicks of a double-click are 150 ms apart, as
+a hand would send them. The test fails if a pixel is wrong, naming the pixel and what it found, or if a
 step's line never came. The last screenshot stays in `out/images/<image>/screen.ppm`.
 
 A reference picture (`golden`) holds what a pixel check cannot: that the screen shows a given text,

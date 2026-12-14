@@ -70,7 +70,7 @@ Ce qu'il vérifie dépend de fichiers que l'overlay de l'image place dans `/etc/
 |---|---|
 | `expect-disk` | `/usr` est en erofs, monté depuis un slot usr ; `/` est en ext4 ; systemd-boot l'a démarré (sa variable EFI `LoaderInfo`) |
 | `expect-network` | le DHCP a donné une adresse IPv4 en moins de 30 secondes |
-| `expect-desktop` | dans un démarrage de test, trois clients de sonde ont affiché leurs fenêtres et celui en GL a reçu le clic du test ([Graphismes](Graphics-fr#la-preuve)) |
+| `expect-desktop` | dans un démarrage de test, trois clients de sonde ont affiché leurs fenêtres, celui en GL a reçu le clic du test, celui en dma-buf a reçu la fermeture que son cadre a envoyée, et celui en logiciel a été agrandi puis restauré ([Graphismes](Graphics-fr#la-preuve)) |
 
 Un nouveau type de fait suit le même chemin : un fichier qui dit que l'image l'attend, un contrôle dans
 `boot-check`, et un mot dans `problems` quand il échoue.
@@ -108,14 +108,17 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `golden` | `{ at = [x, y], size = [w, h], file = "<path>" }` : la région à ce pixel, de cette taille, doit correspondre au fichier PPM (relatif à la racine du dépôt) à `tolerance` près ; avec `FORGE_UPDATE_GOLDENS=1`, la région est écrite dans le fichier à la place |
 | `pointer` | après le contrôle, déplace le pointeur ici, en fractions de l'écran |
 | `click` | après le contrôle et le déplacement, appuie sur `left`, `right` ou `middle` puis relâche |
+| `clicks` | combien de fois cliquer, 1 par défaut : 2 est un double-clic |
+| `drag_to` | après le déplacement, appuie sur le bouton gauche, déplace le pointeur jusqu'à ce point (en fractions de l'écran) en dix pas, et relâche le bouton ; le glissement commence à `pointer` |
 
 Avec des étapes, QEMU démarre avec un affichage virtio-gpu (et sans VGA par défaut, qui serait sinon
 l'écran lu), un clavier et une tablette virtio, et un socket QMP. Les étapes s'exécutent dans l'ordre,
 chacune sur sa propre ligne de la console : forge prend un `screendump` et vérifie les pixels, en
 réessayant pendant quelques secondes puisque l'hôte peut afficher une image en retard, puis envoie le
-pointeur et le bouton via `input-send-event` de QMP. Le test échoue si un pixel est faux, en nommant le
-pixel et ce qu'il a trouvé, ou si la ligne d'une étape n'est jamais venue. La dernière capture d'écran
-reste dans `out/images/<image>/screen.ppm`.
+pointeur et le bouton via `input-send-event` de QMP. Un clic est maintenu 50 ms, et les deux clics
+d'un double-clic sont espacés de 150 ms, comme une main les enverrait. Le test échoue si un pixel est
+faux, en nommant le pixel et ce qu'il a trouvé, ou si la ligne d'une étape n'est jamais venue. La
+dernière capture d'écran reste dans `out/images/<image>/screen.ppm`.
 
 Une image de référence (`golden`) tient ce qu'un contrôle de pixels ne peut pas tenir : que l'écran
 montre un texte donné, dans une police et une taille données. C'est la sortie du compositeur

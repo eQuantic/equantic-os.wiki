@@ -69,7 +69,7 @@ O que ele verifica depende de arquivos que o overlay da imagem coloca em `/etc/e
 |---|---|
 | `expect-disk` | `/usr` é erofs, montado a partir de um slot usr; `/` é ext4; o systemd-boot deu boot nele (a sua variável EFI `LoaderInfo`) |
 | `expect-network` | o DHCP deu um endereço IPv4 em até 30 segundos |
-| `expect-desktop` | em um boot de teste, três clientes de teste mostraram as suas janelas e o cliente GL recebeu o clique do teste ([Gráficos](Graphics-pt-BR#a-prova)) |
+| `expect-desktop` | em um boot de teste, três clientes de teste mostraram as suas janelas, o cliente GL recebeu o clique do teste, o cliente dma-buf recebeu o pedido de fechar que a sua moldura enviou, e o de software foi maximizado e restaurado ([Gráficos](Graphics-pt-BR#a-prova)) |
 
 Um novo tipo de fato segue o mesmo caminho: um arquivo que diz que a imagem o espera, uma verificação
 no `boot-check` e uma palavra em `problems` quando falha.
@@ -107,13 +107,16 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `golden` | `{ at = [x, y], size = [w, h], file = "<path>" }`: a região nesse pixel, com esse tamanho, precisa coincidir com o arquivo PPM (relativo à raiz do repositório) dentro de `tolerance`; com `FORGE_UPDATE_GOLDENS=1` a região é escrita no arquivo em vez disso |
 | `pointer` | depois da verificação, move o ponteiro para cá, como frações da tela |
 | `click` | depois da verificação e do movimento, pressiona e solta `left`, `right` ou `middle` |
+| `clicks` | quantas vezes clicar, 1 por padrão: 2 é um clique duplo |
+| `drag_to` | depois do movimento, pressiona o botão esquerdo, move o ponteiro até este ponto (frações da tela) em dez passos e o solta; o arrasto começa em `pointer` |
 
 Com passos, o QEMU dá boot com um vídeo virtio-gpu (e sem o VGA padrão, que de outro modo seria a
 tela lida), um teclado e um tablet virtio e um socket QMP. Os passos rodam em ordem, cada um na sua
 própria linha do console: o forge tira um `screendump` e verifica os pixels, tentando de novo por
 alguns segundos, já que o host pode mostrar um quadro atrasado, depois envia o ponteiro e o botão pelo
-`input-send-event` do QMP. O teste falha se um pixel estiver errado, nomeando o pixel e o que foi
-encontrado, ou se a linha de um passo nunca chegou. A última captura de tela fica em
+`input-send-event` do QMP. Um clique é mantido por 50 ms, e os dois cliques de um clique duplo ficam a
+150 ms um do outro, como uma mão os enviaria. O teste falha se um pixel estiver errado, nomeando o
+pixel e o que foi encontrado, ou se a linha de um passo nunca chegou. A última captura de tela fica em
 `out/images/<image>/screen.ppm`.
 
 Uma imagem de referência (`golden`) guarda o que uma verificação de pixels não consegue: que a tela

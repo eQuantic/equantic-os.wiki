@@ -6,6 +6,22 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8a: window frames
+
+*December 14, 2026*
+
+Windows get the system's frame: the compact titlebar of the eQuantic Glass design, drawn by the
+compositor for every client that asks through xdg-decoration. The title is in Inter, centred on the
+window, and close, minimise and maximise sit on the left, coloured on the active window and neutral on
+the others. Dragging the bar moves the window, close asks the client to close, and maximise or a
+double-click fills the screen and restores the window; minimise waits for the dock. The frame is
+drawn by a new crate, `eqos-chrome`, whose tests run on the build machine. The desktop test holds an
+active and an inactive bar to reference pictures, drags, closes, maximises and restores windows, and
+requires each client to say what it received; forge's screen steps learned to drag and double-click.
+The first double-click found that libinput debounced the buttons of QEMU's virtual tablet and lost the
+second click whenever the compositor read input late; the tablet is now marked virtual, as spice's
+is. See [Graphics](Graphics#window-frames).
+
 ## Milestone 7b: llvmpipe
 
 *December 14, 2026* · [`e0300be`](https://github.com/eQuantic/equantic-os/commit/e0300be)

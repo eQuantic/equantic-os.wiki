@@ -53,11 +53,12 @@ qu'a apporté chaque jalon, ce qui vient ensuite, et comment contribuer).
 ## État
 
 eQuanticOS démarre, se met à jour et revient en arrière dans QEMU aujourd'hui, et a son propre
-compositeur Wayland, qui affiche les fenêtres de ses clients, suit le pointeur et dessine avec OpenGL ES
-via le llvmpipe de Mesa ; les clients dessinent avec EGL ou transmettent des dma-bufs, et il dessine du texte en
-Inter. Il n'a pas encore de bureau que des gens utiliseraient : le shell vient ensuite. Le
-[Changelog](Changelog-fr) liste ce qu'a apporté chaque jalon, et la [Roadmap](Roadmap-fr) ce qui vient
-ensuite, y compris le premier matériel de référence.
+compositeur Wayland, qui affiche les fenêtres de ses clients dans ses propres cadres, dont les barres
+de titre les déplacent, les ferment, les agrandissent et les restaurent, suit le pointeur et dessine
+avec OpenGL ES via le llvmpipe de Mesa ; les clients dessinent avec EGL ou transmettent des dma-bufs,
+et il dessine du texte en Inter. Il n'a pas encore de bureau que des gens utiliseraient : le reste du
+shell vient ensuite. Le [Changelog](Changelog-fr) liste ce qu'a apporté chaque jalon, et la
+[Roadmap](Roadmap-fr) ce qui vient ensuite, y compris le premier matériel de référence.
 
 ## Règles que le projet respecte
 

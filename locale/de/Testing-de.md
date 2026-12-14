@@ -70,7 +70,7 @@ Was es prüft, hängt von Dateien ab, die das Overlay des Images in `/etc/equant
 |---|---|
 | `expect-disk` | `/usr` ist erofs, aus einem usr-Slot eingehängt; `/` ist ext4; systemd-boot hat es gebootet (seine EFI-Variable `LoaderInfo`) |
 | `expect-network` | DHCP hat innerhalb von 30 Sekunden eine IPv4-Adresse vergeben |
-| `expect-desktop` | in einem Test-Boot haben drei Probe-Clients ihre Fenster gezeigt, und der GL-Client hat den Klick des Tests erhalten ([Grafik](Graphics-de#der-beweis)) |
+| `expect-desktop` | in einem Test-Boot haben drei Probe-Clients ihre Fenster gezeigt, der GL-Client hat den Klick des Tests erhalten, der dma-buf-Client hat das Schließen erhalten, das sein Rahmen gesendet hat, und der Software-Client wurde maximiert und wiederhergestellt ([Grafik](Graphics-de#der-beweis)) |
 
 Eine neue Art von Fakt läuft genauso: eine Datei, die sagt, dass das Image sie erwartet, eine Prüfung
 in `boot-check` und ein Wort in `problems`, wenn sie scheitert.
@@ -108,13 +108,16 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `golden` | `{ at = [x, y], size = [w, h], file = "<path>" }`: die Region an diesem Pixel, in dieser Größe, muss innerhalb von `tolerance` zur PPM-Datei passen (relativ zur Wurzel des Repositorys); mit `FORGE_UPDATE_GOLDENS=1` wird die Region stattdessen in die Datei geschrieben |
 | `pointer` | nach der Prüfung den Zeiger hierhin bewegen, als Bruchteile des Bildschirms |
 | `click` | nach der Prüfung und der Bewegung `left`, `right` oder `middle` drücken und loslassen |
+| `clicks` | wie oft geklickt wird, standardmäßig 1: 2 ist ein Doppelklick |
+| `drag_to` | nach der Bewegung die linke Taste drücken, den Zeiger in zehn Schritten zu diesem Punkt bewegen (Bruchteile des Bildschirms) und sie loslassen; das Ziehen beginnt bei `pointer` |
 
 Mit Schritten bootet QEMU mit einem virtio-gpu-Display (und ohne Standard-VGA, das sonst der gelesene
 Bildschirm wäre), einer virtio-Tastatur und einem virtio-Tablet und einem QMP-Socket. Die Schritte
 laufen der Reihe nach, jeder auf seiner eigenen Zeile der Konsole: forge macht einen `screendump` und
 prüft die Pixel, wobei es sich einige Sekunden lang wiederholt, da der Host ein Bild verspätet zeigen
-kann, und schickt dann Zeiger und Taste über `input-send-event` von QMP. Der Test scheitert, wenn ein
-Pixel falsch ist, und nennt dann das Pixel und was er gefunden hat, oder wenn die Zeile eines Schritts
+kann, und schickt dann Zeiger und Taste über `input-send-event` von QMP. Ein Klick wird 50 ms gehalten,
+und die zwei Klicks eines Doppelklicks liegen 150 ms auseinander, wie eine Hand sie senden würde. Der
+Test scheitert, wenn ein Pixel falsch ist, und nennt dann das Pixel und was er gefunden hat, oder wenn die Zeile eines Schritts
 nie kam. Der letzte Screenshot bleibt in `out/images/<image>/screen.ppm`.
 
 Ein Referenzbild (`golden`) hält fest, was eine Pixelprüfung nicht kann: dass der Bildschirm einen

@@ -3,9 +3,11 @@
 > 🌐 Esta página em: [English](Graphics) · **Português** · [Español](Graphics-es) · [Français](Graphics-fr) · [Deutsch](Graphics-de)
 
 O desktop está sendo construído de baixo para cima, e cada camada é provada pelo que chega à tela.
-Hoje o eQuanticOS tem o seu próprio compositor Wayland: ele mostra a janela de um cliente, acompanha o
-ponteiro e repassa cliques e teclas para a janela que está embaixo dele, desenha com OpenGL ES pelo
-Mesa (llvmpipe onde nenhum driver de GPU reivindica o vídeo), e desenha texto na fonte da interface. O shell vem a seguir ([Roadmap](Roadmap-pt-BR)).
+Hoje o eQuanticOS tem o seu próprio compositor Wayland: ele mostra as janelas dos clientes em molduras
+próprias, cujas barras de título as movem, fecham, maximizam e restauram, acompanha o ponteiro e repassa
+cliques e teclas para a janela que está embaixo dele, desenha com OpenGL ES pelo Mesa (llvmpipe onde
+nenhum driver de GPU reivindica o vídeo), e desenha texto na fonte da interface. O resto do shell vem a
+seguir ([Roadmap](Roadmap-pt-BR)).
 
 ## A pilha
 
@@ -16,7 +18,7 @@ Mesa (llvmpipe onde nenhum driver de GPU reivindica o vídeo), e desenha texto n
 | Entrada | evdev, libevdev, mtdev, libinput | teclados, mouses, touchpads e tablets |
 | Mapas de teclado | libxkbcommon, xkeyboard-config | códigos de tecla em símbolos, em todos os layouts |
 | Seat | libseat (o backend embutido do seatd) | acesso aos dispositivos de vídeo e de entrada |
-| Compositor | `eqos-compositor`, em Rust sobre o [Smithay](https://github.com/Smithay/smithay) | janelas, ponteiro, foco, o protocolo Wayland |
+| Compositor | `eqos-compositor`, em Rust sobre o [Smithay](https://github.com/Smithay/smithay) | janelas e as suas molduras, ponteiro, foco, o protocolo Wayland |
 | Clientes | libwayland, o EGL do Mesa no Wayland | a base dos clientes em C e do EGL |
 | Texto | cosmic-text, e a Inter em `/usr/share/fonts` | modelagem, layout e rasterização, na fonte da interface |
 
@@ -37,9 +39,11 @@ O que ele faz hoje:
   buffers que o vídeo pode exibir, o EGL e o OpenGL ES desenham neles, e o `DrmCompositor` do Smithay
   mantém o swapchain, redesenha só o que mudou e faz o flip. Um quadro espera o vblank do anterior, e
   os clientes recebem os seus callbacks de quadro quando ele chega.
-- **Janelas.** wl_compositor, wl_shm, linux-dmabuf, xdg-shell, wl_seat, wl_data_device e wl_output. Uma janela nova
-  é centralizada na tela, levada para a frente e recebe o teclado. Um clique leva para a frente a
-  janela que está sob o ponteiro e dá o foco a ela.
+- **Janelas.** wl_compositor, wl_shm, linux-dmabuf, xdg-shell, xdg-decoration, wl_seat, wl_data_device e
+  wl_output. Uma janela nova é centralizada na tela com a sua barra de título, levada para a frente e
+  recebe o teclado, e o seu cliente é avisado de que ela está ativa. Um clique leva para a frente a
+  janela que está sob o ponteiro e dá o foco a ela; quando a janela com o foco fecha, a janela do topo
+  fica com o teclado.
 - **Entrada.** O libinput pelo seat: movimento relativo e absoluto do ponteiro, botões, rolagem e
   teclas, com um mapa de teclado do xkeyboard-config. O ponteiro é uma seta que o próprio compositor
   desenha.
@@ -78,6 +82,41 @@ bordas esquerda e inferior do desktop, atrás de todas as janelas. Ele é raster
 imagem que o renderer desenha como o ponteiro. Um sistema sem nenhuma fonte ainda tem o seu desktop:
 nada é desenhado onde o rótulo ficaria, e o compositor avisa.
 
+## Molduras das janelas
+
+Uma janela cujo cliente a pede recebe a moldura do sistema, como o canvas de design a desenha (os boards
+02 e 03 do eQuantic Glass). Um cliente a pede pelo protocolo xdg-decoration, e o compositor prefere
+desenhar a moldura; um cliente que nunca a pede desenha a sua própria, como o protocolo diz, então um
+toolkit que desenha a sua própria barra de título nunca fica com duas.
+
+A moldura é a barra de título compacta:
+
+- 32 px de altura acima do conteúdo da janela, com os cantos de cima arredondados em 12, e uma borda
+  de 1 px em volta da janela, branca a 16 %;
+- o título em Inter 13/600, centralizado na janela e cortado com reticências quando não cabe;
+- à esquerda, fechar, minimizar e maximizar: quadrados de 14 px com r 4, a 24 px um do outro, cada um
+  com uma área de clique de 24 × 24. Eles são vermelho, âmbar e verde na janela ativa, e neutros nas
+  outras, onde o título esmaece para a metade e a barra para 70 %. Os seus glifos aparecem enquanto o
+  ponteiro está sobre eles.
+
+O que a barra faz:
+
+- arrastá-la move a janela, cuja barra nunca sai pelo topo da tela;
+- um clique duplo maximiza a janela ou a restaura;
+- fechar pede ao cliente que feche (`xdg_toplevel.close`);
+- maximizar pede ao cliente que preencha a tela abaixo da barra, e um segundo clique restaura o tamanho
+  e o lugar que a janela tinha. A janela só se move quando o cliente adota o novo estado, então a tela
+  nunca a mostra no meio do caminho;
+- pressionar um controle o escurece, e ele age quando o botão é solto sobre ele; sair dele antes de
+  soltar cancela o clique;
+- minimizar é desenhado como um contorno e não faz nada até o dock existir, já que uma janela
+  minimizada precisa de algum lugar de onde voltar.
+
+A barra é uma imagem desenhada na CPU pelo `desktop/chrome` (o crate `eqos-chrome`): formas pintadas
+por cobertura, então os contornos saem com antialiasing, e o título pelo mesmo código de texto do
+rótulo. Ela só é redesenhada quando o que mostra muda, e os testes do crate leem os seus pixels na
+máquina de build. As sombras e os cantos de baixo arredondados vêm depois, com um shader.
+
 ## Clientes
 
 Um cliente Wayland entrega ao compositor o conteúdo da sua janela em um buffer, de duas maneiras, e o
@@ -107,24 +146,31 @@ Depois conduz o compositor do jeito que uma pessoa faria, e lê cada resultado d
    `font=Inter`; depois compara a região do rótulo na tela com uma imagem de referência,
    `images/desktop/golden/label.ppm`, pixel a pixel: outra string, tamanho, peso ou fonte falha.
 2. O `boot-check` inicia três clientes Wayland, um depois do outro, então cada janela fica centralizada
-   sobre a anterior:
+   sobre a anterior, e cada um pede a moldura do compositor:
    - `probe-client`, em Rust, uma janela de 640x400 em verde eQuantic (`#80b85c`) em um buffer wl_shm;
    - `probe-dmabuf`, em C, uma janela de 480x300 em lima eQuantic (`#acf27f`) em um dumb buffer que ele
      aloca no dispositivo de vídeo e entrega pelo linux-dmabuf, então o caminho dma-buf também é provado
      no QEMU;
    - `probe-gl`, em C, uma janela de 320x200 limpa com azul eQuantic (`#1f6fd1`) com OpenGL ES pelo
      EGL, que espera por um clique.
-3. O compositor informa cada janela com o tipo de buffer que recebeu, e o teste exige `buffer=shm`
-   para a primeira e `buffer=dmabuf` para a segunda. O cliente GL informa o renderer com que
-   desenhou, a sua config EGL (`alpha`, e `visual`, o formato dos buffers que
-   o compositor recebe) e o pixel que leu de volta do que desenhou (`drawn`): quando a tela discorda,
-   essa linha diz qual dos lados está errado.
+3. O compositor informa cada janela com o tipo de buffer que recebeu e `decoration=server`, e o teste
+   exige `buffer=shm` para a primeira e `buffer=dmabuf` para a segunda. O cliente GL informa o renderer
+   com que desenhou, a sua config EGL (`alpha`, e `visual`, o formato dos buffers que o compositor
+   recebe) e o pixel que leu de volta do que desenhou (`drawn`): quando a tela discorda, essa linha diz
+   qual dos lados está errado.
 4. Quando a janela GL está na tela, o forge tira uma captura e verifica o desktop (`#0f2540`) e as três
-   janelas, aninhadas. Depois move o ponteiro para o meio da tela pelo tablet virtio do QEMU.
-5. Quando o compositor informa que o ponteiro se moveu, o forge verifica a seta branca nesse ponto e a
-   janela GL ao lado dela, e clica.
-6. O clique precisa chegar ao cliente GL, que imprime onde ele caiu na sua janela, e o `boot-check`
-   informa que o boot terminou limpo.
+   janelas, aninhadas, e compara duas barras com imagens de referência: a da janela de software,
+   inativa (`bar-inactive.ppm`), e a da janela GL, ativa (`bar-active.ppm`).
+5. Ele arrasta a janela GL pela sua barra através do tablet virtio do QEMU e, quando o compositor
+   informa o movimento, encontra a janela GL no seu novo lugar e a janela de baixo onde ela estava.
+6. Ele move o ponteiro para cima da janela GL, verifica a seta branca ali, e clica. O clique precisa
+   chegar ao cliente GL, que imprime onde ele caiu na sua janela e sai.
+7. Ele clica no controle de fechar da janela dma-buf. O cliente recebe o pedido de fechar e sai, e a
+   janela de software aparece onde estava a dma-buf.
+8. Ele clica no controle de maximizar da janela de software: o cliente redesenha em 1280x768, e a tela
+   fica verde abaixo da barra. Um clique duplo na barra a restaura para 640x400 no seu lugar.
+9. O `boot-check` informa o que os clientes receberam, `close=received` e `maximise=restored`, e que o
+   boot terminou limpo.
 
 ```bash
 ./eqos test desktop
@@ -132,21 +178,41 @@ Depois conduz o compositor do jeito que uma pessoa faria, e lê cada resultado d
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe
-  screen 1/7  seen
+  screen 1/12  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/7  176x48 at 16,740 as images/desktop/golden/label.ppm
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm
-  screen 3/7  seen
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf
-  screen 4/7  seen
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200 buffer=shm
-  screen 5/7  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
-          | EQUANTICOS_POINTER x=640 y=400
-  screen 6/7  1280x800, 2 pixels as expected (...), left click
+  screen 2/12  176x48 at 16,740 as images/desktop/golden/label.ppm
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,216,640x400 buffer=shm decoration=server
+  screen 3/12  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,266,480x300 buffer=dmabuf decoration=server
+  screen 4/12  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,316,320x200 buffer=shm decoration=server
+  screen 5/12  1280x800, 8 pixels as expected (...), 642x32 at 319,184 as images/desktop/golden/bar-inactive.ppm, pointer to 0.05,0.5
+          | EQUANTICOS_POINTER x=64 y=400
+  screen 6/12  322x32 at 479,284 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.375, drag to 0.75,0.5
+          | EQUANTICOS_POINTER x=787 y=310
+          | ...
+          | EQUANTICOS_POINTER x=960 y=400
+          | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,416,320x200
+  screen 7/12  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
+          | EQUANTICOS_POINTER x=832 y=520
+  screen 8/12  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
-          | EQUANTICOS_GL_CLICK button=272 x=160 y=100
-  screen 7/7  seen
-  step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received gl=llvmpipe
+          | EQUANTICOS_GL_CLICK button=272 x=160 y=104
+          | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
+  screen 9/12  1280x800, 1 pixels as expected (...), pointer to 0.327,0.3125, left click
+          | EQUANTICOS_POINTER x=419 y=250
+          | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
+  screen 10/12  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.25, left click
+          | EQUANTICOS_POINTER x=387 y=200
+          | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,32,1280x768
+  screen 11/12  1280x800, 2 pixels as expected (...), pointer to 0.5,0.02, left double-click
+          | EQUANTICOS_POINTER x=640 y=16
+          | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,216,640x400
+  screen 12/12  1280x800, 3 pixels as expected (...)
+          | EQUANTICOS_DMABUF_CLOSED
+          | EQUANTICOS_CLIENT_RESIZED size=1280x768
+          | EQUANTICOS_CLIENT_RESIZED size=640x400
+  step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received close=received maximise=restored gl=llvmpipe
   PASS
 ```
 
@@ -155,7 +221,12 @@ passo do ponteiro com `(642,406) is #ffffff, expected #000000`; com o rótulo de
 de SemiBold, ele para no passo do rótulo com `748 of 8448 pixels differ`; e sem a Inter na imagem, ele
 nomeia o passo de tela que nunca chegou, enquanto o compositor informa `font=none`. Sem a espera do compositor por um quadro desenhado, o passo
 da janela GL para com `(512,320) is #acf27f, expected #1f6fd1`: o cliente desenhou o seu azul
-(`drawn=#1f6fd1ff`), e a tela manteve a janela que estava embaixo dela. A sua primeira versão, no marco 5a,
+(`drawn=#1f6fd1ff`), e a tela manteve a janela que estava embaixo dela. Com o título das barras em
+Inter Medium em vez de SemiBold, o passo da janela GL para com `636 of 20544 pixels differ from
+images/desktop/golden/bar-inactive.ppm`; com o controle de maximizar sem efeito, o boot falha com
+`problems: maximise` e `maximise=none`. O primeiro duplo clique falhou do mesmo jeito: o libinput
+aplicava debounce aos botões do tablet virtio e descartava o segundo clique sempre que o compositor
+lia a entrada com atraso, até o tablet ser marcado como virtual. A sua primeira versão, no marco 5a,
 flagrou a captura lendo o VGA padrão do q35 em vez do virtio-gpu; desde então, os boots de teste com
 vídeo não têm VGA padrão.
 
@@ -168,8 +239,14 @@ verifica; fora dos testes, não imprime nada:
 |---|---|
 | `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer>` | o seu primeiro quadro está na tela |
 | `EQUANTICOS_TEXT label="<text>" font=<family> box=<x>,<y>,<w>x<h>` | com o seu primeiro quadro: o rótulo, a família que o sistema de fontes escolheu (`none` sem fontes) e onde ele está |
-| `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h> buffer=<shm\|dmabuf>` | um quadro que mostra uma janela nova está na tela |
+| `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h> buffer=<shm\|dmabuf> decoration=<server\|client>` | um quadro que mostra uma janela nova está na tela; a geometria é a do conteúdo, a barra fica acima dele |
+| `EQUANTICOS_WINDOW_MOVED app_id=<id> geometry=...` | um quadro que mostra a janela em um novo lugar está na tela, depois que um arrasto termina |
+| `EQUANTICOS_WINDOW_MAXIMISED app_id=<id> geometry=...` | um quadro que mostra a janela maximizada, no tamanho que o seu cliente desenhou, está na tela |
+| `EQUANTICOS_WINDOW_RESTORED app_id=<id> geometry=...` | o mesmo, de volta do estado maximizado |
+| `EQUANTICOS_WINDOW_RESIZED app_id=<id> geometry=...` | um quadro que mostra a janela em outro tamanho, no mesmo estado, está na tela |
+| `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | um quadro sem a janela está na tela |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | um quadro que mostra o ponteiro onde a entrada o moveu está na tela |
 
 Cada uma é impressa no vblank do quadro que a mostra, não quando o quadro é desenhado, então uma
-captura tirada na linha mostra o que ela diz.
+captura tirada na linha mostra o que ela diz. Uma janela é comparada com o que foi impresso dela por
+último, então uma linha sempre significa que a tela mudou.

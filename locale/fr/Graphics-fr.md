@@ -3,10 +3,12 @@
 > 🌐 Cette page en : [English](Graphics) · [Português](Graphics-pt-BR) · [Español](Graphics-es) · **Français** · [Deutsch](Graphics-de)
 
 Le bureau est construit de bas en haut, et chaque couche est prouvée par ce qui atteint l'écran.
-Aujourd'hui eQuanticOS a son propre compositeur Wayland : il affiche la fenêtre d'un client, suit le
-pointeur et transmet les clics et les touches à la fenêtre qui est dessous, et dessine avec OpenGL ES
-via Mesa (llvmpipe là où aucun pilote GPU ne prend en charge l'affichage), et dessine du texte dans la
-police de l'interface. Le shell vient ensuite ([Roadmap](Roadmap-fr)).
+Aujourd'hui eQuanticOS a son propre compositeur Wayland : il affiche les fenêtres des clients dans
+des cadres qui sont les siens, dont les barres de titre les déplacent, les ferment, les agrandissent et
+les restaurent, suit le pointeur et transmet les clics et les touches à la fenêtre qui est dessous,
+dessine avec OpenGL ES via Mesa (llvmpipe là où aucun pilote GPU ne prend en charge l'affichage), et
+dessine du texte dans la police de l'interface. Le reste du shell vient ensuite
+([Roadmap](Roadmap-fr)).
 
 ## La pile
 
@@ -17,7 +19,7 @@ police de l'interface. Le shell vient ensuite ([Roadmap](Roadmap-fr)).
 | Entrée | evdev, libevdev, mtdev, libinput | claviers, souris, touchpads et tablettes |
 | Keymaps | libxkbcommon, xkeyboard-config | codes de touches en symboles, dans toutes les dispositions |
 | Seat | libseat (le backend intégré de seatd) | accès aux périphériques d'affichage et d'entrée |
-| Compositeur | `eqos-compositor`, en Rust sur [Smithay](https://github.com/Smithay/smithay) | fenêtres, pointeur, focus, le protocole Wayland |
+| Compositeur | `eqos-compositor`, en Rust sur [Smithay](https://github.com/Smithay/smithay) | fenêtres et leurs cadres, pointeur, focus, le protocole Wayland |
 | Clients | libwayland, l'EGL de Mesa sur Wayland | ce sur quoi reposent les clients C et EGL |
 | Texte | cosmic-text, et Inter sous `/usr/share/fonts` | mise en forme, disposition et rastérisation, dans la police de l'interface |
 
@@ -39,9 +41,11 @@ Ce qu'il fait aujourd'hui :
   `DrmCompositor` de Smithay tient la chaîne d'échange (swapchain), ne redessine que ce qui a changé et
   fait les flips. Une image attend le vblank de la précédente, et les clients reçoivent leurs callbacks
   de frame quand il arrive.
-- **Fenêtres.** wl_compositor, wl_shm, linux-dmabuf, xdg-shell, wl_seat, wl_data_device et wl_output. Une nouvelle
-  fenêtre est centrée sur l'écran, placée au premier plan et reçoit le clavier. Un clic place au premier
-  plan la fenêtre sous le pointeur et lui donne le focus.
+- **Fenêtres.** wl_compositor, wl_shm, linux-dmabuf, xdg-shell, xdg-decoration, wl_seat, wl_data_device et
+  wl_output. Une nouvelle fenêtre est centrée sur l'écran avec sa barre de titre, placée au premier plan
+  et reçoit le clavier, et son client apprend qu'elle est active. Un clic place au premier plan la
+  fenêtre sous le pointeur et lui donne le focus ; quand la fenêtre qui a le focus se ferme, la fenêtre
+  du dessus prend le clavier.
 - **Entrée.** libinput via le seat : mouvement relatif et absolu du pointeur, boutons, défilement et
   touches, avec une keymap de xkeyboard-config. Le pointeur est une flèche que le compositeur dessine
   lui-même.
@@ -81,6 +85,43 @@ des bords gauche et bas du bureau, derrière toutes les fenêtres. Elle est rast
 image que le moteur de rendu dessine comme le pointeur. Un système sans aucune police a quand même son
 bureau : rien n'est dessiné là où serait l'étiquette, et le compositeur le dit.
 
+## Cadres de fenêtre
+
+Une fenêtre dont le client le demande reçoit le cadre du système, tel que le canvas de design le
+dessine (les planches 02 et 03 d'eQuantic Glass). Un client le demande via le protocole xdg-decoration,
+et le compositeur préfère dessiner le cadre ; un client qui ne le demande jamais dessine le sien, comme
+le dit le protocole, de sorte qu'un toolkit qui dessine sa propre barre de titre n'en a jamais deux.
+
+Le cadre est la barre de titre compacte :
+
+- 32 px de haut au-dessus du contenu de la fenêtre, ses coins supérieurs arrondis à 12, et un bord de
+  1 px autour de la fenêtre, blanc à 16 % ;
+- le titre en Inter 13/600, centré sur la fenêtre et coupé par des points de suspension quand il ne
+  tient pas ;
+- à gauche, fermer, réduire et agrandir : des carrés de 14 px avec r 4, espacés de 24 px, chacun avec
+  une cible de 24 × 24. Ils sont rouge, ambre et vert sur la fenêtre active, neutres sur les autres, où
+  le titre s'estompe de moitié et la barre à 70 %. Leurs glyphes s'affichent tant que le pointeur est
+  dessus.
+
+Ce que fait la barre :
+
+- la faire glisser déplace la fenêtre, dont la barre ne quitte jamais le haut de l'écran ;
+- un double-clic agrandit la fenêtre ou la restaure ;
+- fermer demande au client de se fermer (`xdg_toplevel.close`) ;
+- agrandir demande au client de remplir l'écran sous la barre, et un second appui restaure la taille
+  et la place qu'avait la fenêtre. La fenêtre ne bouge que lorsque le client adopte le nouvel état, de
+  sorte que l'écran ne la montre jamais à mi-chemin ;
+- un appui atténue un contrôle, qui agit quand on le relâche au-dessus de lui ; s'en éloigner avant de
+  relâcher l'annule ;
+- réduire est dessiné en contour et ne fait rien tant que le dock n'existe pas, puisqu'une fenêtre
+  réduite a besoin d'un endroit d'où revenir.
+
+La barre est une image dessinée sur le CPU par `desktop/chrome` (la crate `eqos-chrome`) : des formes
+peintes par couverture, de sorte que les bords sont lissés (antialiasing), et le titre via le même code
+de texte que l'étiquette. Elle n'est redessinée que lorsque ce qu'elle montre change, et les tests de la
+crate lisent ses pixels sur la machine de build. Les ombres et les coins inférieurs arrondis viennent
+plus tard, avec un shader.
+
 ## Clients
 
 Un client Wayland remet au compositeur le contenu de sa fenêtre dans un buffer, de deux façons, et le
@@ -110,24 +151,32 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
    référence, `images/desktop/golden/label.ppm`, pixel par pixel : une autre chaîne, taille, graisse
    ou police fait échouer.
 2. `boot-check` lance trois clients Wayland, l'un après l'autre, de sorte que chaque fenêtre est
-   centrée au-dessus de la précédente :
+   centrée au-dessus de la précédente, et chacun demande le cadre du compositeur :
    - `probe-client`, en Rust, une fenêtre de 640x400 en vert eQuantic (`#80b85c`) dans un buffer wl_shm ;
    - `probe-dmabuf`, en C, une fenêtre de 480x300 en citron vert eQuantic (`#acf27f`) dans un dumb
      buffer qu'il alloue sur le périphérique d'affichage et remet via linux-dmabuf, de sorte que le
      chemin dma-buf est prouvé dans QEMU aussi ;
    - `probe-gl`, en C, une fenêtre de 320x200 effacée en bleu eQuantic (`#1f6fd1`) avec OpenGL ES via
      EGL, qui attend un clic.
-3. Le compositeur signale chaque fenêtre avec le type de buffer reçu, et le test exige `buffer=shm`
-   pour la première et `buffer=dmabuf` pour la deuxième. Le client GL signale le moteur de rendu avec
-   lequel il a dessiné, sa config EGL (`alpha`, et `visual`, le format des
+3. Le compositeur signale chaque fenêtre avec le type de buffer reçu et `decoration=server`, et le
+   test exige `buffer=shm` pour la première et `buffer=dmabuf` pour la deuxième. Le client GL signale
+   le moteur de rendu avec lequel il a dessiné, sa config EGL (`alpha`, et `visual`, le format des
    buffers que reçoit le compositeur) et le pixel qu'il a relu de ce qu'il a dessiné (`drawn`) : quand
    l'écran n'est pas d'accord, cette ligne dit quel côté a tort.
 4. Quand la fenêtre GL est à l'écran, forge prend une capture et vérifie le bureau (`#0f2540`) et les
-   trois fenêtres, imbriquées. Puis il déplace le pointeur au milieu de l'écran via la tablette virtio
-   de QEMU.
-5. Quand le compositeur signale que le pointeur a bougé, forge vérifie la flèche blanche à cet endroit
-   et la fenêtre GL à côté, et clique.
-6. Le clic doit atteindre le client GL, qui affiche où il est tombé dans sa fenêtre, et `boot-check`
+   trois fenêtres, imbriquées, et compare deux barres à des images de référence : celle de la fenêtre
+   logicielle, inactive (`bar-inactive.ppm`), et celle de la fenêtre GL, active (`bar-active.ppm`).
+5. Il fait glisser la fenêtre GL par sa barre via la tablette virtio de QEMU, et quand le compositeur
+   signale le déplacement, trouve la fenêtre GL à sa nouvelle place et la fenêtre du dessous là où
+   elle était.
+6. Il déplace le pointeur sur la fenêtre GL, y vérifie la flèche blanche, et clique. Le clic doit
+   atteindre le client GL, qui affiche où il est tombé dans sa fenêtre et se termine.
+7. Il clique sur le contrôle de fermeture de la fenêtre dma-buf. Le client reçoit la fermeture et se
+   termine, et la fenêtre logicielle apparaît là où était celle en dma-buf.
+8. Il clique sur le contrôle d'agrandissement de la fenêtre logicielle : le client se redessine en
+   1280x768, et l'écran est vert sous la barre. Un double-clic sur la barre la restaure en 640x400 à sa
+   place.
+9. `boot-check` signale ce que les clients ont reçu, `close=received` et `maximise=restored`, et
    déclare le démarrage propre.
 
 ```bash
@@ -136,21 +185,41 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe
-  screen 1/7  seen
+  screen 1/12  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/7  176x48 at 16,740 as images/desktop/golden/label.ppm
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm
-  screen 3/7  seen
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf
-  screen 4/7  seen
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200 buffer=shm
-  screen 5/7  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
-          | EQUANTICOS_POINTER x=640 y=400
-  screen 6/7  1280x800, 2 pixels as expected (...), left click
+  screen 2/12  176x48 at 16,740 as images/desktop/golden/label.ppm
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,216,640x400 buffer=shm decoration=server
+  screen 3/12  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,266,480x300 buffer=dmabuf decoration=server
+  screen 4/12  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,316,320x200 buffer=shm decoration=server
+  screen 5/12  1280x800, 8 pixels as expected (...), 642x32 at 319,184 as images/desktop/golden/bar-inactive.ppm, pointer to 0.05,0.5
+          | EQUANTICOS_POINTER x=64 y=400
+  screen 6/12  322x32 at 479,284 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.375, drag to 0.75,0.5
+          | EQUANTICOS_POINTER x=787 y=310
+          | ...
+          | EQUANTICOS_POINTER x=960 y=400
+          | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,416,320x200
+  screen 7/12  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
+          | EQUANTICOS_POINTER x=832 y=520
+  screen 8/12  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
-          | EQUANTICOS_GL_CLICK button=272 x=160 y=100
-  screen 7/7  seen
-  step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received gl=llvmpipe
+          | EQUANTICOS_GL_CLICK button=272 x=160 y=104
+          | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
+  screen 9/12  1280x800, 1 pixels as expected (...), pointer to 0.327,0.3125, left click
+          | EQUANTICOS_POINTER x=419 y=250
+          | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
+  screen 10/12  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.25, left click
+          | EQUANTICOS_POINTER x=387 y=200
+          | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,32,1280x768
+  screen 11/12  1280x800, 2 pixels as expected (...), pointer to 0.5,0.02, left double-click
+          | EQUANTICOS_POINTER x=640 y=16
+          | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,216,640x400
+  screen 12/12  1280x800, 3 pixels as expected (...)
+          | EQUANTICOS_DMABUF_CLOSED
+          | EQUANTICOS_CLIENT_RESIZED size=1280x768
+          | EQUANTICOS_CLIENT_RESIZED size=640x400
+  step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received close=received maximise=restored gl=llvmpipe
   PASS
 ```
 
@@ -160,7 +229,13 @@ dessinée en Bold au lieu de SemiBold, il s'arrête à l'étape de l'étiquette 
 differ` ; et sans Inter dans l'image, il nomme l'étape d'écran qui n'est jamais venue, pendant que le
 compositeur signale `font=none`. Sans l'attente d'une image dessinée par le compositeur, l'étape de la
 fenêtre GL s'arrête avec `(512,320) is #acf27f, expected #1f6fd1` : le client a dessiné son bleu
-(`drawn=#1f6fd1ff`), et l'écran a gardé la fenêtre qui était dessous. Sa première version, au jalon 5a, a détecté que la capture lisait le VGA par défaut de q35 au lieu de virtio-gpu ; les
+(`drawn=#1f6fd1ff`), et l'écran a gardé la fenêtre qui était dessous. Avec le titre des barres en
+Inter Medium au lieu de SemiBold, l'étape de la fenêtre GL s'arrête sur `636 of 20544 pixels differ
+from images/desktop/golden/bar-inactive.ppm` ; avec le contrôle d'agrandissement sans effet, le
+démarrage échoue avec `problems: maximise` et `maximise=none`. Son premier double-clic a échoué de la
+même façon : libinput appliquait l'anti-rebond aux boutons de la tablette virtio et perdait le second
+clic chaque fois que le compositeur lisait l'entrée en retard, jusqu'à ce que la tablette soit marquée
+comme virtuelle. Sa première version, au jalon 5a, a détecté que la capture lisait le VGA par défaut de q35 au lieu de virtio-gpu ; les
 démarrages de test avec affichage n'ont plus de VGA par défaut depuis.
 
 ## Les marqueurs du compositeur
@@ -172,8 +247,14 @@ vérifie ; hors des tests, il n'affiche rien :
 |---|---|
 | `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer>` | sa première image est à l'écran |
 | `EQUANTICOS_TEXT label="<text>" font=<family> box=<x>,<y>,<w>x<h>` | avec sa première image : l'étiquette, la famille que le système de polices a choisie (`none` sans polices) et où elle est |
-| `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h> buffer=<shm\|dmabuf>` | une image montrant une nouvelle fenêtre est à l'écran |
+| `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h> buffer=<shm\|dmabuf> decoration=<server\|client>` | une image montrant une nouvelle fenêtre est à l'écran ; la géométrie est celle du contenu, la barre est au-dessus |
+| `EQUANTICOS_WINDOW_MOVED app_id=<id> geometry=...` | une image montrant la fenêtre à une nouvelle place est à l'écran, une fois un glissement terminé |
+| `EQUANTICOS_WINDOW_MAXIMISED app_id=<id> geometry=...` | une image montrant la fenêtre agrandie, à la taille que son client a dessinée, est à l'écran |
+| `EQUANTICOS_WINDOW_RESTORED app_id=<id> geometry=...` | la même chose, au retour de l'agrandissement |
+| `EQUANTICOS_WINDOW_RESIZED app_id=<id> geometry=...` | une image montrant la fenêtre à une autre taille, dans le même état, est à l'écran |
+| `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | une image sans la fenêtre est à l'écran |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | une image montrant le pointeur là où l'entrée l'a déplacé est à l'écran |
 
 Chacune est affichée au vblank de l'image qui la montre, et non quand l'image est dessinée, de sorte
-qu'une capture prise sur la ligne montre ce qu'elle dit.
+qu'une capture prise sur la ligne montre ce qu'elle dit. Une fenêtre est comparée avec ce qui a été
+affiché d'elle en dernier, de sorte qu'une ligne signifie toujours que l'écran a changé.

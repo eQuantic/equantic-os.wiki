@@ -6,6 +6,23 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8a: Fensterrahmen
+
+*14. Dezember 2026*
+
+Fenster erhalten den Rahmen des Systems: die kompakte Titelleiste des Designs eQuantic Glass, vom
+Compositor für jeden Client gezeichnet, der über xdg-decoration darum bittet. Der Titel steht in Inter,
+auf dem Fenster zentriert, und Schließen, Minimieren und Maximieren sitzen links, farbig auf dem aktiven
+Fenster und neutral auf den anderen. Ein Ziehen an der Leiste verschiebt das Fenster, Schließen bittet
+den Client, sich zu schließen, und Maximieren oder ein Doppelklick lässt das Fenster den Bildschirm
+füllen und stellt es wieder her; Minimieren wartet auf das Dock. Den Rahmen zeichnet ein neues Crate,
+`eqos-chrome`, dessen Tests auf dem Build-Rechner laufen. Der Desktop-Test hält eine aktive und eine
+inaktive Leiste gegen Referenzbilder, zieht, schließt, maximiert und stellt Fenster wieder her und
+verlangt, dass jeder Client sagt, was er erhalten hat; die Screen-Schritte von forge können nun ziehen
+und doppelklicken. Der erste Doppelklick fand heraus, dass libinput die Tasten des virtuellen Tablets
+von QEMU entprellte und den zweiten Klick verlor, sobald der Compositor die Eingabe spät las; das Tablet
+ist jetzt als virtuell markiert, wie das von spice. Siehe [Grafik](Graphics-de#fensterrahmen).
+
 ## Meilenstein 7b: llvmpipe
 
 *14. Dezember 2026* · [`e0300be`](https://github.com/eQuantic/equantic-os/commit/e0300be)

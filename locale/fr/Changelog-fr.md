@@ -6,6 +6,24 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8a : les cadres de fenêtre
+
+*14 décembre 2026*
+
+Les fenêtres reçoivent le cadre du système : la barre de titre compacte du design eQuantic Glass,
+dessinée par le compositeur pour chaque client qui le demande via xdg-decoration. Le titre est en
+Inter, centré sur la fenêtre, et fermer, réduire et agrandir sont à gauche, en couleur sur la fenêtre
+active et neutres sur les autres. Faire glisser la barre déplace la fenêtre, fermer demande au client
+de se fermer, et agrandir ou un double-clic remplit l'écran et restaure la fenêtre ; réduire attend le
+dock. Le cadre est dessiné par une nouvelle crate, `eqos-chrome`, dont les tests s'exécutent sur la
+machine de build. Le test du bureau compare une barre active et une barre inactive à des images de
+référence, fait glisser, ferme, agrandit et restaure des fenêtres, et exige que chaque client dise ce
+qu'il a reçu ; les étapes d'écran de forge ont appris à faire glisser et à double-cliquer. Le premier
+double-clic a révélé que libinput appliquait un anti-rebond (debounce) aux boutons de la tablette
+virtuelle de QEMU et perdait le second clic chaque fois que le compositeur lisait l'entrée en retard ;
+la tablette est désormais marquée virtuelle, comme celle de spice. Voir
+[Graphismes](Graphics-fr#cadres-de-fenêtre).
+
 ## Jalon 7b : llvmpipe
 
 *14 décembre 2026* · [`e0300be`](https://github.com/eQuantic/equantic-os/commit/e0300be)

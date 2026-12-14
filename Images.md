@@ -13,7 +13,7 @@ tested.
 | `minimal` | a busybox shell script | initramfs | `/init` runs glibc itself |
 | `base` | systemd | initramfs | `systemctl is-system-running --wait` says `running`: no unit failed |
 | `disk` | systemd | a GPT disk, through UEFI | as `base`, plus `/usr` is erofs from a usr slot, root is ext4, systemd-boot booted it and DHCP gave an address; then its [update scenarios](Updates#the-scenarios) |
-| `desktop` | systemd | initramfs | as `base`, plus [the compositor](Graphics) drawing with OpenGL ES, three clients' windows (wl_shm, linux-dmabuf, EGL), the pointer and the click, each checked on the screen |
+| `desktop` | systemd | initramfs | as `base`, plus [the compositor](Graphics) drawing with OpenGL ES, three clients' windows (wl_shm, linux-dmabuf, EGL) in its frames, the pointer and the click, and a window dragged, closed, maximised and restored through its bar, each checked on the screen |
 
 Each one builds on the one above it, and each exists because it proves something the others do not.
 

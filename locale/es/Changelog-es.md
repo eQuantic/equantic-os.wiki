@@ -6,6 +6,23 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8a: marcos de ventana
+
+*14 de diciembre de 2026*
+
+Las ventanas reciben el marco del sistema: la barra de título compacta del diseño eQuantic Glass,
+dibujada por el compositor para cada cliente que la pide mediante xdg-decoration. El título va en
+Inter, centrado en la ventana, y cerrar, minimizar y maximizar están a la izquierda, en color en la
+ventana activa y neutros en las demás. Arrastrar la barra mueve la ventana, cerrar pide al cliente que
+se cierre, y maximizar o un doble clic hacen que la ventana llene la pantalla y la restauran;
+minimizar espera al dock. El marco lo dibuja un crate nuevo, `eqos-chrome`, cuyas pruebas corren en la
+máquina de build. La prueba del escritorio compara una barra activa y una inactiva con imágenes de
+referencia, arrastra, cierra, maximiza y restaura ventanas, y exige que cada cliente diga lo que
+recibió; los pasos de pantalla de forge aprendieron a arrastrar y a hacer doble clic. El primer doble
+clic encontró que libinput aplicaba debounce a los botones de la tableta virtual de QEMU y perdía el
+segundo clic cada vez que el compositor leía la entrada tarde; ahora la tableta se marca como virtual,
+como la de spice. Véase [Gráficos](Graphics-es#marcos-de-ventana).
+
 ## Hito 7b: llvmpipe
 
 *14 de diciembre de 2026* · [`e0300be`](https://github.com/eQuantic/equantic-os/commit/e0300be)
