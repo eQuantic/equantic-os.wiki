@@ -169,7 +169,8 @@ Depois conduz o compositor do jeito que uma pessoa faria, e lê cada resultado d
    janela de software aparece onde estava a dma-buf.
 8. Ele clica no controle de maximizar da janela de software: o cliente redesenha em 1280x768, e a tela
    fica verde abaixo da barra. Um clique duplo na barra a restaura para 640x400 no seu lugar.
-9. O `boot-check` informa o que os clientes receberam, `close=received` e `maximise=restored`, e que o
+9. O `boot-check` informa o que os clientes receberam, `close=received` e `maximise=restored` (depois
+   que o compositor também mostrou a janela restaurada), e que o
    boot terminou limpo.
 
 ```bash
@@ -249,4 +250,6 @@ verifica; fora dos testes, não imprime nada:
 
 Cada uma é impressa no vblank do quadro que a mostra, não quando o quadro é desenhado, então uma
 captura tirada na linha mostra o que ela diz. Uma janela é comparada com o que foi impresso dela por
-último, então uma linha sempre significa que a tela mudou.
+último, então uma linha sempre significa que a tela mudou. As mesmas linhas vão para
+`/run/equanticos-desktop/marks`, onde o `boot-check`, que não lê o console, encontra o que a tela já
+mostrou.

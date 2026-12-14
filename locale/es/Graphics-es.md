@@ -173,7 +173,8 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
 8. Hace clic en el control de maximizar de la ventana de software: el cliente vuelve a dibujar a
    1280x768, y la pantalla es verde bajo la barra. Un doble clic en la barra la restaura a 640x400 en
    su lugar.
-9. `boot-check` informa de lo que recibieron los clientes, `close=received` y `maximise=restored`, y de
+9. `boot-check` informa de lo que recibieron los clientes, `close=received` y `maximise=restored` (una
+   vez que el compositor también mostró la ventana restaurada), y de
    que el boot salió limpio.
 
 ```bash
@@ -253,4 +254,6 @@ comprueba; fuera de las pruebas no imprime nada:
 
 Cada uno se imprime en el vblank del frame que lo muestra, no cuando el frame se dibuja, de modo que
 una captura tomada en esa línea muestra lo que dice. Una ventana se compara con lo último que se
-imprimió de ella, así que una línea siempre significa que la pantalla cambió.
+imprimió de ella, así que una línea siempre significa que la pantalla cambió. Las mismas líneas van a
+`/run/equanticos-desktop/marks`, donde `boot-check`, que no puede leer la consola, encuentra lo que la
+pantalla ya mostró.

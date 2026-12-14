@@ -175,7 +175,8 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
 8. Es klickt auf die Maximieren-Schaltfläche des Software-Fensters: Der Client zeichnet sich in
    1280x768 neu, und der Bildschirm ist unterhalb der Leiste grün. Ein Doppelklick auf die Leiste
    stellt es in 640x400 an seinem Platz wieder her.
-9. `boot-check` meldet, was die Clients erhalten haben, `close=received` und `maximise=restored`, und
+9. `boot-check` meldet, was die Clients erhalten haben, `close=received` und `maximise=restored` (sobald
+   auch der Compositor das Fenster wiederhergestellt gezeigt hat), und
    den Boot als sauber.
 
 ```bash
@@ -255,4 +256,6 @@ prüft; außerhalb von Tests gibt er nichts aus:
 
 Jede wird beim Vblank des Bildes ausgegeben, das sie zeigt, nicht wenn das Bild gezeichnet wird, sodass
 ein Screenshot auf der Zeile zeigt, was sie sagt. Ein Fenster wird mit dem verglichen, was zuletzt über
-es ausgegeben wurde, sodass eine Zeile immer bedeutet, dass sich der Bildschirm geändert hat.
+es ausgegeben wurde, sodass eine Zeile immer bedeutet, dass sich der Bildschirm geändert hat. Dieselben
+Zeilen gehen nach `/run/equanticos-desktop/marks`, wo `boot-check`, das die Konsole nicht lesen kann,
+findet, was der Bildschirm schon gezeigt hat.

@@ -176,7 +176,8 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
 8. Il clique sur le contrôle d'agrandissement de la fenêtre logicielle : le client se redessine en
    1280x768, et l'écran est vert sous la barre. Un double-clic sur la barre la restaure en 640x400 à sa
    place.
-9. `boot-check` signale ce que les clients ont reçu, `close=received` et `maximise=restored`, et
+9. `boot-check` signale ce que les clients ont reçu, `close=received` et `maximise=restored` (une fois
+   que le compositeur a aussi montré la fenêtre restaurée), et
    déclare le démarrage propre.
 
 ```bash
@@ -257,4 +258,6 @@ vérifie ; hors des tests, il n'affiche rien :
 
 Chacune est affichée au vblank de l'image qui la montre, et non quand l'image est dessinée, de sorte
 qu'une capture prise sur la ligne montre ce qu'elle dit. Une fenêtre est comparée avec ce qui a été
-affiché d'elle en dernier, de sorte qu'une ligne signifie toujours que l'écran a changé.
+affiché d'elle en dernier, de sorte qu'une ligne signifie toujours que l'écran a changé. Les mêmes
+lignes vont dans `/run/equanticos-desktop/marks`, où `boot-check`, qui ne peut pas lire la console,
+trouve ce que l'écran a déjà montré.

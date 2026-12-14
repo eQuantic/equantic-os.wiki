@@ -164,7 +164,8 @@ the compositor the way a person would, and reads every result back from the scre
    software window shows where the dma-buf one was.
 8. It clicks the software window's maximise control: the client redraws at 1280x768, and the screen
    is green below the bar. A double-click on the bar restores it to 640x400 in its place.
-9. `boot-check` reports what the clients received, `close=received` and `maximise=restored`, and the
+9. `boot-check` reports what the clients received, `close=received` and `maximise=restored` (once the
+   compositor has also shown the window restored), and the
    boot clean.
 
 ```bash
@@ -244,4 +245,5 @@ tests it prints nothing:
 
 Each is printed at the vblank of the frame that shows it, not when the frame is drawn, so a
 screenshot taken on the line shows what it says. A window is compared with what was last printed of
-it, so a line always means the screen changed.
+it, so a line always means the screen changed. The same lines go to `/run/equanticos-desktop/marks`,
+where `boot-check`, which cannot read the console, finds what the screen has shown.
