@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8a: window frames
 
-*December 14, 2026*
+*December 14, 2026* · [`cfd2bb3`](https://github.com/eQuantic/equantic-os/commit/cfd2bb3)
 
 Windows get the system's frame: the compact titlebar of the eQuantic Glass design, drawn by the
 compositor for every client that asks through xdg-decoration. The title is in Inter, centred on the

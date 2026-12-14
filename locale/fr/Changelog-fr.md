@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8a : les cadres de fenêtre
 
-*14 décembre 2026*
+*14 décembre 2026* · [`cfd2bb3`](https://github.com/eQuantic/equantic-os/commit/cfd2bb3)
 
 Les fenêtres reçoivent le cadre du système : la barre de titre compacte du design eQuantic Glass,
 dessinée par le compositeur pour chaque client qui le demande via xdg-decoration. Le titre est en

@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8a: molduras das janelas
 
-*14 de dezembro de 2026*
+*14 de dezembro de 2026* · [`cfd2bb3`](https://github.com/eQuantic/equantic-os/commit/cfd2bb3)
 
 As janelas ganham a moldura do sistema: a barra de título compacta do design eQuantic Glass, desenhada
 pelo compositor para todo cliente que a pede pelo xdg-decoration. O título fica em Inter, centralizado

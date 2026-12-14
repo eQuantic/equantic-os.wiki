@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8a: marcos de ventana
 
-*14 de diciembre de 2026*
+*14 de diciembre de 2026* · [`cfd2bb3`](https://github.com/eQuantic/equantic-os/commit/cfd2bb3)
 
 Las ventanas reciben el marco del sistema: la barra de título compacta del diseño eQuantic Glass,
 dibujada por el compositor para cada cliente que la pide mediante xdg-decoration. El título va en

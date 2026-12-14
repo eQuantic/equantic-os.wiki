@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8a: Fensterrahmen
 
-*14. Dezember 2026*
+*14. Dezember 2026* · [`cfd2bb3`](https://github.com/eQuantic/equantic-os/commit/cfd2bb3)
 
 Fenster erhalten den Rahmen des Systems: die kompakte Titelleiste des Designs eQuantic Glass, vom
 Compositor für jeden Client gezeichnet, der über xdg-decoration darum bittet. Der Titel steht in Inter,
