@@ -47,7 +47,9 @@ Toda receita do repositório, para que serve e como a sua fonte foi verificada. 
 | `libffi` | 3.8.3 | chamadas cuja assinatura só é conhecida em tempo de execução, para o libwayland | nenhum checksum publicado; todo arquivo que ela compartilha com a cópia do Debian da árvore marcada é idêntico, exceto os gerados |
 | `wayland` | 1.26.0 | libwayland-client, -server, -egl, -cursor: a base dos clientes em C e do EGL do Mesa | sha256 publicado e assinatura de Simon Ser |
 | `wayland-protocols` | 1.50 | os protocolos além do núcleo (xdg-shell, linux-dmabuf...), como XML | sha256 publicado e assinatura de Daniel Stone |
-| `mesa` | 26.3.2 | GBM, EGL e OpenGL ES, com softpipe (e `kms_swrast` em vídeos que nenhum driver de GPU reivindica), e a plataforma Wayland do EGL para os clientes | assinatura de Dylan Baker, o release manager do Mesa |
+| `llvm-native` | 23.1.7 | as ferramentas do LLVM para a máquina de build, nunca em uma imagem: `llvm-tblgen` e `llvm-min-tblgen` para o build cruzado do próprio LLVM, e um `llvm-config` que descreve o LLVM x86_64, que é como o build do Mesa o encontra | assinatura de Douglas Yung, um release manager do LLVM, contra as chaves em releases.llvm.org; o sha256 confere com o digest do GitHub para o asset da release |
+| `llvm` | 23.1.7 | o LLVM para x86_64, como uma única biblioteca compartilhada (`libLLVM`) só com o alvo X86, para o llvmpipe | o mesmo tarball do `llvm-native` |
+| `mesa` | 26.3.2 | GBM, EGL e OpenGL ES, com llvmpipe (e `kms_swrast` em vídeos que nenhum driver de GPU reivindica), e a plataforma Wayland do EGL para os clientes | assinatura de Dylan Baker, o release manager do Mesa |
 | `libevdev` | 1.14.0 | dispositivos evdev para o libinput | assinatura de Peter Hutterer |
 | `mtdev` | 1.1.7 | dispositivos multitouch do protocolo A para o libinput | nenhum checksum publicado; o mesmo sha256 em bitmath.org e na cópia do Debian |
 | `libinput` | 1.32.0 | teclados, mouses, touchpads, tablets | tag git assinada por Peter Hutterer; o arquivo contém a árvore da tag |

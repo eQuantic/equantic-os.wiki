@@ -47,7 +47,9 @@ du `[source]` de chaque recette fait foi ; cette page les rassemble.
 | `libffi` | 3.8.3 | appels dont la signature n'est connue qu'à l'exécution, pour libwayland | aucun checksum publié ; tous les fichiers qu'il partage avec la copie de Debian de l'arbre du tag sont identiques, hormis les fichiers générés |
 | `wayland` | 1.26.0 | libwayland-client, -server, -egl, -cursor : ce sur quoi reposent les clients C et l'EGL de Mesa | sha256 publié et signature de Simon Ser |
 | `wayland-protocols` | 1.50 | les protocoles au-delà du cœur (xdg-shell, linux-dmabuf...), en XML | sha256 publié et signature de Daniel Stone |
-| `mesa` | 26.3.2 | GBM, EGL et OpenGL ES, avec softpipe (et `kms_swrast` sur les affichages qu'aucun pilote GPU ne prend en charge), et la plateforme Wayland d'EGL pour les clients | signature de Dylan Baker, release manager de Mesa |
+| `llvm-native` | 23.1.7 | les outils de LLVM pour la machine de build, jamais dans une image : `llvm-tblgen` et `llvm-min-tblgen` pour le build croisé de LLVM lui-même, et un `llvm-config` qui décrit le LLVM x86_64, ce par quoi le build de Mesa le trouve | signature de Douglas Yung, release manager de LLVM, contre les clés de releases.llvm.org ; le sha256 correspond au digest de GitHub pour l'archive de la release |
+| `llvm` | 23.1.7 | LLVM pour x86_64, comme une seule bibliothèque partagée (`libLLVM`) avec la seule cible X86, pour llvmpipe | la même archive que `llvm-native` |
+| `mesa` | 26.3.2 | GBM, EGL et OpenGL ES, avec llvmpipe (et `kms_swrast` sur les affichages qu'aucun pilote GPU ne prend en charge), et la plateforme Wayland d'EGL pour les clients | signature de Dylan Baker, release manager de Mesa |
 | `libevdev` | 1.14.0 | périphériques evdev pour libinput | signature de Peter Hutterer |
 | `mtdev` | 1.1.7 | périphériques multitouch du protocole A pour libinput | aucun checksum publié ; le même sha256 sur bitmath.org et dans la copie de Debian |
 | `libinput` | 1.32.0 | claviers, souris, touchpads, tablettes | tag git signé par Peter Hutterer ; l'archive contient l'arbre du tag |

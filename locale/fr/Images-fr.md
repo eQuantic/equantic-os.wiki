@@ -62,6 +62,12 @@ forge vérifie chaque script shell d'un overlay avec `sh -n` avant de le copier 
 parse pas fait échouer le build, au lieu d'échouer au démarrage et de laisser un test attendre la fin de
 son délai.
 
+Une image ne contient que du code x86_64. Une fois ses paquets et ses overlays en place, forge lit
+l'en-tête de chaque fichier du système de fichiers racine et échoue quand un fichier ELF est construit
+pour une autre machine, en le nommant : un outil construit pour la machine de build (`llvm-native`) ou
+une bibliothèque de la toolbox arriverait sinon dans l'image et n'échouerait que quand quelque chose
+l'exécute.
+
 Ce que contient `base/overlay` :
 
 | Fichier | Pourquoi |

@@ -12,7 +12,7 @@ Ein Debian-trixie-Image, das nativ auf der Architektur des Hosts läuft (arm64 a
 | Gruppe | Pakete |
 |---|---|
 | Cross-Compiler für x86_64 | `gcc-x86-64-linux-gnu`, `g++-x86-64-linux-gnu`, `binutils-x86-64-linux-gnu` |
-| Build-Systeme und ihre Werkzeuge | `build-essential`, `meson`, `ninja-build`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
+| Build-Systeme und ihre Werkzeuge | `build-essential`, `meson`, `ninja-build`, `cmake`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
 | Der Build von systemd | `python3-jinja2`, `python3-pyelftools`, `python3-pefile` |
 | Der Build von Mesa | `python3-mako`, `python3-yaml`, `python3-packaging` |
 | Wayland-Codegenerierung | `wayland-scanner`, im Containerfile aus demselben Tarball gebaut wie `recipes/wayland` (mit `libexpat1-dev`) |

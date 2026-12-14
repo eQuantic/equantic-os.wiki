@@ -6,6 +6,21 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 7b : llvmpipe
+
+*14 décembre 2026*
+
+Mesa dessine avec llvmpipe à la place de softpipe : les shaders sont compilés en code x86_64 avec
+LLVM 23, construit à partir des sources comme une seule bibliothèque partagée avec la seule cible X86,
+et le dessin est réparti sur tous les cœurs. Le compositeur signale `renderer=gles:llvmpipe` dans QEMU
+et le client GL dessine avec lui aussi. Le build croisé de LLVM demande des outils qui s'exécutent sur
+la machine de build, donc une nouvelle recette `llvm-native` les construit, avec un `llvm-config` qui
+décrit le LLVM x86_64 pour le build de Mesa ; forge donne désormais un fichier de toolchain aux projets
+CMake, et refuse d'assembler une image qui contient du code pour une autre machine. Le premier démarrage
+avec llvmpipe a trouvé un défaut du compositeur : il mettait des images en file sans attendre qu'elles
+soient dessinées quand KMS ne sait pas attendre lui-même, ce que le dessin synchrone de softpipe avait
+caché ; il attend désormais. Voir [Graphismes](Graphics-fr#le-compositeur).
+
 ## Jalon 7a : du texte sur le bureau
 
 *13 décembre 2026* · [`bb5a8ef`](https://github.com/eQuantic/equantic-os/commit/bb5a8ef)

@@ -6,6 +6,21 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 7b: llvmpipe
+
+*14 de diciembre de 2026*
+
+Mesa dibuja con llvmpipe en lugar de softpipe: los shaders se compilan a código x86_64 con LLVM 23,
+construido desde el código fuente como una sola biblioteca compartida con solo el target X86, y el
+dibujo se reparte entre todos los núcleos. El compositor informa `renderer=gles:llvmpipe` en QEMU y el
+cliente GL también dibuja con él. El build cruzado de LLVM necesita herramientas que corran en la
+máquina de build, así que una receta nueva, `llvm-native`, las construye, con un `llvm-config` que
+describe el LLVM x86_64 para el build de Mesa; forge ahora da a los proyectos CMake un archivo de
+toolchain, y se niega a ensamblar una imagen que contenga código para otra máquina. El primer boot con
+llvmpipe encontró un defecto en el compositor: ponía frames en cola sin esperar a que se dibujaran
+cuando KMS no puede esperar por sí mismo, algo que el dibujo síncrono de softpipe había ocultado; ahora
+espera. Véase [Gráficos](Graphics-es#el-compositor).
+
 ## Hito 7a: texto en el escritorio
 
 *13 de diciembre de 2026* · [`bb5a8ef`](https://github.com/eQuantic/equantic-os/commit/bb5a8ef)

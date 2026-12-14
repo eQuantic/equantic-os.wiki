@@ -5,12 +5,7 @@
 Lo que está **por delante**. Lo que el sistema ya hace está documentado en las demás páginas, y lo que
 trajo cada hito está en el [Changelog](Changelog-es).
 
-## Ahora: llvmpipe
-
-- **llvmpipe**, el renderer por software más rápido de Mesa, como alternativa en máquinas sin una GPU
-  compatible; necesita LLVM, construido desde el código fuente.
-
-## Después: el escritorio
+## Ahora: el escritorio
 
 - **Texto para los clientes**: FreeType, HarfBuzz y fontconfig, con el primer toolkit de clientes, y
   JetBrains Mono con el primer texto monoespaciado.

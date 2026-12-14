@@ -77,6 +77,7 @@ directory and these variables set:
 | `PKG_NAME`, `PKG_VERSION` | the recipe's name and version |
 | `TOOLCHAIN_ENV` | a file to source for autotools and plain makefiles |
 | `MESON_CROSS_FILE` | a meson cross file |
+| `CMAKE_CROSS_TOOLCHAIN` | a CMake toolchain file |
 
 Builds cross-compile: the build machine never runs a target binary. Two opt-in files aim a build
 system at the target and the sysroot:
@@ -85,6 +86,10 @@ system at the target and the sysroot:
   pkg-config pointed at the sysroot only, and `HOST_ARGS` for autotools (`--host`, `--prefix=/usr`,
   `--libdir=/usr/lib`, `--sbindir=/usr/bin`...).
 - `meson setup build --cross-file "$MESON_CROSS_FILE"` does the same for meson.
+- `cmake -DCMAKE_TOOLCHAIN_FILE="$CMAKE_CROSS_TOOLCHAIN"` does the same for CMake: the x86_64
+  compilers, the sysroot, and searches for libraries and headers in the sysroot only. It is exported
+  under its own name, not as `CMAKE_TOOLCHAIN_FILE`, which CMake would read from the environment on
+  its own and apply to a tool built for the build machine too.
 - For Rust, `TOOLCHAIN_ENV` also sets `CARGO_BUILD_TARGET=x86_64-unknown-linux-gnu`, the cross gcc
   as the linker with `--sysroot`, `CARGO_TARGET_DIR` in the build's scratch folder and
   `PKG_CONFIG_ALLOW_CROSS=1`, so `cargo build --release --locked` builds for the target and links

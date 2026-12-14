@@ -51,7 +51,7 @@ qué viene después y cómo contribuir).
 ## Estado
 
 Hoy eQuanticOS arranca, se actualiza y hace rollback en QEMU, y tiene su propio compositor Wayland, que
-muestra las ventanas de sus clientes, sigue al puntero y dibuja con OpenGL ES mediante Mesa; los
+muestra las ventanas de sus clientes, sigue al puntero y dibuja con OpenGL ES mediante el llvmpipe de Mesa; los
 clientes dibujan con EGL o entregan dma-bufs, y dibuja texto en Inter. Todavía no tiene un escritorio
 que la gente usaría: el shell viene después. El
 [Changelog](Changelog-es) lista lo que trajo cada hito, y la [Hoja de ruta](Roadmap-es) lo que viene

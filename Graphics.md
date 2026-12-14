@@ -4,15 +4,15 @@
 
 The desktop is being built from the bottom up, and each layer is proved by what reaches the screen.
 Today eQuanticOS has its own Wayland compositor: it shows a client's window, follows the pointer and
-passes clicks and keys to the window under it, draws with OpenGL ES through Mesa, and draws text in
-the interface's typeface. The shell comes next ([Roadmap](Roadmap)).
+passes clicks and keys to the window under it, draws with OpenGL ES through Mesa (llvmpipe where no
+GPU driver claims the display), and draws text in the interface's typeface. The shell comes next ([Roadmap](Roadmap)).
 
 ## The stack
 
 | Layer | Component | Role |
 |---|---|---|
 | Display | the kernel's KMS, `virtio-gpu` in QEMU | modes, connectors, the buffers on screen |
-| Drawing | Mesa: GBM, EGL, OpenGL ES | buffers the display scans out, and drawing into them; softpipe underneath for now |
+| Drawing | Mesa: GBM, EGL, OpenGL ES, and llvmpipe on LLVM | buffers the display scans out, and drawing into them; llvmpipe where no GPU driver claims the display |
 | Input | evdev, libevdev, mtdev, libinput | keyboards, mice, touchpads and tablets |
 | Keymaps | libxkbcommon, xkeyboard-config | key codes into symbols, in every layout |
 | Seat | libseat (seatd's builtin backend) | access to the display and input devices |
@@ -47,9 +47,16 @@ It runs as `eqos-compositor.service`, a `Type=notify` unit: systemd considers it
 first frame is on the screen, so a boot that reaches `running` has a desktop. Clients find it at
 `/run/equanticos-desktop/wayland-0`.
 
-Mesa is built with softpipe only, for now. On a display that no GPU driver claims, QEMU's
-virtio-gpu for one, GBM falls back to `kms_swrast`, which draws with softpipe into dumb buffers: the
-compositor runs the same OpenGL ES path in every test as it will on a GPU. The pointer is drawn into
+Mesa is built with llvmpipe, its software renderer: it compiles shaders to the CPU's own code with
+LLVM (built from source, the X86 target only, one shared `libLLVM`) and spreads the drawing over
+every core. On a display that no GPU driver claims, QEMU's virtio-gpu for one, GBM falls back to
+`kms_swrast`, which draws with llvmpipe into dumb buffers: the compositor runs the same OpenGL ES
+path in every test as it will on a GPU. GPU drivers (radeonsi first) come with real hardware.
+
+A frame is drawn before it is shown. When the display can take the frame's fence (`IN_FENCE_FD`), the
+kernel waits for it; when it cannot, as with virtio-gpu, the compositor waits for the frame itself
+before handing it to KMS, as Smithay's `needs_sync()` asks. llvmpipe draws in threads, and without
+that wait a window drawn last reached the screen as whatever was under it. The pointer is drawn into
 the frame rather than on a cursor plane, because QEMU's screendump does not show virtio-gpu's cursor
 plane, and a test that cannot see the pointer cannot prove it.
 
@@ -87,7 +94,8 @@ GPU it sends dma-bufs.
 ## The proof
 
 The `desktop` image's test first requires the compositor to report that it draws with OpenGL ES
-(`renderer=gles:softpipe` in QEMU): it has no other renderer, and the test makes sure. Then it drives
+through llvmpipe (`renderer=gles:llvmpipe` in QEMU): it has no other renderer, and the test makes
+sure. The GL client must report llvmpipe too, with the LLVM version it was built against. Then it drives
 the compositor the way a person would, and reads every result back from the screen
 ([Testing](Testing#checking-the-screen)):
 
@@ -103,7 +111,10 @@ the compositor the way a person would, and reads every result back from the scre
    - `probe-gl`, in C, a 320x200 window cleared to eQuantic blue (`#1f6fd1`) with OpenGL ES through
      EGL, which waits for a click.
 3. The compositor reports each window with the kind of buffer it got, and the test requires
-   `buffer=shm` for the first and `buffer=dmabuf` for the second.
+   `buffer=shm` for the first and `buffer=dmabuf` for the second. The GL client reports the renderer
+   it drew with, which must be llvmpipe, its EGL config (`alpha`, and `visual`, the format of the
+   buffers the compositor gets) and the pixel it read back from what it drew (`drawn`): when the
+   screen disagrees, that line says which side is wrong.
 4. When the GL window is on screen, forge takes a screenshot and checks the desktop (`#0f2540`) and the
    three windows, nested. Then it moves the pointer to the middle of the screen through QEMU's virtio
    tablet.
@@ -117,21 +128,22 @@ the compositor the way a person would, and reads every result back from the scre
 ```
 
 ```
-          | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:softpipe
-  screen 1/7  seen
+          | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe
+  screen 1/8  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/7  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/8  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm
-  screen 3/7  seen
+  screen 3/8  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf
-  screen 4/7  seen
-          | EQUANTICOS_GL_SHOWN renderer=softpipe linux-dmabuf=yes
+  screen 4/8  seen
+          | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
+  screen 5/8  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200 buffer=shm
-  screen 5/7  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
+  screen 6/8  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
           | EQUANTICOS_POINTER x=640 y=400
-  screen 6/7  1280x800, 2 pixels as expected (...), left click
+  screen 7/8  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_CLICK button=272 x=160 y=100
-  screen 7/7  seen
+  screen 8/8  seen
   step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
   PASS
 ```
@@ -139,7 +151,9 @@ the compositor the way a person would, and reads every result back from the scre
 The check fails loudly: asked to find black under the arrow, the same test stops at the pointer's
 step with `(642,406) is #ffffff, expected #000000`; with the label drawn Bold instead of SemiBold it
 stops at the label's step with `748 of 8448 pixels differ`; and with no Inter in the image it names
-the screen step that never came, while the compositor reports `font=none`. Its first version, in milestone 5a, caught the
+the screen step that never came, while the compositor reports `font=none`. Without the compositor's
+wait for a drawn frame, the GL window's step stops with `(512,320) is #acf27f, expected #1f6fd1`: the
+client drew its blue (`drawn=#1f6fd1ff`), and the screen kept the window under it. Its first version, in milestone 5a, caught the
 screenshot reading q35's default VGA instead of virtio-gpu; test boots with a display have no default
 VGA since.
 

@@ -6,6 +6,21 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 7b: llvmpipe
+
+*14 de dezembro de 2026*
+
+O Mesa desenha com llvmpipe no lugar do softpipe: os shaders são compilados para código x86_64 com o
+LLVM 23, construído a partir do código-fonte como uma biblioteca compartilhada só com o alvo X86, e o
+desenho é distribuído por todos os núcleos. O compositor informa `renderer=gles:llvmpipe` no QEMU e o
+cliente GL desenha com ele também. O build cruzado do LLVM precisa de ferramentas que rodam na máquina
+de build, então uma nova receita `llvm-native` as constrói, com um `llvm-config` que descreve o LLVM
+x86_64 para o build do Mesa; o forge agora dá aos projetos CMake um arquivo de toolchain, e se recusa a
+montar uma imagem que contenha código de outra máquina. O primeiro boot com llvmpipe achou um defeito
+no compositor: ele enfileirava quadros sem esperar que fossem desenhados quando o KMS não consegue
+esperar por si mesmo, o que o desenho síncrono do softpipe escondia; agora ele espera. Veja
+[Gráficos](Graphics-pt-BR#o-compositor).
+
 ## Marco 7a: texto no desktop
 
 *13 de dezembro de 2026* · [`bb5a8ef`](https://github.com/eQuantic/equantic-os/commit/bb5a8ef)

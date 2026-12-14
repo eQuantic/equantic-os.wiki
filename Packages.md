@@ -47,7 +47,9 @@ each recipe's `[source]` is the authority; this page gathers them.
 | `libffi` | 3.8.3 | calls whose signature is known only at run time, for libwayland | no checksum published; every file it shares with Debian's copy of the tagged tree is the same, apart from generated ones |
 | `wayland` | 1.26.0 | libwayland-client, -server, -egl, -cursor: what C clients and Mesa's EGL are built on | published sha256 and a signature by Simon Ser |
 | `wayland-protocols` | 1.50 | the protocols beyond the core (xdg-shell, linux-dmabuf...), as XML | published sha256 and a signature by Daniel Stone |
-| `mesa` | 26.3.2 | GBM, EGL and OpenGL ES, with softpipe (and `kms_swrast` on displays no GPU driver claims), and EGL's Wayland platform for clients | signature by Dylan Baker, Mesa's release manager |
+| `llvm-native` | 23.1.7 | LLVM's tools for the build machine, never in an image: `llvm-tblgen` and `llvm-min-tblgen` for LLVM's own cross build, and an `llvm-config` that describes the x86_64 LLVM, which is how Mesa's build finds it | signature by Douglas Yung, an LLVM release manager, against the keys at releases.llvm.org; the sha256 matches GitHub's digest of the release asset |
+| `llvm` | 23.1.7 | LLVM for x86_64, as one shared library (`libLLVM`) with the X86 target only, for llvmpipe | the same tarball as `llvm-native` |
+| `mesa` | 26.3.2 | GBM, EGL and OpenGL ES, with llvmpipe (and `kms_swrast` on displays no GPU driver claims), and EGL's Wayland platform for clients | signature by Dylan Baker, Mesa's release manager |
 | `libevdev` | 1.14.0 | evdev devices for libinput | signature by Peter Hutterer |
 | `mtdev` | 1.1.7 | multitouch protocol A devices for libinput | no checksum published; the same sha256 on bitmath.org and Debian's copy |
 | `libinput` | 1.32.0 | keyboards, mice, touchpads, tablets | signed git tag by Peter Hutterer; the archive holds the tagged tree |

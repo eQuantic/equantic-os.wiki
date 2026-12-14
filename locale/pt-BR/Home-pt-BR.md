@@ -50,7 +50,7 @@ trouxe, o que vem a seguir e como contribuir).
 ## Status
 
 O eQuanticOS hoje dá boot, atualiza e faz rollback no QEMU, e tem o seu próprio compositor Wayland,
-que mostra as janelas dos seus clientes, acompanha o ponteiro e desenha com OpenGL ES pelo Mesa; os
+que mostra as janelas dos seus clientes, acompanha o ponteiro e desenha com OpenGL ES pelo llvmpipe do Mesa; os
 clientes desenham com EGL ou entregam dma-bufs, e ele desenha texto em Inter. Ainda não tem um desktop
 que as pessoas usariam: o shell vem a seguir. O [Changelog](Changelog-pt-BR) lista o que cada marco
 trouxe, e o [Roadmap](Roadmap-pt-BR) o que vem a seguir, incluindo o primeiro hardware de referência.

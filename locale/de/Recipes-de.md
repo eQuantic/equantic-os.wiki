@@ -79,6 +79,7 @@ Arbeitsverzeichnis und diesen gesetzten Variablen:
 | `PKG_NAME`, `PKG_VERSION` | Name und Version des Rezepts |
 | `TOOLCHAIN_ENV` | eine Datei, die für Autotools und einfache Makefiles per source geladen wird |
 | `MESON_CROSS_FILE` | eine meson-Cross-Datei |
+| `CMAKE_CROSS_TOOLCHAIN` | eine CMake-Toolchain-Datei |
 
 Builds kompilieren per Cross-Compiling: Der Build-Rechner führt nie ein Ziel-Binary aus. Zwei
 Opt-in-Dateien richten ein Build-System auf das Ziel und den Sysroot aus:
@@ -87,6 +88,10 @@ Opt-in-Dateien richten ein Build-System auf das Ziel und den Sysroot aus:
   pkg-config nur auf den Sysroot gerichtet, und `HOST_ARGS` für Autotools (`--host`, `--prefix=/usr`,
   `--libdir=/usr/lib`, `--sbindir=/usr/bin`...).
 - `meson setup build --cross-file "$MESON_CROSS_FILE"` tut dasselbe für meson.
+- `cmake -DCMAKE_TOOLCHAIN_FILE="$CMAKE_CROSS_TOOLCHAIN"` tut dasselbe für CMake: die x86_64-Compiler,
+  den Sysroot, und Suchen nach Bibliotheken und Headern nur im Sysroot. Sie wird unter ihrem eigenen
+  Namen exportiert, nicht als `CMAKE_TOOLCHAIN_FILE`, das CMake von selbst aus der Umgebung läse und
+  auch auf ein für den Build-Rechner gebautes Werkzeug anwendete.
 - Für Rust setzt `TOOLCHAIN_ENV` außerdem `CARGO_BUILD_TARGET=x86_64-unknown-linux-gnu`, den
   Cross-gcc als Linker mit `--sysroot`, `CARGO_TARGET_DIR` im Scratch-Ordner des Builds und
   `PKG_CONFIG_ALLOW_CROSS=1`, sodass `cargo build --release --locked` für das Ziel baut und gegen den

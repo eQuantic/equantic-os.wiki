@@ -61,6 +61,11 @@ forge comprueba con `sh -n` cada script de shell de un overlay antes de copiarlo
 puede analizar hace fallar el build, en lugar de fallar en el boot y dejar a una prueba esperando hasta
 agotar su timeout.
 
+Una imagen contiene solo código x86_64. Cuando sus paquetes y overlays están en su sitio, forge lee la
+cabecera de cada archivo del sistema de archivos raíz y falla cuando un archivo ELF está construido
+para otra máquina, nombrándolo: una herramienta construida para la máquina de build (`llvm-native`) o
+una biblioteca de la toolbox llegaría a la imagen y solo fallaría cuando algo la ejecutara.
+
 Lo que contiene `base/overlay`:
 
 | Archivo | Por qué |

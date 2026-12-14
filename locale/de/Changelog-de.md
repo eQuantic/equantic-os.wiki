@@ -6,6 +6,21 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 7b: llvmpipe
+
+*14. Dezember 2026*
+
+Mesa zeichnet mit llvmpipe statt softpipe: Shader werden mit LLVM 23 zu x86_64-Code kompiliert, aus dem
+Quellcode gebaut, als eine gemeinsame Bibliothek mit nur dem X86-Target, und das Zeichnen verteilt sich
+auf jeden Kern. Der Compositor meldet in QEMU `renderer=gles:llvmpipe`, und der GL-Client zeichnet
+ebenfalls damit. Der Cross-Build von LLVM braucht Werkzeuge, die auf dem Build-Rechner laufen, daher
+baut ein neues Rezept `llvm-native` sie, mit einem `llvm-config`, das das x86_64-LLVM für den Build von
+Mesa beschreibt; forge gibt CMake-Projekten nun eine Toolchain-Datei und weigert sich, ein Image
+zusammenzusetzen, das Code für eine andere Maschine enthält. Der erste Boot mit llvmpipe fand einen
+Fehler im Compositor: Er reihte Bilder ein, ohne darauf zu warten, dass sie gezeichnet waren, wenn KMS
+selbst nicht warten kann, was das synchrone Zeichnen von softpipe verdeckt hatte; jetzt wartet er.
+Siehe [Grafik](Graphics-de#der-compositor).
+
 ## Meilenstein 7a: Text auf dem Desktop
 
 *13. Dezember 2026* · [`bb5a8ef`](https://github.com/eQuantic/equantic-os/commit/bb5a8ef)

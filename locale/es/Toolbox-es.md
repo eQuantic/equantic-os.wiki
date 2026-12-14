@@ -13,7 +13,7 @@ Silicon), con:
 | Grupo | Paquetes |
 |---|---|
 | Compiladores cruzados a x86_64 | `gcc-x86-64-linux-gnu`, `g++-x86-64-linux-gnu`, `binutils-x86-64-linux-gnu` |
-| Sistemas de build y sus herramientas | `build-essential`, `meson`, `ninja-build`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
+| Sistemas de build y sus herramientas | `build-essential`, `meson`, `ninja-build`, `cmake`, `pkgconf`, `bison`, `flex`, `gawk`, `perl`, `python3`, `gperf`, `texinfo`, `bc` |
 | El build de systemd | `python3-jinja2`, `python3-pyelftools`, `python3-pefile` |
 | El build de Mesa | `python3-mako`, `python3-yaml`, `python3-packaging` |
 | Generación de código Wayland | `wayland-scanner`, construido en el Containerfile a partir del mismo tarball que `recipes/wayland` (con `libexpat1-dev`) |

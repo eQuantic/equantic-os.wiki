@@ -47,7 +47,9 @@ Cada receta del repositorio, para qué sirve y cómo se verificó su fuente. El 
 | `libffi` | 3.8.3 | llamadas cuya firma solo se conoce en tiempo de ejecución, para libwayland | no publica checksum; todos los archivos que comparte con la copia de Debian del árbol del tag son iguales, salvo los generados |
 | `wayland` | 1.26.0 | libwayland-client, -server, -egl, -cursor: sobre lo que se construyen los clientes en C y el EGL de Mesa | sha256 publicado y firma de Simon Ser |
 | `wayland-protocols` | 1.50 | los protocolos más allá del núcleo (xdg-shell, linux-dmabuf...), como XML | sha256 publicado y firma de Daniel Stone |
-| `mesa` | 26.3.2 | GBM, EGL y OpenGL ES, con softpipe (y `kms_swrast` en pantallas que ningún driver de GPU reclama), y la plataforma Wayland de EGL para los clientes | firma de Dylan Baker, el release manager de Mesa |
+| `llvm-native` | 23.1.7 | las herramientas de LLVM para la máquina de build, nunca en una imagen: `llvm-tblgen` y `llvm-min-tblgen` para el build cruzado del propio LLVM, y un `llvm-config` que describe el LLVM x86_64, que es como lo encuentra el build de Mesa | firma de Douglas Yung, release manager de LLVM, contra las claves de releases.llvm.org; el sha256 coincide con el digest de GitHub del asset de la release |
+| `llvm` | 23.1.7 | LLVM para x86_64, como una sola biblioteca compartida (`libLLVM`) con solo el target X86, para llvmpipe | el mismo tarball que `llvm-native` |
+| `mesa` | 26.3.2 | GBM, EGL y OpenGL ES, con llvmpipe (y `kms_swrast` en pantallas que ningún driver de GPU reclama), y la plataforma Wayland de EGL para los clientes | firma de Dylan Baker, el release manager de Mesa |
 | `libevdev` | 1.14.0 | dispositivos evdev para libinput | firma de Peter Hutterer |
 | `mtdev` | 1.1.7 | dispositivos multitáctiles del protocolo A para libinput | no publica checksum; el mismo sha256 en bitmath.org y en la copia de Debian |
 | `libinput` | 1.32.0 | teclados, ratones, touchpads, tabletas | tag git firmado por Peter Hutterer; el archivo contiene el árbol del tag |

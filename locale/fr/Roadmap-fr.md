@@ -5,12 +5,7 @@
 Ce qui est **devant nous**. Ce que le système fait déjà est documenté dans les autres pages, et ce
 qu'a apporté chaque jalon est dans le [Changelog](Changelog-fr).
 
-## Maintenant : llvmpipe
-
-- **llvmpipe**, le moteur de rendu logiciel plus rapide de Mesa, comme repli sur les machines sans GPU
-  pris en charge ; il demande LLVM, construit à partir des sources.
-
-## Ensuite : le bureau
+## Maintenant : le bureau
 
 - **Du texte pour les clients** : FreeType, HarfBuzz et fontconfig, avec le premier toolkit client, et
   JetBrains Mono avec le premier texte à chasse fixe.

@@ -4,7 +4,7 @@
 
 El escritorio se construye de abajo arriba, y cada capa se demuestra con lo que llega a la pantalla.
 Hoy eQuanticOS tiene su propio compositor Wayland: muestra la ventana de un cliente, sigue al puntero
-y pasa los clics y las teclas a la ventana que tiene debajo, dibuja con OpenGL ES mediante Mesa y
+y pasa los clics y las teclas a la ventana que tiene debajo, dibuja con OpenGL ES mediante Mesa (llvmpipe donde ningún driver de GPU reclama la pantalla) y
 dibuja texto en la tipografía de la interfaz. El shell viene después ([Hoja de ruta](Roadmap-es)).
 
 ## La pila
@@ -12,7 +12,7 @@ dibuja texto en la tipografía de la interfaz. El shell viene después ([Hoja de
 | Capa | Componente | Función |
 |---|---|---|
 | Pantalla | el KMS del kernel, `virtio-gpu` en QEMU | modos, conectores, los buffers en pantalla |
-| Dibujo | Mesa: GBM, EGL, OpenGL ES | buffers que la pantalla muestra, y el dibujo en ellos; softpipe por debajo por ahora |
+| Dibujo | Mesa: GBM, EGL, OpenGL ES, y llvmpipe sobre LLVM | buffers que la pantalla muestra, y el dibujo en ellos; llvmpipe donde ningún driver de GPU reclama la pantalla |
 | Entrada | evdev, libevdev, mtdev, libinput | teclados, ratones, touchpads y tabletas |
 | Keymaps | libxkbcommon, xkeyboard-config | códigos de tecla a símbolos, en todas las distribuciones |
 | Seat | libseat (el backend builtin de seatd) | acceso a los dispositivos de pantalla y de entrada |
@@ -48,10 +48,18 @@ Corre como `eqos-compositor.service`, una unidad `Type=notify`: systemd la consi
 primer frame está en la pantalla, así que un boot que llega a `running` tiene un escritorio. Los
 clientes lo encuentran en `/run/equanticos-desktop/wayland-0`.
 
-Mesa se construye solo con softpipe, por ahora. En una pantalla que ningún driver de GPU reclama, el
-virtio-gpu de QEMU por ejemplo, GBM recurre a `kms_swrast`, que dibuja con softpipe en dumb buffers:
-el compositor corre el mismo camino de OpenGL ES en todas las pruebas que correrá en una GPU. El
-puntero se dibuja dentro del frame y no en un cursor plane, porque el screendump de QEMU no muestra el
+Mesa se construye con llvmpipe, su renderer por software: compila los shaders al código propio de la
+CPU con LLVM (construido desde el código fuente, solo el target X86, una sola `libLLVM` compartida) y
+reparte el dibujo entre todos los núcleos. En una pantalla que ningún driver de GPU reclama, el
+virtio-gpu de QEMU por ejemplo, GBM recurre a `kms_swrast`, que dibuja con llvmpipe en dumb buffers:
+el compositor corre el mismo camino de OpenGL ES en todas las pruebas que correrá en una GPU. Los
+drivers de GPU (radeonsi primero) llegan con el hardware real.
+
+Un frame se dibuja antes de mostrarse. Cuando la pantalla puede tomar el fence del frame
+(`IN_FENCE_FD`), el kernel espera por él; cuando no puede, como con virtio-gpu, el compositor espera
+él mismo al frame antes de entregarlo a KMS, como pide `needs_sync()` de Smithay. llvmpipe dibuja en
+hilos, y sin esa espera una ventana dibujada en último lugar llegaba a la pantalla como lo que había
+debajo de ella. El puntero se dibuja dentro del frame y no en un cursor plane, porque el screendump de QEMU no muestra el
 cursor plane de virtio-gpu, y una prueba que no puede ver el puntero no puede demostrarlo.
 
 ## Texto
@@ -88,7 +96,9 @@ como hace aquí). En una GPU envía dma-bufs.
 ## La prueba
 
 La prueba de la imagen `desktop` primero exige que el compositor informe de que dibuja con OpenGL ES
-(`renderer=gles:softpipe` en QEMU): no tiene otro renderer, y la prueba se asegura. Después maneja el
+mediante llvmpipe (`renderer=gles:llvmpipe` en QEMU): no tiene otro renderer, y la prueba se asegura.
+El cliente GL también debe informar de llvmpipe, con la versión de LLVM contra la que se construyó.
+Después maneja el
 compositor como lo haría una persona, y lee cada resultado de vuelta desde la pantalla
 ([Pruebas](Testing-es#comprobar-la-pantalla)):
 
@@ -105,7 +115,10 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
    - `probe-gl`, en C, una ventana de 320x200 borrada a azul eQuantic (`#1f6fd1`) con OpenGL ES
      mediante EGL, que espera un clic.
 3. El compositor informa de cada ventana con el tipo de buffer que recibió, y la prueba exige
-   `buffer=shm` para la primera y `buffer=dmabuf` para la segunda.
+   `buffer=shm` para la primera y `buffer=dmabuf` para la segunda. El cliente GL informa del renderer
+   con el que dibujó, que debe ser llvmpipe, de su config de EGL (`alpha`, y `visual`, el formato de
+   los buffers que recibe el compositor) y del píxel que leyó de vuelta de lo que dibujó (`drawn`):
+   cuando la pantalla no coincide, esa línea dice qué lado está mal.
 4. Cuando la ventana GL está en pantalla, forge toma una captura y comprueba el escritorio (`#0f2540`)
    y las tres ventanas, anidadas. Después mueve el puntero al centro de la pantalla mediante la tableta
    virtio de QEMU.
@@ -119,21 +132,22 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
 ```
 
 ```
-          | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:softpipe
-  screen 1/7  seen
+          | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe
+  screen 1/8  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/7  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/8  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm
-  screen 3/7  seen
+  screen 3/8  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf
-  screen 4/7  seen
-          | EQUANTICOS_GL_SHOWN renderer=softpipe linux-dmabuf=yes
+  screen 4/8  seen
+          | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
+  screen 5/8  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200 buffer=shm
-  screen 5/7  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
+  screen 6/8  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
           | EQUANTICOS_POINTER x=640 y=400
-  screen 6/7  1280x800, 2 pixels as expected (...), left click
+  screen 7/8  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_CLICK button=272 x=160 y=100
-  screen 7/7  seen
+  screen 8/8  seen
   step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
   PASS
 ```
@@ -142,7 +156,9 @@ La comprobación falla en voz alta: si se le pide encontrar negro bajo la flecha
 detiene en el paso del puntero con `(642,406) is #ffffff, expected #000000`; con la etiqueta dibujada
 en Bold en lugar de SemiBold, se detiene en el paso de la etiqueta con `748 of 8448 pixels differ`; y
 sin Inter en la imagen, nombra el paso de pantalla que nunca llegó, mientras el compositor informa
-`font=none`. Su primera versión, en el hito 5a, detectó que la captura leía la VGA por defecto de q35 en lugar de virtio-gpu; desde entonces
+`font=none`. Sin la espera del compositor a un frame dibujado, el paso de la ventana GL se detiene con
+`(512,320) is #acf27f, expected #1f6fd1`: el cliente dibujó su azul (`drawn=#1f6fd1ff`), y la pantalla
+conservó la ventana que tenía debajo. Su primera versión, en el hito 5a, detectó que la captura leía la VGA por defecto de q35 en lugar de virtio-gpu; desde entonces
 los boots de prueba con pantalla no tienen VGA por defecto.
 
 ## Los marcadores del compositor

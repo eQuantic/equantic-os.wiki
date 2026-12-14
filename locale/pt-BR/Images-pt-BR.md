@@ -60,6 +60,11 @@ units, presets, scripts, configuração. As imagens os compartilham: `disk` e `d
 O forge verifica cada script de shell de um overlay com `sh -n` antes de copiá-lo: um script que não
 faz parse derruba o build, em vez de falhar no boot e deixar um teste esperando o seu timeout.
 
+Uma imagem contém só código x86_64. Depois que os seus pacotes e overlays estão no lugar, o forge lê o
+cabeçalho de cada arquivo do sistema de arquivos raiz e falha quando um arquivo ELF é construído para
+outra máquina, nomeando-o: uma ferramenta construída para a máquina de build (`llvm-native`) ou uma
+biblioteca da toolbox chegaria à imagem e só falharia quando algo a executasse.
+
 O que `base/overlay` contém:
 
 | Arquivo | Por quê |
