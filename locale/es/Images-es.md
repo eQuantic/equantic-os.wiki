@@ -64,7 +64,8 @@ agotar su timeout.
 Una imagen contiene solo código x86_64. Cuando sus paquetes y overlays están en su sitio, forge lee la
 cabecera de cada archivo del sistema de archivos raíz y falla cuando un archivo ELF está construido
 para otra máquina, nombrándolo: una herramienta construida para la máquina de build (`llvm-native`) o
-una biblioteca de la toolbox llegaría a la imagen y solo fallaría cuando algo la ejecutara.
+una biblioteca de la toolbox llegaría a la imagen y solo fallaría cuando algo la ejecutara. El firmware
+de los dispositivos, en `/usr/lib/firmware`, queda fuera: es código para los procesadores de los propios dispositivos.
 
 Lo que contiene `base/overlay`:
 

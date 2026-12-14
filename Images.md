@@ -63,7 +63,8 @@ parse fails the build, instead of failing at boot and leaving a test to wait out
 An image holds x86_64 code only. Once its packages and overlays are in place, forge reads the header
 of every file in the root filesystem and fails when an ELF file is built for another machine, naming
 it: a tool built for the build machine (`llvm-native`) or a library of the toolbox would otherwise
-reach the image and fail only when something runs it.
+reach the image and fail only when something runs it. Device firmware, under `/usr/lib/firmware`, is
+left out: it is code for the devices' own processors.
 
 What `base/overlay` holds:
 

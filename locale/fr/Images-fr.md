@@ -66,7 +66,8 @@ Une image ne contient que du code x86_64. Une fois ses paquets et ses overlays e
 l'en-tête de chaque fichier du système de fichiers racine et échoue quand un fichier ELF est construit
 pour une autre machine, en le nommant : un outil construit pour la machine de build (`llvm-native`) ou
 une bibliothèque de la toolbox arriverait sinon dans l'image et n'échouerait que quand quelque chose
-l'exécute.
+l'exécute. Le firmware des périphériques, sous `/usr/lib/firmware`, est laissé de côté : c'est du code
+pour les processeurs des périphériques eux-mêmes.
 
 Ce que contient `base/overlay` :
 

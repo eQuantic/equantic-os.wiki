@@ -63,7 +63,8 @@ faz parse derruba o build, em vez de falhar no boot e deixar um teste esperando 
 Uma imagem contém só código x86_64. Depois que os seus pacotes e overlays estão no lugar, o forge lê o
 cabeçalho de cada arquivo do sistema de arquivos raiz e falha quando um arquivo ELF é construído para
 outra máquina, nomeando-o: uma ferramenta construída para a máquina de build (`llvm-native`) ou uma
-biblioteca da toolbox chegaria à imagem e só falharia quando algo a executasse.
+biblioteca da toolbox chegaria à imagem e só falharia quando algo a executasse. O firmware dos
+dispositivos, em `/usr/lib/firmware`, fica de fora: é código para os processadores dos próprios dispositivos.
 
 O que `base/overlay` contém:
 

@@ -65,7 +65,8 @@ abwarten zu lassen.
 Ein Image enthält nur x86_64-Code. Sobald seine Pakete und Overlays an ihrem Platz sind, liest forge den
 Header jeder Datei im Root-Dateisystem und scheitert, wenn eine ELF-Datei für eine andere Maschine gebaut
 ist, und nennt sie: Ein Werkzeug für den Build-Rechner (`llvm-native`) oder eine Bibliothek der Toolbox
-würde sonst ins Image gelangen und erst scheitern, wenn etwas sie ausführt.
+würde sonst ins Image gelangen und erst scheitern, wenn etwas sie ausführt. Firmware unter
+`/usr/lib/firmware` bleibt außen vor: Sie ist Code für die eigenen Prozessoren der Geräte.
 
 Was `base/overlay` enthält:
 
