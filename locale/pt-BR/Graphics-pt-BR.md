@@ -98,7 +98,8 @@ como de costume). Em uma GPU, ele envia dma-bufs.
 
 O teste da imagem `desktop` primeiro exige que o compositor informe que desenha com OpenGL ES
 através do llvmpipe (`renderer=gles:llvmpipe` no QEMU): ele não tem outro renderer, e o teste garante
-isso. O cliente GL também precisa informar llvmpipe, com a versão do LLVM contra a qual foi construído.
+isso. O cliente GL também precisa ter desenhado com llvmpipe: o `boot-check` informa o renderer dele no fim
+da última linha do boot (`gl=llvmpipe`), e o teste o exige ali.
 Depois conduz o compositor do jeito que uma pessoa faria, e lê cada resultado de volta a partir da tela
 ([Testes](Testing-pt-BR#verificando-a-tela)):
 
@@ -115,7 +116,7 @@ Depois conduz o compositor do jeito que uma pessoa faria, e lê cada resultado d
      EGL, que espera por um clique.
 3. O compositor informa cada janela com o tipo de buffer que recebeu, e o teste exige `buffer=shm`
    para a primeira e `buffer=dmabuf` para a segunda. O cliente GL informa o renderer com que
-   desenhou, que precisa ser llvmpipe, a sua config EGL (`alpha`, e `visual`, o formato dos buffers que
+   desenhou, a sua config EGL (`alpha`, e `visual`, o formato dos buffers que
    o compositor recebe) e o pixel que leu de volta do que desenhou (`drawn`): quando a tela discorda,
    essa linha diz qual dos lados está errado.
 4. Quando a janela GL está na tela, o forge tira uma captura e verifica o desktop (`#0f2540`) e as três
@@ -131,22 +132,21 @@ Depois conduz o compositor do jeito que uma pessoa faria, e lê cada resultado d
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe
-  screen 1/8  seen
+  screen 1/7  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/8  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/7  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,200,640x400 buffer=shm
-  screen 3/8  seen
+  screen 3/7  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,250,480x300 buffer=dmabuf
-  screen 4/8  seen
-          | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
-  screen 5/8  seen
+  screen 4/7  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,300,320x200 buffer=shm
-  screen 6/8  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
+  screen 5/7  1280x800, 8 pixels as expected (...), pointer to 0.5,0.5
           | EQUANTICOS_POINTER x=640 y=400
-  screen 7/8  1280x800, 2 pixels as expected (...), left click
+  screen 6/7  1280x800, 2 pixels as expected (...), left click
+          | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=100
-  screen 8/8  seen
-  step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received
+  screen 7/7  seen
+  step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received gl=llvmpipe
   PASS
 ```
 
