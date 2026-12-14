@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 7b : llvmpipe
 
-*14 décembre 2026*
+*14 décembre 2026* · [`e0300be`](https://github.com/eQuantic/equantic-os/commit/e0300be)
 
 Mesa dessine avec llvmpipe à la place de softpipe : les shaders sont compilés en code x86_64 avec
 LLVM 23, construit à partir des sources comme une seule bibliothèque partagée avec la seule cible X86,

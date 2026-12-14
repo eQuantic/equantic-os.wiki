@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 7b: llvmpipe
 
-*14 de diciembre de 2026*
+*14 de diciembre de 2026* · [`e0300be`](https://github.com/eQuantic/equantic-os/commit/e0300be)
 
 Mesa dibuja con llvmpipe en lugar de softpipe: los shaders se compilan a código x86_64 con LLVM 23,
 construido desde el código fuente como una sola biblioteca compartida con solo el target X86, y el

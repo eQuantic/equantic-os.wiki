@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 7b: llvmpipe
 
-*December 14, 2026*
+*December 14, 2026* · [`e0300be`](https://github.com/eQuantic/equantic-os/commit/e0300be)
 
 Mesa draws with llvmpipe in place of softpipe: shaders are compiled to x86_64 code with LLVM 23,
 built from source as one shared library with the X86 target only, and the drawing is spread over
