@@ -16,7 +16,11 @@ Toda receita do repositório, para que serve e como a sua fonte foi verificada. 
 | `gcc-runtime` | toolbox | `libgcc_s` e `libstdc++`, copiados do compilador da toolbox ([estágio 0](Toolbox-pt-BR#estágio-0)) | não é baixado |
 | `busybox` | 1.38.0 | o shell e pequenas ferramentas, até que cada uma seja substituída | sha256 publicado pelo busybox.net |
 | `util-linux` | 2.42.4 | libmount, libblkid, libuuid, libfdisk (só bibliotecas, por enquanto) | `sha256sums.asc` assinado do kernel.org |
-| `systemd` | 262.2 | init, udev, networkd, resolved, sysupdate, systemd-boot, ukify | arquivo de tag do GitHub; sem checksum publicado, o mesmo em dois downloads |
+| `systemd` | 262.2 | init, udev, networkd, resolved, logind, sysupdate, systemd-boot, ukify; sessões PAM, carregando a libpam para uma unit que nomeia `PAMName=` | arquivo de tag do GitHub; sem checksum publicado, o mesmo em dois downloads |
+| `expat` | 2.11.0 | um parser de XML, para a configuração do lançador do barramento | assinatura de Sebastian Pipping, o mantenedor do expat; o sha256 confere com o digest do GitHub para o asset da release |
+| `dbus-broker` | 37 | o barramento de sistema D-Bus e o de cada usuário, com a configuração do barramento, as units `dbus.socket` e o usuário `dbus` | assinatura de David Rheinsberg, o mantenedor do dbus-broker; o sha256 confere com o digest do GitHub e com o `.sha256sum` da própria release |
+| `libxcrypt` | 4.5.2 | libcrypt, o hash de senhas, que a glibc não traz mais e de que o build do Linux-PAM precisa | assinatura de Björn Esser, o mantenedor do libxcrypt, com a chave dele tirada da release e da sua conta no GitHub; o sha256 confere com o digest do GitHub e com o `.sha256sum` da própria release |
+| `linux-pam` | 1.7.4 | o Linux-PAM, que abre a sessão do logind do compositor; sem o `pam_unix` até as senhas chegarem | assinatura de Dmitry V. Levin, um mantenedor do Linux-PAM; o sha256 confere com o digest do GitHub para o asset da release |
 
 ## Compressão, TLS e confiança
 
@@ -55,8 +59,8 @@ Toda receita do repositório, para que serve e como a sua fonte foi verificada. 
 | `libinput` | 1.32.0 | teclados, mouses, touchpads, tablets | tag git assinada por Peter Hutterer; o arquivo contém a árvore da tag |
 | `libxkbcommon` | 1.13.1 | mapas de teclado | tag sem assinatura; a árvore do arquivo conferiu com o tarball `orig` do Debian |
 | `xkeyboard-config` | 2.48 | os layouts de teclado que o libxkbcommon lê | assinatura de Sergey Udaltsov |
-| `seatd` | 0.9.3 | libseat, com o seu backend embutido | tag sem assinatura; o mesmo commit no sr.ht e no espelho do GitHub, e o arquivo contém a sua árvore |
-| `eqos-desktop` | 0.1.0 | `eqos-compositor` e `probe-client` ([Gráficos](Graphics-pt-BR)) | construído a partir de `desktop/` neste repositório; crates fixados pelo `Cargo.lock` |
+| `seatd` | 0.9.3 | libseat, só pelo logind | tag sem assinatura; o mesmo commit no sr.ht e no espelho do GitHub, e o arquivo contém a sua árvore |
+| `eqos-desktop` | 0.1.0 | `eqos-compositor`, a sua unit e o seu serviço PAM, e `probe-client` ([Gráficos](Graphics-pt-BR)) | construído a partir de `desktop/` neste repositório; crates fixados pelo `Cargo.lock` |
 | `font-inter` | 4.1 | a Inter, a fonte da interface: o seu TrueType estático Regular, Medium, SemiBold e Bold | sem checksum publicado; o sha256 que o cask `font-inter` do Homebrew e o pacote `inter-font` do Arch Linux registram para a mesma URL |
 | `eqos-probes` | 1 | `probe-gl` e `probe-dmabuf`, os clientes em C do teste do desktop ([Gráficos](Graphics-pt-BR#a-prova)) | construído a partir da pasta da receita |
 

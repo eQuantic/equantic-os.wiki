@@ -52,7 +52,7 @@ fois le démarrage terminé. Il attend `systemctl is-system-running --wait`, ras
 affiche une ligne et, dans un démarrage de test, éteint la machine :
 
 ```
-EQUANTICOS_BOOT_OK init="systemd 262 (262.2)" kernel=7.3.8 state=running usr=erofs:equanticos_0.1 root=ext4 loader=systemd-boot net=10.0.2.15/24
+EQUANTICOS_BOOT_OK init="systemd 262 (262.2)" kernel=7.3.8 state=running usr=erofs:equanticos_0.1 root=ext4 loader=systemd-boot bus=active logind=active activatable=yes net=10.0.2.15/24
 ```
 
 ou, quand l'état n'est pas `running` ou qu'un fait est faux :
@@ -64,13 +64,16 @@ EQUANTICOS_BOOT_FAIL state=degraded problems: not-booted-by-systemd-boot ...
 suivi de chaque unit en échec et des dernières lignes de son journal, pour qu'un échec puisse être
 corrigé sans relancer.
 
-Ce qu'il vérifie dépend de fichiers que l'overlay de l'image place dans `/etc/equanticos/` :
+Chaque image systemd signale son bus système et logind (`bus=active logind=active`), et si le bus
+connaît les services qu'il peut démarrer à la demande (`activatable=yes`) ; un démarrage où l'un des
+trois manque échoue. Ce qu'il vérifie d'autre dépend de fichiers que l'overlay de
+l'image place dans `/etc/equanticos/` :
 
 | Fichier | Vérifie |
 |---|---|
 | `expect-disk` | `/usr` est en erofs, monté depuis un slot usr ; `/` est en ext4 ; systemd-boot l'a démarré (sa variable EFI `LoaderInfo`) |
 | `expect-network` | le DHCP a donné une adresse IPv4 en moins de 30 secondes |
-| `expect-desktop` | dans un démarrage de test, trois clients de sonde ont affiché leurs fenêtres, celui en GL a reçu le clic du test, celui en dma-buf a reçu la fermeture que son cadre a envoyée, et celui en logiciel a été agrandi puis restauré ([Graphismes](Graphics-fr#la-preuve)) |
+| `expect-desktop` | dans un démarrage de test, le compositeur tourne dans une session logind sur seat0 et le VT 1, de type `wayland` et active, dont le bus utilisateur répond ; trois clients de sonde ont affiché leurs fenêtres, celui en GL a reçu le clic du test, celui en dma-buf a reçu la fermeture que son cadre a envoyée, et celui en logiciel a été agrandi puis restauré ([Graphismes](Graphics-fr#la-preuve)) |
 
 Un nouveau type de fait suit le même chemin : un fichier qui dit que l'image l'attend, un contrôle dans
 `boot-check`, et un mot dans `problems` quand il échoue.

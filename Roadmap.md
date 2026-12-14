@@ -9,7 +9,6 @@ milestone brought is in the [Changelog](Changelog).
 
 - **Text for the clients**: FreeType, HarfBuzz and fontconfig, with the first client toolkit, and
   JetBrains Mono with the first monospaced text.
-- **D-Bus and logind**: sessions, seats and the services desktops expect.
 - **The shell**: the rest of the eQuantic Glass design system in the compositor, after the window
   frames: shadows and rounded corners, resizing from the edges and snapping, the window menu, the
   top bar and the dock (where minimise lands), the launcher and notifications.

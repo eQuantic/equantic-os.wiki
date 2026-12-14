@@ -75,8 +75,9 @@ O systemd, agora PID 1 do sistema real, inicia o `multi-user.target`:
 - `/usr` é o slot erofs somente leitura que a UKI nomeou: o SO inteiro.
 - O `systemd-gpt-auto-generator` encontra a ESP e a monta em `/boot`.
 - O systemd-networkd e o systemd-resolved sobem a rede ([Rede e confiança](NetworkAndTrust-pt-BR)).
-- O `equanticos-health-check.service` roda antes do `boot-complete.target`, que decide se este boot
-  conta ([Atualizações](Updates-pt-BR#contagem-de-boots)).
+- O dbus-broker roda o barramento do sistema, e o logind inicia nele.
+- O `systemd-boot-check-no-failures.service` roda antes do `boot-complete.target`, que decide se
+  este boot conta ([Atualizações](Updates-pt-BR#contagem-de-boots)).
 - Em um boot de teste, o `boot-check` informa o estado e desliga ([Testes](Testing-pt-BR#boot-check)).
 
 ## Primeiro boot

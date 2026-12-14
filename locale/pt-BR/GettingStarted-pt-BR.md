@@ -52,7 +52,7 @@ que ele depende muda ([como isso é decidido](Recipes-pt-BR#a-chave-de-build)).
 | Imagem | O que dá boot | Primeira execução |
 |---|---|---|
 | `minimal` | um shell script do busybox como PID 1, a partir de um initramfs | kernel, glibc, busybox |
-| `base` | systemd como PID 1, a partir de um initramfs | adiciona util-linux e systemd |
+| `base` | systemd como PID 1, a partir de um initramfs | adiciona util-linux, systemd e dbus-broker |
 | `disk` | um disco GPT por UEFI, com slots A/B de `/usr`, e depois os cenários de atualização | adiciona TLS, curl, GnuPG; cerca de 5 minutos de boots |
 | `desktop` | `base` mais o compositor e um cliente Wayland, conduzidos com o ponteiro e verificados na tela | adiciona Mesa, libinput, xkbcommon, seatd e o compositor (Rust) |
 

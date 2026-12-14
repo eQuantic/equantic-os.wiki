@@ -52,7 +52,7 @@ etwas, wovon sie abhängt, ändert ([wie das entschieden wird](Recipes-de#der-bu
 | Image | Was es bootet | Erster Lauf |
 |---|---|---|
 | `minimal` | ein busybox-Shellskript als PID 1, aus einem initramfs | Kernel, glibc, busybox |
-| `base` | systemd als PID 1, aus einem initramfs | ergänzt util-linux und systemd |
+| `base` | systemd als PID 1, aus einem initramfs | ergänzt util-linux, systemd und dbus-broker |
 | `disk` | eine GPT-Disk über UEFI, mit A/B-`/usr`-Slots, danach die Update-Szenarien | ergänzt TLS, curl, GnuPG; etwa 5 Minuten Boots |
 | `desktop` | `base` plus der Compositor und ein Wayland-Client, mit dem Zeiger bedient und auf dem Bildschirm geprüft | ergänzt Mesa, libinput, xkbcommon, seatd und den Compositor (Rust) |
 

@@ -16,7 +16,11 @@ Kommentar über dem `[source]` jedes Rezepts; diese Seite fasst sie zusammen.
 | `gcc-runtime` | Toolbox | `libgcc_s` und `libstdc++`, aus dem Compiler der Toolbox kopiert ([Stage 0](Toolbox-de#stage-0)) | nicht heruntergeladen |
 | `busybox` | 1.38.0 | die Shell und kleine Werkzeuge, bis jedes ersetzt ist | der veröffentlichte sha256 von busybox.net |
 | `util-linux` | 2.42.4 | libmount, libblkid, libuuid, libfdisk (vorerst nur Bibliotheken) | die signierte `sha256sums.asc` von kernel.org |
-| `systemd` | 262.2 | init, udev, networkd, resolved, sysupdate, systemd-boot, ukify | Tag-Archiv von GitHub; keine veröffentlichte Checksumme, bei zwei Downloads gleich |
+| `systemd` | 262.2 | init, udev, networkd, resolved, logind, sysupdate, systemd-boot, ukify; PAM-Sitzungen, wobei libpam für eine Unit geladen wird, die `PAMName=` nennt | Tag-Archiv von GitHub; keine veröffentlichte Checksumme, bei zwei Downloads gleich |
+| `expat` | 2.11.0 | ein XML-Parser, für die Konfiguration des Bus-Launchers | Signatur von Sebastian Pipping, dem Maintainer von expat; der sha256 stimmt mit dem Digest von GitHub für das Release-Asset überein |
+| `dbus-broker` | 37 | der D-Bus-Systembus und der jedes Benutzers, mit der Bus-Konfiguration, den Units `dbus.socket` und dem Benutzer `dbus` | Signatur von David Rheinsberg, dem Maintainer von dbus-broker; der sha256 stimmt mit dem Digest von GitHub und der eigenen `.sha256sum` des Releases überein |
+| `libxcrypt` | 4.5.2 | libcrypt, Passwort-Hashing, das glibc nicht mehr mitliefert und das der Build von Linux-PAM braucht | Signatur von Björn Esser, dem Maintainer von libxcrypt, dessen Schlüssel aus dem Release und aus seinem GitHub-Konto genommen wurde; der sha256 stimmt mit dem Digest von GitHub und der eigenen `.sha256sum` des Releases überein |
+| `linux-pam` | 1.7.4 | Linux-PAM, das die logind-Sitzung des Compositors öffnet; ohne `pam_unix`, bis Passwörter kommen | Signatur von Dmitry V. Levin, einem Maintainer von Linux-PAM; der sha256 stimmt mit dem Digest von GitHub für das Release-Asset überein |
 
 ## Kompression, TLS und Vertrauen
 
@@ -55,8 +59,8 @@ Kommentar über dem `[source]` jedes Rezepts; diese Seite fasst sie zusammen.
 | `libinput` | 1.32.0 | Tastaturen, Mäuse, Touchpads, Tablets | signierter Git-Tag von Peter Hutterer; das Archiv enthält den getaggten Baum |
 | `libxkbcommon` | 1.13.1 | Tastaturbelegungen | unsignierter Tag; der Baum des Archivs stimmte mit dem `orig`-Tarball von Debian überein |
 | `xkeyboard-config` | 2.48 | die Tastaturlayouts, die libxkbcommon liest | Signatur von Sergey Udaltsov |
-| `seatd` | 0.9.3 | libseat, mit seinem eingebauten Backend | unsignierter Tag; derselbe Commit auf sr.ht und im GitHub-Mirror, und das Archiv enthält seinen Baum |
-| `eqos-desktop` | 0.1.0 | `eqos-compositor` und `probe-client` ([Grafik](Graphics-de)) | aus `desktop/` in diesem Repository gebaut; Crates durch `Cargo.lock` festgelegt |
+| `seatd` | 0.9.3 | libseat, nur über logind | unsignierter Tag; derselbe Commit auf sr.ht und im GitHub-Mirror, und das Archiv enthält seinen Baum |
+| `eqos-desktop` | 0.1.0 | `eqos-compositor`, seine Unit und sein PAM-Dienst, und `probe-client` ([Grafik](Graphics-de)) | aus `desktop/` in diesem Repository gebaut; Crates durch `Cargo.lock` festgelegt |
 | `font-inter` | 4.1 | Inter, die Schriftart der Oberfläche: ihr statisches TrueType Regular, Medium, SemiBold und Bold | keine Prüfsumme veröffentlicht; das sha256, das der Cask `font-inter` von Homebrew und das Paket `inter-font` von Arch Linux beide für dieselbe URL festhalten |
 | `eqos-probes` | 1 | `probe-gl` und `probe-dmabuf`, die C-Clients des Desktop-Tests ([Grafik](Graphics-de#der-beweis)) | aus dem Ordner des Rezepts gebaut |
 

@@ -45,9 +45,9 @@ duas units decidem o seu destino:
 
 1. O systemd-boot dá boot na entrada mais nova com tentativas restantes e gasta uma renomeando o
    arquivo (`+3-0` vira `+2-1`).
-2. O `boot-complete.target` só é alcançado quando o `equanticos-health-check.service` tem sucesso:
-   nenhuma unit falhou. (O próprio `systemd-boot-check-no-failures` do systemd pergunta por D-Bus,
-   que a imagem ainda não tem.)
+2. O `boot-complete.target` só é alcançado quando o próprio `systemd-boot-check-no-failures.service`
+   do systemd tem sucesso: nenhuma unit falhou. Ele pergunta ao PID 1 pelo barramento do sistema, que
+   o dbus-broker roda.
 3. Quando é alcançado, o `systemd-bless-boot` remove o contador (`equanticos_0.2.efi`): a versão é
    mantida em definitivo.
 4. Uma versão cujos boots nunca se completam fica sem tentativas (`equanticos_0.2+0-3.efi`), e o

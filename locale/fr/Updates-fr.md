@@ -46,9 +46,9 @@ chargeur de démarrage et deux units décident de son sort :
 
 1. systemd-boot démarre l'entrée la plus récente qui a encore des essais, et en dépense un en
    renommant le fichier (`+3-0` devient `+2-1`).
-2. `boot-complete.target` n'est atteint que lorsque `equanticos-health-check.service` réussit : aucune
-   unit n'a échoué. (Le `systemd-boot-check-no-failures` de systemd demande via D-Bus, que l'image n'a
-   pas encore.)
+2. `boot-complete.target` n'est atteint que lorsque le propre `systemd-boot-check-no-failures.service`
+   de systemd réussit : aucune unit n'a échoué. Il interroge le PID 1 via le bus système, que fait
+   tourner dbus-broker.
 3. Quand il est atteint, `systemd-bless-boot` retire le compteur (`equanticos_0.2.efi`) : la version est
    conservée pour de bon.
 4. Une version dont les démarrages ne se terminent jamais épuise ses essais

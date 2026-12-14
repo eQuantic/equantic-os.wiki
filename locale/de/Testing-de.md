@@ -52,7 +52,7 @@ Boot vorüber ist. Es wartet auf `systemctl is-system-running --wait`, sammelt F
 aus und schaltet in einem Test-Boot den Rechner aus:
 
 ```
-EQUANTICOS_BOOT_OK init="systemd 262 (262.2)" kernel=7.3.8 state=running usr=erofs:equanticos_0.1 root=ext4 loader=systemd-boot net=10.0.2.15/24
+EQUANTICOS_BOOT_OK init="systemd 262 (262.2)" kernel=7.3.8 state=running usr=erofs:equanticos_0.1 root=ext4 loader=systemd-boot bus=active logind=active activatable=yes net=10.0.2.15/24
 ```
 
 oder, wenn der Zustand nicht `running` ist oder ein Fakt falsch ist:
@@ -64,13 +64,16 @@ EQUANTICOS_BOOT_FAIL state=degraded problems: not-booted-by-systemd-boot ...
 gefolgt von jeder fehlgeschlagenen Unit und den letzten Zeilen ihres Journals, sodass ein Fehler ohne
 erneuten Lauf behoben werden kann.
 
-Was es prüft, hängt von Dateien ab, die das Overlay des Images in `/etc/equanticos/` ablegt:
+Jedes systemd-Image meldet seinen Systembus und logind (`bus=active logind=active`) und ob der Bus die
+Dienste kennt, die er bei Bedarf startet (`activatable=yes`); ein Boot, dem eines der drei fehlt,
+scheitert. Was es sonst prüft, hängt von Dateien ab, die das
+Overlay des Images in `/etc/equanticos/` ablegt:
 
 | Datei | Prüft |
 |---|---|
 | `expect-disk` | `/usr` ist erofs, aus einem usr-Slot eingehängt; `/` ist ext4; systemd-boot hat es gebootet (seine EFI-Variable `LoaderInfo`) |
 | `expect-network` | DHCP hat innerhalb von 30 Sekunden eine IPv4-Adresse vergeben |
-| `expect-desktop` | in einem Test-Boot haben drei Probe-Clients ihre Fenster gezeigt, der GL-Client hat den Klick des Tests erhalten, der dma-buf-Client hat das Schließen erhalten, das sein Rahmen gesendet hat, und der Software-Client wurde maximiert und wiederhergestellt ([Grafik](Graphics-de#der-beweis)) |
+| `expect-desktop` | in einem Test-Boot läuft der Compositor in einer logind-Sitzung auf seat0 und VT 1, vom Typ `wayland` und aktiv, deren Benutzerbus antwortet; drei Probe-Clients haben ihre Fenster gezeigt, der GL-Client hat den Klick des Tests erhalten, der dma-buf-Client hat das Schließen erhalten, das sein Rahmen gesendet hat, und der Software-Client wurde maximiert und wiederhergestellt ([Grafik](Graphics-de#der-beweis)) |
 
 Eine neue Art von Fakt läuft genauso: eine Datei, die sagt, dass das Image sie erwartet, eine Prüfung
 in `boot-check` und ein Wort in `problems`, wenn sie scheitert.

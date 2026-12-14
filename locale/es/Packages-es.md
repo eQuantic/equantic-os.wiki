@@ -16,7 +16,11 @@ Cada receta del repositorio, para qué sirve y cómo se verificó su fuente. El 
 | `gcc-runtime` | toolbox | `libgcc_s` y `libstdc++`, copiadas del compilador de la toolbox ([stage 0](Toolbox-es#stage-0)) | no se descarga |
 | `busybox` | 1.38.0 | el shell y pequeñas herramientas, hasta que se reemplace cada una | el sha256 publicado por busybox.net |
 | `util-linux` | 2.42.4 | libmount, libblkid, libuuid, libfdisk (solo bibliotecas, por ahora) | el `sha256sums.asc` firmado de kernel.org |
-| `systemd` | 262.2 | init, udev, networkd, resolved, sysupdate, systemd-boot, ukify | el archivo de tag de GitHub; sin checksum publicado, el mismo en dos descargas |
+| `systemd` | 262.2 | init, udev, networkd, resolved, logind, sysupdate, systemd-boot, ukify; sesiones PAM, cargando libpam para una unidad que nombra `PAMName=` | el archivo de tag de GitHub; sin checksum publicado, el mismo en dos descargas |
+| `expat` | 2.11.0 | un parser de XML, para la configuración del lanzador del bus | firma de Sebastian Pipping, el maintainer de expat; el sha256 coincide con el digest de GitHub del asset de la release |
+| `dbus-broker` | 37 | el bus del sistema D-Bus y el de cada usuario, con la configuración del bus, las unidades `dbus.socket` y el usuario `dbus` | firma de David Rheinsberg, el maintainer de dbus-broker; el sha256 coincide con el digest de GitHub y con el `.sha256sum` propio de la release |
+| `libxcrypt` | 4.5.2 | libcrypt, el hash de contraseñas, que glibc ya no incluye y que necesita el build de Linux-PAM | firma de Björn Esser, el maintainer de libxcrypt, con su clave tomada de la release y de su cuenta de GitHub; el sha256 coincide con el digest de GitHub y con el `.sha256sum` propio de la release |
+| `linux-pam` | 1.7.4 | Linux-PAM, que abre la sesión de logind del compositor; sin `pam_unix` hasta que lleguen las contraseñas | firma de Dmitry V. Levin, un maintainer de Linux-PAM; el sha256 coincide con el digest de GitHub del asset de la release |
 
 ## Compresión, TLS y confianza
 
@@ -55,8 +59,8 @@ Cada receta del repositorio, para qué sirve y cómo se verificó su fuente. El 
 | `libinput` | 1.32.0 | teclados, ratones, touchpads, tabletas | tag git firmado por Peter Hutterer; el archivo contiene el árbol del tag |
 | `libxkbcommon` | 1.13.1 | keymaps | tag sin firmar; el árbol del archivo coincidió con el tarball `orig` de Debian |
 | `xkeyboard-config` | 2.48 | las distribuciones de teclado que lee libxkbcommon | firma de Sergey Udaltsov |
-| `seatd` | 0.9.3 | libseat, con su backend builtin | tag sin firmar; el mismo commit en sr.ht y en el mirror de GitHub, y el archivo contiene su árbol |
-| `eqos-desktop` | 0.1.0 | `eqos-compositor` y `probe-client` ([Gráficos](Graphics-es)) | construida a partir de `desktop/` en este repositorio; crates fijados por `Cargo.lock` |
+| `seatd` | 0.9.3 | libseat, solo mediante logind | tag sin firmar; el mismo commit en sr.ht y en el mirror de GitHub, y el archivo contiene su árbol |
+| `eqos-desktop` | 0.1.0 | `eqos-compositor`, su unidad y su servicio PAM, y `probe-client` ([Gráficos](Graphics-es)) | construida a partir de `desktop/` en este repositorio; crates fijados por `Cargo.lock` |
 | `font-inter` | 4.1 | Inter, la tipografía de la interfaz: sus TrueType estáticas Regular, Medium, SemiBold y Bold | no publica checksum; el sha256 que registran tanto el cask `font-inter` de Homebrew como el paquete `inter-font` de Arch Linux para la misma URL |
 | `eqos-probes` | 1 | `probe-gl` y `probe-dmabuf`, los clientes en C de la prueba del escritorio ([Gráficos](Graphics-es#la-prueba)) | construida a partir de la carpeta de la receta |
 

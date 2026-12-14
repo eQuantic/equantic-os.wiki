@@ -16,7 +16,11 @@ each recipe's `[source]` is the authority; this page gathers them.
 | `gcc-runtime` | toolbox | `libgcc_s` and `libstdc++`, copied from the toolbox's compiler ([stage 0](Toolbox#stage-0)) | not downloaded |
 | `busybox` | 1.38.0 | the shell and small tools, until each is replaced | busybox.net's published sha256 |
 | `util-linux` | 2.42.4 | libmount, libblkid, libuuid, libfdisk (libraries only, for now) | kernel.org's signed `sha256sums.asc` |
-| `systemd` | 262.2 | init, udev, networkd, resolved, sysupdate, systemd-boot, ukify | GitHub's tag archive; no published checksum, the same on two downloads |
+| `systemd` | 262.2 | init, udev, networkd, resolved, logind, sysupdate, systemd-boot, ukify; PAM sessions, loading libpam for a unit that names `PAMName=` | GitHub's tag archive; no published checksum, the same on two downloads |
+| `expat` | 2.11.0 | an XML parser, for the bus launcher's configuration | signature by Sebastian Pipping, expat's maintainer; the sha256 matches GitHub's digest of the release asset |
+| `dbus-broker` | 37 | the D-Bus system bus and each user's, with the bus configuration, the `dbus.socket` units and the `dbus` user | signature by David Rheinsberg, dbus-broker's maintainer; the sha256 matches GitHub's digest and the release's own `.sha256sum` |
+| `libxcrypt` | 4.5.2 | libcrypt, password hashing, which glibc no longer ships and Linux-PAM's build needs | signature by Björn Esser, libxcrypt's maintainer, his key taken from the release and from his GitHub account; the sha256 matches GitHub's digest and the release's own `.sha256sum` |
+| `linux-pam` | 1.7.4 | Linux-PAM, which opens the compositor's logind session; without `pam_unix` until passwords come | signature by Dmitry V. Levin, a Linux-PAM maintainer; the sha256 matches GitHub's digest of the release asset |
 
 ## Compression, TLS and trust
 
@@ -55,8 +59,8 @@ each recipe's `[source]` is the authority; this page gathers them.
 | `libinput` | 1.32.0 | keyboards, mice, touchpads, tablets | signed git tag by Peter Hutterer; the archive holds the tagged tree |
 | `libxkbcommon` | 1.13.1 | keymaps | unsigned tag; the archive's tree matched Debian's `orig` tarball |
 | `xkeyboard-config` | 2.48 | the keyboard layouts libxkbcommon reads | signature by Sergey Udaltsov |
-| `seatd` | 0.9.3 | libseat, with its builtin backend | unsigned tag; the same commit on sr.ht and the GitHub mirror, and the archive holds its tree |
-| `eqos-desktop` | 0.1.0 | `eqos-compositor` and `probe-client` ([Graphics](Graphics)) | built from `desktop/` in this repository; crates pinned by `Cargo.lock` |
+| `seatd` | 0.9.3 | libseat, through logind only | unsigned tag; the same commit on sr.ht and the GitHub mirror, and the archive holds its tree |
+| `eqos-desktop` | 0.1.0 | `eqos-compositor`, its unit and PAM service, and `probe-client` ([Graphics](Graphics)) | built from `desktop/` in this repository; crates pinned by `Cargo.lock` |
 | `font-inter` | 4.1 | Inter, the interface's typeface: its static TrueType Regular, Medium, SemiBold and Bold | no checksum published; the sha256 Homebrew's `font-inter` cask and Arch Linux's `inter-font` package both record for the same URL |
 | `eqos-probes` | 1 | `probe-gl` and `probe-dmabuf`, the C clients of the desktop test ([Graphics](Graphics#the-proof)) | built from the recipe's folder |
 

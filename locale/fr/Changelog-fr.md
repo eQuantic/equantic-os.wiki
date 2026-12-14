@@ -6,6 +6,23 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8b : les sessions via logind
+
+*14 décembre 2026*
+
+Chaque image avec systemd a un bus système D-Bus, que fait tourner dbus-broker, et logind dessus ; le
+rapport de démarrage nomme les deux, et un démarrage sans eux échoue. Le compositeur tourne dans une
+session logind de type `wayland` sur seat0 et le VT 1 : son unit ouvre la session via un service PAM
+qui lui est propre, le `pam_systemd` de Linux-PAM l'enregistre, et libseat, désormais construit avec le
+seul backend logind, prend les périphériques d'affichage et d'entrée auprès de logind. Le test du bureau
+relit la session depuis logind et exige que le bus utilisateur de la session réponde. Linux-PAM est
+construit sans `pam_unix`, puisque personne ne se connecte encore avec un mot de passe, et son build a
+besoin de libcrypt, que fournit libxcrypt maintenant que glibc ne la livre plus ; expat vient avec le
+bus. Les démarrages de l'image `disk` sont « blessed » par le propre contrôle de santé de systemd,
+`systemd-boot-check-no-failures`, qui avait besoin du bus, à la place du script qui en tenait lieu.
+Voir [Graphismes](Graphics-fr#le-compositeur) et
+[Mises à jour et rollback](Updates-fr#comptage-des-démarrages).
+
 ## Jalon 8a : les cadres de fenêtre
 
 *14 décembre 2026* · [`cfd2bb3`](https://github.com/eQuantic/equantic-os/commit/cfd2bb3)

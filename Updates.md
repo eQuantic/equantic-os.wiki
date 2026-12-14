@@ -45,9 +45,8 @@ units decide its fate:
 
 1. systemd-boot boots the newest entry with tries left, and spends one by renaming the file
    (`+3-0` becomes `+2-1`).
-2. `boot-complete.target` is reached only when `equanticos-health-check.service` succeeds: no unit
-   has failed. (systemd's own `systemd-boot-check-no-failures` asks over D-Bus, which the image does
-   not have yet.)
+2. `boot-complete.target` is reached only when systemd's own `systemd-boot-check-no-failures.service`
+   succeeds: no unit has failed. It asks PID 1 over the system bus, which dbus-broker runs.
 3. When it is reached, `systemd-bless-boot` removes the counter (`equanticos_0.2.efi`): the version
    is kept for good.
 4. A version whose boots never complete runs out of tries (`equanticos_0.2+0-3.efi`), and

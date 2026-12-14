@@ -17,7 +17,7 @@ Schriftart der Oberfläche. Der Rest der Shell kommt als Nächstes ([Roadmap](Ro
 | Zeichnen | Mesa: GBM, EGL, OpenGL ES, und llvmpipe auf LLVM | Puffer, die das Display ausliest, und das Zeichnen hinein; llvmpipe, wo kein GPU-Treiber das Display beansprucht |
 | Eingabe | evdev, libevdev, mtdev, libinput | Tastaturen, Mäuse, Touchpads und Tablets |
 | Tastaturbelegungen | libxkbcommon, xkeyboard-config | Tastencodes in Symbole, in jedem Layout |
-| Seat | libseat (der eingebaute Backend von seatd) | Zugriff auf die Display- und Eingabegeräte |
+| Seat | logind, über libseat; der Systembus von dbus-broker; Linux-PAM | die Sitzung des Compositors auf seat0 und der Zugriff auf die Display- und Eingabegeräte |
 | Compositor | `eqos-compositor`, in Rust auf [Smithay](https://github.com/Smithay/smithay) | Fenster und ihre Rahmen, Zeiger, Fokus, das Wayland-Protokoll |
 | Clients | libwayland, das EGL von Mesa auf Wayland | worauf C-Clients und EGL aufbauen |
 | Text | cosmic-text und Inter unter `/usr/share/fonts` | Shaping, Layout und Rasterung, in der Schriftart der Oberfläche |
@@ -48,10 +48,17 @@ Was er heute kann:
 - **Eingabe.** libinput über den Seat: relative und absolute Zeigerbewegung, Tasten, Scrollen und
   Tastenanschläge, mit einer Tastaturbelegung aus xkeyboard-config. Der Zeiger ist ein Pfeil, den der
   Compositor selbst zeichnet.
+- **Sitzung.** Er läuft in einer logind-Sitzung vom Typ `wayland` auf seat0 und VT 1. Seine Unit nennt
+  einen PAM-Dienst, `PAMName=eqos-compositor`, sodass systemd diesen Stack ausführt, bevor es ihn
+  startet, und `pam_systemd` von Linux-PAM registriert die Sitzung; libseat bezieht dann die Display-
+  und Eingabegeräte von logind, über den Systembus, den dbus-broker betreibt. libseat wird nur mit dem
+  logind-Backend gebaut, sodass ein Compositor, der keine Sitzung erhält, nicht startet, statt die
+  Geräte selbst zu öffnen.
 
 Er läuft als `eqos-compositor.service`, eine Unit mit `Type=notify`: systemd betrachtet ihn als
 gestartet, sobald sein erstes Bild auf dem Bildschirm ist, sodass ein Boot, der `running` erreicht,
-einen Desktop hat. Clients finden ihn unter `/run/equanticos-desktop/wayland-0`.
+einen Desktop hat. Clients finden ihn unter `/run/user/0/wayland-0`, dem Laufzeitverzeichnis seiner
+Sitzung.
 
 Mesa wird mit llvmpipe gebaut, seinem Software-Renderer: Er kompiliert Shader mit LLVM (aus dem
 Quellcode gebaut, nur das X86-Target, eine gemeinsame `libLLVM`) zum eigenen Code der CPU und verteilt
@@ -175,16 +182,17 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
 8. Es klickt auf die Maximieren-Schaltfläche des Software-Fensters: Der Client zeichnet sich in
    1280x768 neu, und der Bildschirm ist unterhalb der Leiste grün. Ein Doppelklick auf die Leiste
    stellt es in 640x400 an seinem Platz wieder her.
-9. `boot-check` meldet, was die Clients erhalten haben, `close=received` und `maximise=restored` (sobald
-   auch der Compositor das Fenster wiederhergestellt gezeigt hat), und
-   den Boot als sauber.
+9. `boot-check` liest die Sitzung des Compositors von logind zurück
+   (`seat=seat0 vt=1 type=wayland session-state=active`), prüft, dass der Benutzerbus der Sitzung
+   antwortet, und meldet, was die Clients erhalten haben, `close=received` und `maximise=restored`
+   (sobald auch der Compositor das Fenster wiederhergestellt gezeigt hat), und den Boot als sauber.
 
 ```bash
 ./eqos test desktop
 ```
 
 ```
-          | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe
+          | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
   screen 1/12  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
   screen 2/12  176x48 at 16,740 as images/desktop/golden/label.ppm
@@ -219,7 +227,7 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
           | EQUANTICOS_DMABUF_CLOSED
           | EQUANTICOS_CLIENT_RESIZED size=1280x768
           | EQUANTICOS_CLIENT_RESIZED size=640x400
-  step 1/1  EQUANTICOS_BOOT_OK ... desktop=click-received close=received maximise=restored gl=llvmpipe
+  step 1/1  EQUANTICOS_BOOT_OK ... seat=seat0 vt=1 type=wayland session-state=active userbus=answers desktop=click-received close=received maximise=restored gl=llvmpipe
   PASS
 ```
 
@@ -244,7 +252,7 @@ prüft; außerhalb von Tests gibt er nichts aus:
 
 | Zeile | Wann |
 |---|---|
-| `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer>` | sein erstes Bild ist auf dem Bildschirm |
+| `EQUANTICOS_COMPOSITOR_READY output=<connector> mode=<w>x<h>@<Hz> socket=wayland-0 renderer=gles:<GL renderer> session=<id>` | sein erstes Bild ist auf dem Bildschirm; die Sitzung ist die logind-Sitzung, in der er läuft |
 | `EQUANTICOS_TEXT label="<text>" font=<family> box=<x>,<y>,<w>x<h>` | mit seinem ersten Bild: das Label, die Familie, die das Schriftsystem gewählt hat (`none` ohne Schriften), und wo es liegt |
 | `EQUANTICOS_WINDOW_MAPPED app_id=<id> geometry=<x>,<y>,<w>x<h> buffer=<shm\|dmabuf> decoration=<server\|client>` | ein Bild mit einem neuen Fenster ist auf dem Bildschirm; die Geometrie ist die des Inhalts, die Leiste liegt darüber |
 | `EQUANTICOS_WINDOW_MOVED app_id=<id> geometry=...` | ein Bild mit dem Fenster an einem neuen Platz ist auf dem Bildschirm, sobald ein Ziehen geendet hat |
@@ -257,5 +265,5 @@ prüft; außerhalb von Tests gibt er nichts aus:
 Jede wird beim Vblank des Bildes ausgegeben, das sie zeigt, nicht wenn das Bild gezeichnet wird, sodass
 ein Screenshot auf der Zeile zeigt, was sie sagt. Ein Fenster wird mit dem verglichen, was zuletzt über
 es ausgegeben wurde, sodass eine Zeile immer bedeutet, dass sich der Bildschirm geändert hat. Dieselben
-Zeilen gehen nach `/run/equanticos-desktop/marks`, wo `boot-check`, das die Konsole nicht lesen kann,
+Zeilen gehen nach `/run/user/0/marks`, wo `boot-check`, das die Konsole nicht lesen kann,
 findet, was der Bildschirm schon gezeigt hat.

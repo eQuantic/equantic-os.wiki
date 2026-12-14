@@ -51,7 +51,7 @@ boot termina. Ele espera por `systemctl is-system-running --wait`, coleta fatos,
 em um boot de teste, desliga a máquina:
 
 ```
-EQUANTICOS_BOOT_OK init="systemd 262 (262.2)" kernel=7.3.8 state=running usr=erofs:equanticos_0.1 root=ext4 loader=systemd-boot net=10.0.2.15/24
+EQUANTICOS_BOOT_OK init="systemd 262 (262.2)" kernel=7.3.8 state=running usr=erofs:equanticos_0.1 root=ext4 loader=systemd-boot bus=active logind=active activatable=yes net=10.0.2.15/24
 ```
 
 ou, quando o estado não é `running` ou algum fato está errado:
@@ -63,13 +63,16 @@ EQUANTICOS_BOOT_FAIL state=degraded problems: not-booted-by-systemd-boot ...
 seguida de cada unit que falhou e das últimas linhas do seu journal, para que uma falha possa ser
 corrigida sem rodar de novo.
 
-O que ele verifica depende de arquivos que o overlay da imagem coloca em `/etc/equanticos/`:
+Toda imagem com systemd informa o seu barramento do sistema e o logind (`bus=active logind=active`),
+e se o barramento conhece os serviços que pode iniciar sob demanda (`activatable=yes`); um boot em que
+falta qualquer um dos três falha. O que mais ele verifica depende de arquivos que
+o overlay da imagem coloca em `/etc/equanticos/`:
 
 | Arquivo | Verifica |
 |---|---|
 | `expect-disk` | `/usr` é erofs, montado a partir de um slot usr; `/` é ext4; o systemd-boot deu boot nele (a sua variável EFI `LoaderInfo`) |
 | `expect-network` | o DHCP deu um endereço IPv4 em até 30 segundos |
-| `expect-desktop` | em um boot de teste, três clientes de teste mostraram as suas janelas, o cliente GL recebeu o clique do teste, o cliente dma-buf recebeu o pedido de fechar que a sua moldura enviou, e o de software foi maximizado e restaurado ([Gráficos](Graphics-pt-BR#a-prova)) |
+| `expect-desktop` | em um boot de teste, o compositor roda em uma sessão do logind no seat0 e no VT 1, do tipo `wayland` e ativa, cujo barramento de usuário responde; três clientes de teste mostraram as suas janelas, o cliente GL recebeu o clique do teste, o cliente dma-buf recebeu o pedido de fechar que a sua moldura enviou, e o de software foi maximizado e restaurado ([Gráficos](Graphics-pt-BR#a-prova)) |
 
 Um novo tipo de fato segue o mesmo caminho: um arquivo que diz que a imagem o espera, uma verificação
 no `boot-check` e uma palavra em `problems` quando falha.

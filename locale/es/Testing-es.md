@@ -52,7 +52,7 @@ el boot ha terminado. Espera a `systemctl is-system-running --wait`, reúne dato
 y, en un boot de prueba, apaga la máquina:
 
 ```
-EQUANTICOS_BOOT_OK init="systemd 262 (262.2)" kernel=7.3.8 state=running usr=erofs:equanticos_0.1 root=ext4 loader=systemd-boot net=10.0.2.15/24
+EQUANTICOS_BOOT_OK init="systemd 262 (262.2)" kernel=7.3.8 state=running usr=erofs:equanticos_0.1 root=ext4 loader=systemd-boot bus=active logind=active activatable=yes net=10.0.2.15/24
 ```
 
 o, cuando el estado no es `running` o algún dato es incorrecto:
@@ -64,13 +64,16 @@ EQUANTICOS_BOOT_FAIL state=degraded problems: not-booted-by-systemd-boot ...
 seguida de cada unidad fallida y las últimas líneas de su journal, para que un fallo pueda corregirse
 sin volver a ejecutar.
 
-Lo que comprueba depende de los archivos que el overlay de la imagen pone en `/etc/equanticos/`:
+Cada imagen con systemd informa de su bus del sistema y de logind (`bus=active logind=active`), y de
+si el bus conoce los servicios que puede arrancar bajo demanda (`activatable=yes`); un boot al que le
+falta cualquiera de los tres falla. Lo demás que comprueba depende de los archivos
+que el overlay de la imagen pone en `/etc/equanticos/`:
 
 | Archivo | Comprueba |
 |---|---|
 | `expect-disk` | `/usr` es erofs, montado desde un slot usr; `/` es ext4; systemd-boot lo arrancó (su variable EFI `LoaderInfo`) |
 | `expect-network` | DHCP dio una dirección IPv4 en 30 segundos |
-| `expect-desktop` | en un boot de prueba, tres clientes de prueba mostraron sus ventanas, el GL recibió el clic de la prueba, el dma-buf recibió el cierre que envió su marco, y el de software fue maximizado y restaurado ([Gráficos](Graphics-es#la-prueba)) |
+| `expect-desktop` | en un boot de prueba, el compositor corre en una sesión de logind en seat0 y la VT 1, de tipo `wayland` y activa, cuyo bus de usuario responde; tres clientes de prueba mostraron sus ventanas, el GL recibió el clic de la prueba, el dma-buf recibió el cierre que envió su marco, y el de software fue maximizado y restaurado ([Gráficos](Graphics-es#la-prueba)) |
 
 Un nuevo tipo de dato sigue el mismo camino: un archivo que dice que la imagen lo espera, una
 comprobación en `boot-check`, y una palabra en `problems` cuando falla.

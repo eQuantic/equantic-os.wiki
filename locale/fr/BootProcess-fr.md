@@ -76,8 +76,9 @@ systemd, désormais PID 1 du vrai système, démarre `multi-user.target` :
 - `/usr` est le slot erofs en lecture seule que l'UKI a nommé : tout l'OS.
 - `systemd-gpt-auto-generator` trouve l'ESP et la monte sur `/boot`.
 - systemd-networkd et systemd-resolved montent le réseau ([Réseau et confiance](NetworkAndTrust-fr)).
-- `equanticos-health-check.service` s'exécute avant `boot-complete.target`, qui décide si ce démarrage
-  compte ([Mises à jour et rollback](Updates-fr#comptage-des-démarrages)).
+- dbus-broker fait tourner le bus système, et logind démarre dessus.
+- `systemd-boot-check-no-failures.service` s'exécute avant `boot-complete.target`, qui décide si ce
+  démarrage compte ([Mises à jour et rollback](Updates-fr#comptage-des-démarrages)).
 - Dans un démarrage de test, `boot-check` rapporte l'état et éteint la machine
   ([Tests](Testing-fr#boot-check)).
 

@@ -45,9 +45,9 @@ cargador de arranque y dos unidades deciden su destino:
 
 1. systemd-boot arranca la entrada más nueva con intentos restantes, y gasta uno renombrando el
    archivo (`+3-0` pasa a `+2-1`).
-2. `boot-complete.target` solo se alcanza cuando `equanticos-health-check.service` tiene éxito:
-   ninguna unidad ha fallado. (El propio `systemd-boot-check-no-failures` de systemd pregunta por
-   D-Bus, que la imagen todavía no tiene.)
+2. `boot-complete.target` solo se alcanza cuando el propio `systemd-boot-check-no-failures.service`
+   de systemd tiene éxito: ninguna unidad ha fallado. Pregunta a PID 1 por el bus del sistema, que
+   ejecuta dbus-broker.
 3. Cuando se alcanza, `systemd-bless-boot` elimina el contador (`equanticos_0.2.efi`): la versión se
    conserva definitivamente.
 4. Una versión cuyos boots nunca se completan se queda sin intentos (`equanticos_0.2+0-3.efi`), y

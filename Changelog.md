@@ -6,6 +6,21 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8b: sessions through logind
+
+*December 14, 2026*
+
+Every image with systemd has a D-Bus system bus, run by dbus-broker, and logind on it; the boot report
+names both, and a boot without them fails. The compositor runs in a logind session of type `wayland`
+on seat0 and VT 1: its unit opens the session through a PAM service of its own, Linux-PAM's
+`pam_systemd` registers it, and libseat, now built with the logind backend only, takes the display and
+input devices from logind. The desktop test reads the session back from logind and requires the
+session's user bus to answer. Linux-PAM is built without `pam_unix`, since nobody logs in with a
+password yet, and its build needs libcrypt, which libxcrypt provides now that glibc no longer ships it;
+expat comes with the bus. The disk image's boots are blessed by systemd's own health check,
+`systemd-boot-check-no-failures`, which needed the bus, in place of the script that stood in for it.
+See [Graphics](Graphics#the-compositor) and [Updates](Updates#boot-counting).
+
 ## Milestone 8a: window frames
 
 *December 14, 2026* · [`cfd2bb3`](https://github.com/eQuantic/equantic-os/commit/cfd2bb3)

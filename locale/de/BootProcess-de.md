@@ -76,8 +76,9 @@ systemd, jetzt PID 1 des echten Systems, startet `multi-user.target`:
 - `/usr` ist der schreibgeschützte erofs-Slot, den das UKI nannte: das gesamte Betriebssystem.
 - `systemd-gpt-auto-generator` findet die ESP und hängt sie unter `/boot` ein.
 - systemd-networkd und systemd-resolved bringen das Netzwerk hoch ([Netzwerk und Vertrauen](NetworkAndTrust-de)).
-- `equanticos-health-check.service` läuft vor `boot-complete.target`, das entscheidet, ob dieser Boot
-  zählt ([Updates](Updates-de#boot-zählung)).
+- dbus-broker betreibt den Systembus, und logind startet darauf.
+- `systemd-boot-check-no-failures.service` läuft vor `boot-complete.target`, das entscheidet, ob
+  dieser Boot zählt ([Updates](Updates-de#boot-zählung)).
 - In einem Test-Boot meldet `boot-check` den Zustand und schaltet aus ([Tests](Testing-de#boot-check)).
 
 ## Erster Boot

@@ -11,9 +11,9 @@ kernel, et comment son démarrage est testé.
 | Image | PID 1 | Démarre depuis | Son test réussit quand |
 |---|---|---|---|
 | `minimal` | un script shell busybox | initramfs | `/init` exécute glibc lui-même |
-| `base` | systemd | initramfs | `systemctl is-system-running --wait` dit `running` : aucune unit en échec |
+| `base` | systemd | initramfs | `systemctl is-system-running --wait` dit `running` : aucune unit en échec, et le bus système et logind tournent |
 | `disk` | systemd | un disque GPT, via UEFI | comme `base`, plus `/usr` est en erofs depuis un slot usr, la racine est en ext4, systemd-boot l'a démarré et le DHCP a donné une adresse ; puis ses [scénarios de mise à jour](Updates-fr#les-scénarios) |
-| `desktop` | systemd | initramfs | comme `base`, plus [le compositeur](Graphics-fr) qui dessine avec OpenGL ES, les fenêtres de trois clients (wl_shm, linux-dmabuf, EGL) dans ses cadres, le pointeur et le clic, et une fenêtre déplacée, fermée, agrandie et restaurée par sa barre, chacun vérifié sur l'écran |
+| `desktop` | systemd | initramfs | comme `base`, plus [le compositeur](Graphics-fr) dans une session logind sur seat0 et le VT 1, qui dessine avec OpenGL ES, les fenêtres de trois clients (wl_shm, linux-dmabuf, EGL) dans ses cadres, le pointeur et le clic, et une fenêtre déplacée, fermée, agrandie et restaurée par sa barre, chacun vérifié sur l'écran |
 
 Chacune s'appuie sur celle du dessus, et chacune existe parce qu'elle prouve quelque chose que les
 autres ne prouvent pas.

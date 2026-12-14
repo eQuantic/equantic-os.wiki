@@ -52,7 +52,7 @@ de lo que depende ([cómo se decide](Recipes-es#la-clave-de-build)).
 | Imagen | Qué arranca | Primera ejecución |
 |---|---|---|
 | `minimal` | un script de shell de busybox como PID 1, desde un initramfs | kernel, glibc, busybox |
-| `base` | systemd como PID 1, desde un initramfs | añade util-linux y systemd |
+| `base` | systemd como PID 1, desde un initramfs | añade util-linux, systemd y dbus-broker |
 | `disk` | un disco GPT mediante UEFI, con slots A/B de `/usr`, y después los escenarios de actualización | añade TLS, curl, GnuPG; unos 5 minutos de boots |
 | `desktop` | `base` más el compositor y un cliente Wayland, manejados con el puntero y comprobados en la pantalla | añade Mesa, libinput, xkbcommon, seatd y el compositor (Rust) |
 

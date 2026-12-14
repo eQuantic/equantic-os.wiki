@@ -6,6 +6,22 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8b: sessões pelo logind
+
+*14 de dezembro de 2026*
+
+Toda imagem com systemd tem um barramento de sistema D-Bus, rodado pelo dbus-broker, e o logind nele;
+o relatório do boot nomeia os dois, e um boot sem eles falha. O compositor roda em uma sessão do
+logind do tipo `wayland` no seat0 e no VT 1: a sua unit abre a sessão por um serviço PAM próprio, o
+`pam_systemd` do Linux-PAM a registra, e o libseat, agora construído só com o backend do logind, pega
+os dispositivos de vídeo e de entrada do logind. O teste do desktop lê a sessão de volta a partir do
+logind e exige que o barramento de usuário da sessão responda. O Linux-PAM é construído sem o
+`pam_unix`, já que ninguém faz login com senha ainda, e o seu build precisa da libcrypt, que o
+libxcrypt fornece agora que a glibc não a traz mais; o expat vem com o barramento. Os boots da imagem
+de disco são abençoados pela verificação de saúde do próprio systemd,
+`systemd-boot-check-no-failures`, que precisava do barramento, no lugar do script que fazia as vezes
+dela. Veja [Gráficos](Graphics-pt-BR#o-compositor) e [Atualizações](Updates-pt-BR#contagem-de-boots).
+
 ## Marco 8a: molduras das janelas
 
 *14 de dezembro de 2026* · [`cfd2bb3`](https://github.com/eQuantic/equantic-os/commit/cfd2bb3)

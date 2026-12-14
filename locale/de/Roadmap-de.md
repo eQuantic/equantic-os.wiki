@@ -9,7 +9,6 @@ jeder Meilenstein gebracht hat, steht im [Changelog](Changelog-de).
 
 - **Text für die Clients**: FreeType, HarfBuzz und fontconfig, mit dem ersten Client-Toolkit, und
   JetBrains Mono mit dem ersten Text in Festbreitenschrift.
-- **D-Bus und logind**: Sitzungen, Seats und die Dienste, die Desktops erwarten.
 - **Die Shell**: der Rest des Designsystems eQuantic Glass im Compositor, nach den Fensterrahmen:
   Schatten und gerundete Ecken, Größenänderung an den Rändern und Einrasten, das Fenstermenü, die obere
   Leiste und das Dock (wohin Minimieren führt), der Launcher und Benachrichtigungen.

@@ -6,6 +6,22 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8b: sesiones mediante logind
+
+*14 de diciembre de 2026*
+
+Cada imagen con systemd tiene un bus del sistema D-Bus, ejecutado por dbus-broker, y logind sobre él;
+el informe del boot nombra a ambos, y un boot sin ellos falla. El compositor corre en una sesión de
+logind de tipo `wayland` en seat0 y la VT 1: su unidad abre la sesión mediante un servicio PAM propio,
+el `pam_systemd` de Linux-PAM la registra, y libseat, ahora construida solo con el backend de logind,
+toma de logind los dispositivos de pantalla y de entrada. La prueba del escritorio lee la sesión de
+vuelta desde logind y exige que el bus de usuario de la sesión responda. Linux-PAM se construye sin
+`pam_unix`, ya que todavía nadie inicia sesión con una contraseña, y su build necesita libcrypt, que
+ahora proporciona libxcrypt, puesto que glibc ya no la incluye; expat llega con el bus. Los boots de
+la imagen de disco los bendice el propio health check de systemd, `systemd-boot-check-no-failures`,
+que necesitaba el bus, en lugar del script que lo sustituía. Véase
+[Gráficos](Graphics-es#el-compositor) y [Actualizaciones](Updates-es#conteo-de-boots).
+
 ## Hito 8a: marcos de ventana
 
 *14 de diciembre de 2026* · [`cfd2bb3`](https://github.com/eQuantic/equantic-os/commit/cfd2bb3)
