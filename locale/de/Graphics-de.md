@@ -147,14 +147,39 @@ Shadern, über das, was Smithay für eigenes Zeichnen anbietet (`desktop/composi
   nur außerhalb der Form zu sehen, sodass die durchscheinende Leiste den Desktop hinter sich zeigt.
 
 Ein maximiertes Fenster schließt mit dem Bildschirm ab: ungerundete Ecken, kein Zuschnitt, kein
-Schatten. Der Zeiger erreicht ein Fenster nur auf seiner Form, sodass ein Druck in eine weggeschnittene
-Ecke dem Desktop gehört oder dem Fenster darunter.
+Schatten. Der Zeiger erreicht ein Fenster nur auf seiner Form oder seinen Griffen (unten); eine
+weggeschnittene Ecke liegt innerhalb des Griffs ihrer Ecke.
 
 Der Shader des Schattens nimmt die Unschärfe des ungerundeten Rechtecks in geschlossener Form, ein
 Produkt zweier Fehlerfunktionen, und zieht ab, was die Ecken wegschneiden, an vier abgetasteten Zeilen
 in jedem Band der Ecken. Dasselbe Modell läuft auf der CPU in `eqos-chrome`, dessen Tests es an der
 Mathematik messen, und der Desktop-Test liest die Pixel des Shaders bei den Werten, die dieses Modell
 ergibt.
+
+### Größenänderung
+
+Die Größe eines gerahmten Fensters wird an seinen Griffen geändert, so wie Board 10 des Design-Canvas
+sie zeichnet:
+
+- jede Seite hat ein 8 px breites Band, 6 px außerhalb des Rahmens und 2 px innerhalb, sodass sich
+  auch ein Fenster, das am Rand des Bildschirms anliegt, in der Größe ändern lässt; jede Ecke hat ein
+  16-px-L entlang beider Seiten, das dort gewinnt, wo sich die Seiten treffen. Ein Griff gehört dem
+  Fenster, das er umrahmt, und liegt über allem, was darunter ist, und ein maximiertes Fenster hat
+  keine;
+- über einem Griff ist der Zeiger ein Doppelpfeil, ↔ oder ↕ an einer Seite und ein diagonaler an
+  einer Ecke, und der Griff leuchtet als 2 px breite Linie in accent-300 entlang des Rahmens auf, die
+  seinen gerundeten Ecken folgt;
+- ein Ziehen gibt dem Fenster die Größe, die der Zeiger vorgibt: Der Compositor konfiguriert den Client
+  mit dem Zustand `resizing` von xdg-shell, einmal pro Stapel von Eingaben statt bei jeder Bewegung,
+  und hält die nicht gezogenen Seiten dort, wo sie waren, während der Client jede Größe übernimmt. Ein
+  Fenster bleibt innerhalb des Minimums und Maximums seines Clients und nicht kleiner als 160x80, Platz
+  für die Schaltflächen seiner Leiste, und ein Ziehen an seiner Oberseite bringt seine Leiste nie unter
+  die obere Leiste. Ein Client, der seinen eigenen Rahmen zeichnet, kann dasselbe Ziehen starten
+  (`xdg_toplevel.resize`).
+
+Der Compositor meldet die neue Geometrie, sobald das Ziehen endet (`EQUANTICOS_WINDOW_RESIZED`). Das
+Einrasten an den Rändern des Bildschirms, magnetische Ränder und der Einrast-Assistent kommen als
+Nächstes.
 
 ## Die obere Leiste
 
@@ -237,12 +262,15 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
    GL-Client erreichen, der ausgibt, wo er in seinem Fenster gelandet ist, und sich beendet.
 7. Es klickt auf die Schließen-Schaltfläche des dma-buf-Fensters. Der Client erhält das Schließen und
    beendet sich, und wo das dma-buf-Fenster war, zeigt sich das Software-Fenster.
-8. Es klickt auf die Leiste des Software-Fensters in deren oberer linker Ecke, außerhalb der Kurve: Der
-   Druck gehört dem Desktop, sodass kein Fenster aktiv ist und die obere Leiste keines nennt, und der
-   Schatten des Fensters wird wieder zu e1.
+8. Es lässt den Zeiger knapp außerhalb der rechten Seite des Software-Fensters ruhen: Die Seite
+   leuchtet in accent-300 auf, und der Zeiger ist ↔. Es zieht die Seite 100 px hinaus, und das Fenster
+   ist 740x400, seine linke Seite dort, wo sie war, dann zurück; dann die obere linke Ecke um
+   (-50, -30), und das Fenster ist 690x430 bei 270,200, seine rechte und seine untere Seite dort, wo sie
+   waren, dann zurück.
 9. Es klickt auf die Maximieren-Schaltfläche des Software-Fensters: Der Client zeichnet sich in
    1280x740 neu, und der Bildschirm ist unterhalb der oberen Leiste und der eigenen Leiste des Fensters
-   grün, bis in seine ungerundeten Ecken. Ein Doppelklick auf die Leiste des Fensters stellt es in
+   grün, bis in seine ungerundeten Ecken. An seinem rechten Rand bleibt der Zeiger der Pfeil: Ein
+   maximiertes Fenster hat keine Griffe. Ein Doppelklick auf die Leiste des Fensters stellt es in
    640x400 an seinem Platz wieder her.
 10. Wiederhergestellt und allein ist das Fenster aktiv: Der Test findet seine Ecken oben und unten
     zugeschnitten, den Inhalt innerhalb der Kurve, den Schatten e2 neben und unter ihm und keinen unter
@@ -260,40 +288,44 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/14  seen
+  screen 1/19  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/14  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/19  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server
-  screen 3/14  pointer to 0.05,0.5
+  screen 3/19  pointer to 0.05,0.5
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server
-  screen 4/14  seen
+  screen 4/19  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 buffer=shm decoration=server
-  screen 5/14  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 12:34"
-  screen 6/14  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
-          | EQUANTICOS_POINTER x=64 y=440
-  screen 7/14  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
-          | ...
+  screen 5/19  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 23:44"
+  screen 6/19  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+  screen 7/19  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
           | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200
-  screen 8/14  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
-          | EQUANTICOS_POINTER x=832 y=520
-  screen 9/14  1280x800, 2 pixels as expected (...), left click
+  screen 8/19  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
+  screen 9/19  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 10/14  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
+  screen 10/19  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 11/14  1280x800, 2 pixels as expected (...), pointer to 0.2508,0.25, left click
-          | EQUANTICOS_POINTER x=321 y=200
-          | EQUANTICOS_TOPBAR app="" clock="Tue 15 Dec 12:34"
-  screen 12/14  1280x800, 1 pixels as expected (...), pointer to 0.3023,0.2675, left click
+  screen 11/19  1280x800, 2 pixels as expected (...), pointer to 0.753125,0.5375
+  screen 12/19  1280x800, 3 pixels as expected (...), pointer to 0.753125,0.5375, drag to 0.83125,0.5375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,740x400
+  screen 13/19  1280x800, 2 pixels as expected (...), pointer to 0.83125,0.5375, drag to 0.753125,0.5375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400
+  screen 14/19  pointer to 0.246875,0.24375, drag to 0.2078125,0.20625
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,200,690x430
+  screen 15/19  1280x800, 2 pixels as expected (...), pointer to 0.2078125,0.20625, drag to 0.246875,0.24375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400
+  screen 16/19  pointer to 0.3023,0.2675, left click
           | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740
-  screen 13/14  1280x800, 4 pixels as expected (...), pointer to 0.5,0.055, left double-click
+  screen 17/19  1280x800, 4 pixels as expected (...), pointer to 0.9999,0.5
+  screen 18/19  1280x800, 1 pixels as expected (...), pointer to 0.5,0.055, left double-click
           | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 14/14  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
+  screen 19/19  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
           | EQUANTICOS_DMABUF_CLOSED
-          | EQUANTICOS_CLIENT_RESIZED size=1280x740
-          | EQUANTICOS_CLIENT_RESIZED size=640x400
+          | EQUANTICOS_CLIENT_RESIZED size=740x400
+          | ...
   step 1/1  EQUANTICOS_BOOT_OK ... seat=seat0 vt=1 type=wayland session-state=active userbus=answers clock=system desktop=click-received close=received maximise=restored gl=llvmpipe
   PASS
 ```
@@ -312,11 +344,8 @@ die Eingaben verspätet las, bis das Tablet als virtuell markiert wurde. Ihre er
 Meilenstein 5a, fing auf, dass der Screenshot das Standard-VGA von q35 statt virtio-gpu las; Test-Boots
 mit Display haben seitdem kein Standard-VGA mehr.
 
-Die Ecken und die Schatten scheitern ebenso laut. Wird der Formtest aus dem Treffertest genommen,
-landet der Druck in der zugeschnittenen Ecke auf der Leiste, das Fenster bleibt aktiv, das Maximieren
-kommt nie, und der Boot scheitert mit `problems: maximise`; der Druck wurde zuerst ein Pixel links vom
-Fenster gesendet, wo er den Desktop so oder so erreichte, und so wurde das gefunden. Ist der Inhalt
-nicht zugeschnitten und jeder Schatten der von e1, nennt der letzte Schritt die Pixel:
+Die Ecken und die Schatten scheitern ebenso laut. Ist der Inhalt nicht zugeschnitten und jeder
+Schatten der von e1, nennt der letzte Schritt die Pixel:
 `(309,430) is #0d2139, expected #0c1d31` neben dem Fenster und `(320,629) is #80b85c, expected #0c1c31`
 in der Ecke des Inhalts. Dieser Schritt liest den Bildschirm, während `boot-check` den Boot beendet,
 und forge meldete zuerst nur, dass der Socket von QEMU weg war: Eine Bildschirmprüfung nennt jetzt die
@@ -324,6 +353,14 @@ Abweichung des ersten Screenshots ebenso wie die des letzten, der bis dahin ein 
 ist. Ein Shader, der nicht kompiliert, stoppt den Compositor sofort
 (`shaders: Failed to compile Shader`), wie es der erste Schatten tat, an einem Wort, das GLSL
 reserviert: `cast`.
+
+Ebenso die Größenänderung. Ohne den Anker beim Commit lässt das Ziehen an der Ecke das Fenster bei
+`320,230`, und der Schritt, der auf `geometry=270,200,690x430` wartet, läuft nie; mit Griffen an einem
+maximierten Fenster bricht der Schritt an seinem Rand ab, mit `(1273,400) is #ffffff, expected #80b85c`,
+der ↔-Zeiger dort, wo der Pfeil sein sollte. Diese Prüfung bestand zuerst in beiden Fällen: Ihr Zeiger
+hielt 0,02 px vor der Stelle an, an der das Band wäre. Das erste Ziehen ließ den Compositor schlicht
+hängen: Das Ende des Grabs fragte den Zeiger, wo er war, aus dem eigenen Grab des Zeigers heraus, und
+wartete auf sich selbst.
 
 ## Die Marker des Compositors
 

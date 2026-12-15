@@ -53,8 +53,8 @@ Architektur, forge und der Build-Container), **Referenz** (jeder Befehl und jede
 
 eQuanticOS bootet, aktualisiert und rollt heute in QEMU zurück und hat einen eigenen Wayland-Compositor,
 der die Fenster seiner Clients in eigenen Rahmen zeigt, mit gerundeten Ecken und Schatten, deren
-Titelleisten sie verschieben, schließen, maximieren und wiederherstellen, dem Zeiger folgt und mit
-OpenGL ES über llvmpipe von Mesa zeichnet;
+Titelleisten sie verschieben, schließen, maximieren und wiederherstellen und deren Ränder ihre
+Größe ändern, dem Zeiger folgt und mit OpenGL ES über llvmpipe von Mesa zeichnet;
 Clients zeichnen mit EGL oder übergeben dma-bufs, und er zeichnet Text in Inter und eine obere Leiste
 mit der aktiven App und der Uhr. Er läuft in einer logind-Sitzung, auf dem Systembus, den jetzt jedes
 Image mit systemd hat. Einen Desktop, den man

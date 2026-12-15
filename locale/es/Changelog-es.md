@@ -6,6 +6,21 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8e: redimensionado desde los bordes
+
+*15 de diciembre de 2026*
+
+Una ventana con marco se redimensiona desde sus asas, como las dibuja el board 10 del canvas de
+diseño: una franja de 8 px en cada lado, 6 px fuera del marco y 2 px dentro, y una L de 16 px en cada
+esquina, que prevalece donde se juntan los lados y abarca la esquina recortada. El asa bajo el puntero
+se ilumina en accent-300 a lo largo del marco, y el puntero se convierte en la flecha de doble punta
+de su dirección. Un arrastre configura al cliente con el estado `resizing` de xdg-shell una vez por
+lote de entrada, dentro de sus límites y de un mínimo de 160x80, y mantiene en su sitio los lados que
+no se arrastran mientras el cliente confirma cada tamaño; un cliente que dibuja su propio marco puede
+iniciar el mismo arrastre. La prueba del escritorio ilumina un lado, lo arrastra hacia fuera y de
+vuelta, arrastra una esquina hacia fuera y de vuelta, y no encuentra asas en una ventana maximizada.
+Véase [Gráficos](Graphics-es#redimensionado).
+
 ## Hito 8d: esquinas y sombras
 
 *15 de diciembre de 2026* · [`bda602c`](https://github.com/eQuantic/equantic-os/commit/bda602c)

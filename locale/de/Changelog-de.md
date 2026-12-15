@@ -6,6 +6,21 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8e: Größenänderung an den Rändern
+
+*15. Dezember 2026*
+
+Die Größe eines gerahmten Fensters wird an seinen Griffen geändert, so wie Board 10 des Design-Canvas
+sie zeichnet: ein 8 px breites Band an jeder Seite, 6 px außerhalb des Rahmens und 2 px innerhalb, und
+ein 16-px-L an jeder Ecke, das dort gewinnt, wo sich die Seiten treffen, und die weggeschnittene Ecke
+einschließt. Der Griff unter dem Zeiger leuchtet in accent-300 entlang des Rahmens auf, und der Zeiger
+wird zum Doppelpfeil seiner Richtung. Ein Ziehen konfiguriert den Client einmal pro Stapel von
+Eingaben mit dem Zustand `resizing` von xdg-shell, innerhalb seiner Grenzen und einer Untergrenze von
+160x80, und hält die nicht gezogenen Seiten an ihrem Platz, während der Client jede Größe übernimmt;
+ein Client, der seinen eigenen Rahmen zeichnet, kann dasselbe Ziehen starten. Der Desktop-Test lässt
+eine Seite aufleuchten, zieht sie hinaus und zurück, zieht eine Ecke hinaus und zurück und findet an
+einem maximierten Fenster keine Griffe. Siehe [Grafik](Graphics-de#größenänderung).
+
 ## Meilenstein 8d: Ecken und Schatten
 
 *15. Dezember 2026* · [`bda602c`](https://github.com/eQuantic/equantic-os/commit/bda602c)

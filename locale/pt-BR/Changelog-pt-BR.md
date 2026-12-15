@@ -6,6 +6,21 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8e: redimensionamento pelas bordas
+
+*15 de dezembro de 2026*
+
+Uma janela com moldura é redimensionada pelas suas alças, como o board 10 do canvas de design as
+desenha: uma faixa de 8 px em cada lado, 6 px por fora da moldura e 2 px por dentro, e um L de 16 px
+em cada canto, que prevalece onde os lados se encontram e abrange o canto cortado. A alça sob o
+ponteiro se acende em accent-300 ao longo da moldura, e o ponteiro vira a seta de duas pontas da sua
+direção. Um arrasto configura o cliente com o estado `resizing` do xdg-shell uma vez por lote de
+entrada, dentro dos seus limites e de um piso de 160x80, e mantém no lugar os lados não arrastados à
+medida que o cliente faz o commit de cada tamanho; um cliente que desenha a sua própria moldura pode
+iniciar o mesmo arrasto. O teste do desktop acende um lado, arrasta-o para fora e de volta, arrasta
+um canto para fora e de volta, e não encontra alças em uma janela maximizada. Veja
+[Gráficos](Graphics-pt-BR#redimensionamento).
+
 ## Marco 8d: cantos e sombras
 
 *15 de dezembro de 2026* · [`bda602c`](https://github.com/eQuantic/equantic-os/commit/bda602c)

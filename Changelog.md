@@ -6,6 +6,19 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8e: resizing from the edges
+
+*December 15, 2026*
+
+A framed window is resized from its grips, as the design canvas's board 10 draws them: an 8 px band
+on each side, 6 px outside the frame and 2 px in, and a 16 px L at each corner, which wins where the
+sides meet and holds the corner cut away. The grip under the pointer lights up in accent-300 along the
+frame, and the pointer becomes the double-headed arrow of its way. A drag configures the client with
+xdg-shell's `resizing` state once per batch of input, within its limits and a 160x80 floor, and keeps
+the sides not dragged in place as the client commits each size; a client drawing its own frame can
+start the same drag. The desktop test lights a side, drags it out and back, drags a corner out and
+back, and finds no grips on a maximised window. See [Graphics](Graphics#resizing).
+
 ## Milestone 8d: corners and shadows
 
 *December 15, 2026* · [`bda602c`](https://github.com/eQuantic/equantic-os/commit/bda602c)

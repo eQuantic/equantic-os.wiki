@@ -145,13 +145,36 @@ con shaders, mediante lo que Smithay ofrece para dibujar por cuenta propia
   de modo que la barra translúcida deja ver el escritorio a través de ella.
 
 Una ventana maximizada llega a los bordes de la pantalla: esquinas rectas, sin recorte, sin sombra. El
-puntero solo alcanza una ventana sobre su forma, así que una pulsación en una esquina recortada es del
-escritorio, o de la ventana de debajo.
+puntero solo alcanza una ventana sobre su forma o sus asas (más abajo); una esquina recortada queda
+dentro del asa de su esquina.
 
 El shader de la sombra calcula en forma cerrada el desenfoque del rectángulo de esquinas rectas, un
 producto de dos funciones de error, y resta lo que las esquinas recortan en cuatro filas muestreadas en
 cada franja de esquinas. El mismo modelo corre en la CPU en `eqos-chrome`, cuyas pruebas lo ciñen a las
 matemáticas, y la prueba del escritorio lee los píxeles del shader con los valores que da ese modelo.
+
+### Redimensionado
+
+Una ventana con marco se redimensiona desde sus asas, como las dibuja el board 10 del canvas de diseño:
+
+- cada lado tiene una franja de 8 px, 6 px fuera del marco y 2 px dentro de él, de modo que una
+  ventana pegada al borde de la pantalla todavía puede redimensionarse; cada esquina tiene una L de
+  16 px a lo largo de ambos lados, que prevalece donde se juntan los lados. Un asa pertenece a la
+  ventana que enmarca, por encima de lo que haya debajo, y una ventana maximizada no tiene ninguna;
+- sobre un asa el puntero es una flecha de doble punta, ↔ o ↕ en un lado y una diagonal en una
+  esquina, y el asa se ilumina como una línea de 2 px en accent-300 a lo largo del marco, siguiendo sus
+  esquinas redondeadas;
+- un arrastre da a la ventana el tamaño que marca el puntero: el compositor configura al cliente con el
+  estado `resizing` de xdg-shell, una vez por lote de entrada en lugar de en cada movimiento, y
+  mantiene los lados que no se arrastran donde estaban mientras el cliente confirma cada tamaño. Una
+  ventana se mantiene dentro del mínimo y el máximo de su cliente y nunca por debajo de 160x80, el
+  espacio para los controles de su barra, y arrastrar su parte superior nunca pone su barra bajo la
+  barra superior. Un cliente que dibuja su propio marco puede iniciar el mismo arrastre
+  (`xdg_toplevel.resize`).
+
+El compositor informa de la nueva geometría una vez terminado el arrastre
+(`EQUANTICOS_WINDOW_RESIZED`). El snapping a los bordes de la pantalla, los bordes magnéticos y el
+snap assist vienen después.
 
 ## La barra superior
 
@@ -235,12 +258,15 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
    llegar al cliente GL, que imprime dónde cayó en su ventana y termina.
 7. Hace clic en el control de cerrar de la ventana dma-buf. El cliente recibe el cierre y termina, y la
    ventana de software se ve donde estaba la dma-buf.
-8. Hace clic en la barra de la ventana de software, en su esquina superior izquierda, fuera de la
-   curva: la pulsación es del escritorio, así que ninguna ventana está activa y la barra superior no
-   nombra ninguna, y la sombra de la ventana vuelve a ser la de e1.
+8. Deja el puntero justo fuera del lado derecho de la ventana de software: el lado se ilumina en
+   accent-300 y el puntero es ↔. Arrastra el lado 100 px hacia fuera, y la ventana mide 740x400 con su
+   lado izquierdo donde estaba, y luego de vuelta; después, la esquina superior izquierda en (-50, -30),
+   y la ventana mide 690x430 en 270,200, con sus lados derecho e inferior donde estaban, y luego de
+   vuelta.
 9. Hace clic en el control de maximizar de la ventana de software: el cliente vuelve a dibujar a
    1280x740, y la pantalla es verde bajo la barra superior y la barra propia de la ventana, hasta sus
-   esquinas rectas. Un doble clic en la barra de la ventana la restaura a 640x400 en su lugar.
+   esquinas rectas. En su borde derecho el puntero sigue siendo la flecha: una ventana maximizada no
+   tiene asas. Un doble clic en la barra de la ventana la restaura a 640x400 en su lugar.
 10. Restaurada y sola, la ventana está activa: la prueba lee sus esquinas recortadas, arriba y abajo,
     el contenido dentro de la curva, la sombra de e2 a su lado y debajo de ella y ninguna bajo la
     barra, todo con los valores del modelo, y compara su esquina inferior izquierda, con el borde y la
@@ -257,40 +283,44 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/14  seen
+  screen 1/19  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/14  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/19  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server
-  screen 3/14  pointer to 0.05,0.5
+  screen 3/19  pointer to 0.05,0.5
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server
-  screen 4/14  seen
+  screen 4/19  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 buffer=shm decoration=server
-  screen 5/14  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 12:34"
-  screen 6/14  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
-          | EQUANTICOS_POINTER x=64 y=440
-  screen 7/14  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
-          | ...
+  screen 5/19  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 23:44"
+  screen 6/19  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+  screen 7/19  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
           | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200
-  screen 8/14  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
-          | EQUANTICOS_POINTER x=832 y=520
-  screen 9/14  1280x800, 2 pixels as expected (...), left click
+  screen 8/19  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
+  screen 9/19  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 10/14  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
+  screen 10/19  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 11/14  1280x800, 2 pixels as expected (...), pointer to 0.2508,0.25, left click
-          | EQUANTICOS_POINTER x=321 y=200
-          | EQUANTICOS_TOPBAR app="" clock="Tue 15 Dec 12:34"
-  screen 12/14  1280x800, 1 pixels as expected (...), pointer to 0.3023,0.2675, left click
+  screen 11/19  1280x800, 2 pixels as expected (...), pointer to 0.753125,0.5375
+  screen 12/19  1280x800, 3 pixels as expected (...), pointer to 0.753125,0.5375, drag to 0.83125,0.5375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,740x400
+  screen 13/19  1280x800, 2 pixels as expected (...), pointer to 0.83125,0.5375, drag to 0.753125,0.5375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400
+  screen 14/19  pointer to 0.246875,0.24375, drag to 0.2078125,0.20625
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,200,690x430
+  screen 15/19  1280x800, 2 pixels as expected (...), pointer to 0.2078125,0.20625, drag to 0.246875,0.24375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400
+  screen 16/19  pointer to 0.3023,0.2675, left click
           | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740
-  screen 13/14  1280x800, 4 pixels as expected (...), pointer to 0.5,0.055, left double-click
+  screen 17/19  1280x800, 4 pixels as expected (...), pointer to 0.9999,0.5
+  screen 18/19  1280x800, 1 pixels as expected (...), pointer to 0.5,0.055, left double-click
           | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 14/14  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
+  screen 19/19  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
           | EQUANTICOS_DMABUF_CLOSED
-          | EQUANTICOS_CLIENT_RESIZED size=1280x740
-          | EQUANTICOS_CLIENT_RESIZED size=640x400
+          | EQUANTICOS_CLIENT_RESIZED size=740x400
+          | ...
   step 1/1  EQUANTICOS_BOOT_OK ... seat=seat0 vt=1 type=wayland session-state=active userbus=answers clock=system desktop=click-received close=received maximise=restored gl=llvmpipe
   PASS
 ```
@@ -309,18 +339,23 @@ aplicaba debounce a los botones de la tableta virtio y descartaba el segundo cli
 compositor leía la entrada con retraso, hasta que la tableta quedó marcada como virtual. Su primera versión, en el hito 5a, detectó que la captura leía la VGA por defecto de q35 en lugar de virtio-gpu; desde entonces
 los boots de prueba con pantalla no tienen VGA por defecto.
 
-Las esquinas y las sombras fallan en voz alta del mismo modo. Con la comprobación de la forma quitada
-del hit test, la pulsación en la esquina recortada cae en la barra, la ventana sigue activa, la
-maximización nunca llega, y el boot falla con `problems: maximise`; al principio la pulsación se
-enviaba un píxel a la izquierda de la ventana, donde llegaba al escritorio de todos modos, y así es
-como se descubrió. Con el contenido sin recortar y todas las sombras de e1, el último paso nombra los
-píxeles: `(309,430) is #0d2139, expected #0c1d31` junto a la ventana, y
+Las esquinas y las sombras fallan en voz alta del mismo modo. Con el contenido sin recortar y todas
+las sombras de e1, el último paso nombra los píxeles: `(309,430) is #0d2139, expected #0c1d31` junto a
+la ventana, y
 `(320,629) is #80b85c, expected #0c1c31` en la esquina del contenido. Ese paso lee la pantalla mientras
 `boot-check` termina el boot, y al principio forge solo informaba de que el socket de QEMU había
 desaparecido: ahora una comprobación de pantalla da la discrepancia de la primera captura además de la
 de la última, que para entonces es una pantalla negra. Un shader que no compila detiene el compositor
 de inmediato (`shaders: Failed to compile Shader`), como hizo la primera sombra por una palabra que
 GLSL reserva, `cast`.
+
+Y también el redimensionado. Sin el anclaje al confirmar, el arrastre de la esquina deja la ventana en
+`320,230` y el paso que espera `geometry=270,200,690x430` nunca se ejecuta; con asas en una ventana
+maximizada, el paso en su borde se detiene con `(1273,400) is #ffffff, expected #80b85c`, el puntero
+↔ donde debería estar la flecha. Al principio esa comprobación pasaba de las dos maneras: su puntero
+se detenía 0.02 px antes de donde estaría la franja. El primer arrastre colgó el compositor por
+completo: el final del grab preguntaba al puntero dónde estaba desde dentro del propio grab del
+puntero, y se esperaba a sí mismo.
 
 ## Los marcadores del compositor
 

@@ -146,14 +146,38 @@ avec des shaders, via ce que Smithay offre pour dessiner soi-même (`desktop/com
   sorte que la barre translucide laisse voir le bureau à travers elle.
 
 Une fenêtre agrandie rejoint les bords de l'écran : coins carrés, pas de découpe, pas d'ombre. Le
-pointeur n'atteint une fenêtre que sur sa forme, de sorte qu'un appui dans un coin découpé revient au
-bureau, ou à la fenêtre du dessous.
+pointeur n'atteint une fenêtre que sur sa forme ou ses poignées (ci-dessous) ; un coin découpé se
+trouve à l'intérieur de la poignée de son coin.
 
 Le shader de l'ombre prend le flou du rectangle à coins carrés sous forme close, un produit de deux
 fonctions d'erreur, et soustrait ce que les coins retranchent sur quatre lignes échantillonnées dans
 chaque bande de coins. Le même modèle tourne sur le CPU dans `eqos-chrome`, dont les tests le
 confrontent aux mathématiques, et le test du bureau lit les pixels du shader aux valeurs que donne ce
 modèle.
+
+### Redimensionnement
+
+Une fenêtre avec cadre se redimensionne par ses poignées, telles que la planche 10 du canvas de design
+les dessine :
+
+- chaque côté a une bande de 8 px, 6 px hors du cadre et 2 px à l'intérieur, de sorte qu'une fenêtre
+  contre le bord de l'écran peut quand même être redimensionnée ; chaque coin a un L de 16 px le long
+  des deux côtés, qui l'emporte là où les côtés se rejoignent. Une poignée appartient à la fenêtre
+  qu'elle encadre, au-dessus de ce qui se trouve sous elle, et une fenêtre agrandie n'en a aucune ;
+- au-dessus d'une poignée, le pointeur est une flèche à double pointe, ↔ ou ↕ sur un côté et une
+  diagonale à un coin, et la poignée s'allume en une ligne accent-300 de 2 px le long du cadre, qui
+  suit ses coins arrondis ;
+- un glissement donne à la fenêtre la taille que lui donne le pointeur : le compositeur configure le
+  client avec l'état `resizing` de xdg-shell, une fois par lot d'entrées plutôt qu'à chaque
+  mouvement, et garde les côtés non glissés là où ils étaient à mesure que le client valide (commit)
+  chaque taille. Une fenêtre reste entre le minimum et le maximum de son client et jamais plus petite
+  que 160x80, la place des contrôles de sa barre, et glisser son haut ne met jamais sa barre sous la
+  barre supérieure. Un client qui dessine son propre cadre peut lancer le même glissement
+  (`xdg_toplevel.resize`).
+
+Le compositeur signale la nouvelle géométrie une fois le glissement terminé
+(`EQUANTICOS_WINDOW_RESIZED`). L'ancrage aux bords de l'écran, les bords magnétiques et l'assistant
+d'ancrage (snap assist) viennent ensuite.
 
 ## La barre supérieure
 
@@ -237,12 +261,15 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
    atteindre le client GL, qui affiche où il est tombé dans sa fenêtre et se termine.
 7. Il clique sur le contrôle de fermeture de la fenêtre dma-buf. Le client reçoit la fermeture et se
    termine, et la fenêtre logicielle apparaît là où était celle en dma-buf.
-8. Il clique sur la barre de la fenêtre logicielle dans son coin supérieur gauche, hors de la
-   courbe : l'appui revient au bureau, donc aucune fenêtre n'est active et la barre supérieure n'en
-   nomme aucune, et l'ombre de la fenêtre repasse à e1.
+8. Il pose le pointeur juste hors du côté droit de la fenêtre logicielle : le côté s'allume en
+   accent-300 et le pointeur est ↔. Il fait glisser le côté de 100 px vers l'extérieur, et la fenêtre
+   fait 740x400 avec son côté gauche là où il était, puis le ramène ; puis le coin supérieur gauche de
+   (-50, -30), et la fenêtre fait 690x430 en 270,200, ses côtés droit et bas là où ils étaient, puis le
+   ramène.
 9. Il clique sur le contrôle d'agrandissement de la fenêtre logicielle : le client se redessine en
    1280x740, et l'écran est vert sous la barre supérieure et sous celle de la fenêtre, jusqu'à ses
-   coins carrés. Un double-clic sur la barre de la fenêtre la restaure en 640x400 à sa place.
+   coins carrés. À son bord droit, le pointeur reste la flèche : une fenêtre agrandie n'a pas de
+   poignées. Un double-clic sur la barre de la fenêtre la restaure en 640x400 à sa place.
 10. Restaurée et seule, la fenêtre est active : le test lit ses coins découpés, en haut et en bas, le
     contenu à l'intérieur de la courbe, l'ombre e2 à côté et en dessous d'elle et aucune sous la
     barre, le tout aux valeurs du modèle, et compare son coin inférieur gauche, bord et ombre compris,
@@ -260,40 +287,44 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/14  seen
+  screen 1/19  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/14  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/19  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server
-  screen 3/14  pointer to 0.05,0.5
+  screen 3/19  pointer to 0.05,0.5
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server
-  screen 4/14  seen
+  screen 4/19  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 buffer=shm decoration=server
-  screen 5/14  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 12:34"
-  screen 6/14  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
-          | EQUANTICOS_POINTER x=64 y=440
-  screen 7/14  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
-          | ...
+  screen 5/19  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 23:44"
+  screen 6/19  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+  screen 7/19  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
           | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200
-  screen 8/14  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
-          | EQUANTICOS_POINTER x=832 y=520
-  screen 9/14  1280x800, 2 pixels as expected (...), left click
+  screen 8/19  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
+  screen 9/19  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 10/14  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
+  screen 10/19  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 11/14  1280x800, 2 pixels as expected (...), pointer to 0.2508,0.25, left click
-          | EQUANTICOS_POINTER x=321 y=200
-          | EQUANTICOS_TOPBAR app="" clock="Tue 15 Dec 12:34"
-  screen 12/14  1280x800, 1 pixels as expected (...), pointer to 0.3023,0.2675, left click
+  screen 11/19  1280x800, 2 pixels as expected (...), pointer to 0.753125,0.5375
+  screen 12/19  1280x800, 3 pixels as expected (...), pointer to 0.753125,0.5375, drag to 0.83125,0.5375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,740x400
+  screen 13/19  1280x800, 2 pixels as expected (...), pointer to 0.83125,0.5375, drag to 0.753125,0.5375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400
+  screen 14/19  pointer to 0.246875,0.24375, drag to 0.2078125,0.20625
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,200,690x430
+  screen 15/19  1280x800, 2 pixels as expected (...), pointer to 0.2078125,0.20625, drag to 0.246875,0.24375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400
+  screen 16/19  pointer to 0.3023,0.2675, left click
           | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740
-  screen 13/14  1280x800, 4 pixels as expected (...), pointer to 0.5,0.055, left double-click
+  screen 17/19  1280x800, 4 pixels as expected (...), pointer to 0.9999,0.5
+  screen 18/19  1280x800, 1 pixels as expected (...), pointer to 0.5,0.055, left double-click
           | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 14/14  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
+  screen 19/19  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
           | EQUANTICOS_DMABUF_CLOSED
-          | EQUANTICOS_CLIENT_RESIZED size=1280x740
-          | EQUANTICOS_CLIENT_RESIZED size=640x400
+          | EQUANTICOS_CLIENT_RESIZED size=740x400
+          | ...
   step 1/1  EQUANTICOS_BOOT_OK ... seat=seat0 vt=1 type=wayland session-state=active userbus=answers clock=system desktop=click-received close=received maximise=restored gl=llvmpipe
   PASS
 ```
@@ -313,18 +344,23 @@ clic chaque fois que le compositeur lisait l'entrée en retard, jusqu'à ce que 
 comme virtuelle. Sa première version, au jalon 5a, a détecté que la capture lisait le VGA par défaut de q35 au lieu de virtio-gpu ; les
 démarrages de test avec affichage n'ont plus de VGA par défaut depuis.
 
-Les coins et les ombres échouent tout aussi bruyamment. Avec le test de la forme retiré du test de
-positionnement (hit test), l'appui dans le coin découpé tombe sur la barre, la fenêtre reste active,
-l'agrandissement ne vient jamais, et le démarrage échoue avec `problems: maximise` ; l'appui était
-d'abord envoyé un pixel à gauche de la fenêtre, où il atteignait le bureau de toute façon, et c'est
-ainsi que cela a été découvert. Avec le contenu non découpé et toutes les ombres en e1, la dernière
-étape nomme les pixels : `(309,430) is #0d2139, expected #0c1d31` à côté de la fenêtre, et
+Les coins et les ombres échouent tout aussi bruyamment. Avec le contenu non découpé et toutes les
+ombres en e1, la dernière étape nomme les pixels : `(309,430) is #0d2139, expected #0c1d31` à côté
+de la fenêtre, et
 `(320,629) is #80b85c, expected #0c1c31` dans le coin du contenu. Cette étape lit l'écran pendant que
 `boot-check` termine le démarrage, et forge ne signalait d'abord que la disparition du socket de
 QEMU : un contrôle d'écran donne désormais l'écart de la première capture en plus de celui de la
 dernière, qui est alors un écran noir. Un shader qui ne compile pas arrête aussitôt le compositeur
 (`shaders: Failed to compile Shader`), comme l'a fait la première ombre à cause d'un mot que GLSL
 réserve, `cast`.
+
+Le redimensionnement aussi. Sans l'ancre au commit, le glissement du coin laisse la fenêtre en
+`320,230` et l'étape qui attend `geometry=270,200,690x430` ne s'exécute jamais ; avec des poignées sur
+une fenêtre agrandie, l'étape à son bord s'arrête avec `(1273,400) is #ffffff, expected #80b85c`, le
+pointeur ↔ là où devrait être la flèche. Ce contrôle passait d'abord dans les deux cas : son pointeur
+s'arrêtait 0,02 px avant l'endroit où serait la bande. Le premier glissement a carrément bloqué le
+compositeur : la fin de la saisie (grab) demandait au pointeur où il était depuis l'intérieur de la
+propre saisie du pointeur, et s'attendait elle-même.
 
 ## Les marqueurs du compositeur
 

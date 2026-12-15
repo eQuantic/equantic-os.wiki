@@ -6,6 +6,21 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8e : redimensionnement par les bords
+
+*15 décembre 2026*
+
+Une fenêtre avec cadre se redimensionne par ses poignées, telles que la planche 10 du canvas de design
+les dessine : une bande de 8 px sur chaque côté, 6 px hors du cadre et 2 px dedans, et un L de 16 px à
+chaque coin, qui l'emporte là où les côtés se rejoignent et contient le coin découpé. La poignée sous
+le pointeur s'allume en accent-300 le long du cadre, et le pointeur devient la flèche à double pointe
+de sa direction. Un glissement configure le client avec l'état `resizing` de xdg-shell une fois par
+lot d'entrées, dans ses limites et sans descendre sous 160x80, et garde en place les côtés non glissés
+à mesure que le client valide (commit) chaque taille ; un client qui dessine son propre cadre peut
+lancer le même glissement. Le test du bureau allume un côté, le fait glisser vers l'extérieur et le
+ramène, fait glisser un coin vers l'extérieur et le ramène, et ne trouve aucune poignée sur une
+fenêtre agrandie. Voir [Graphismes](Graphics-fr#redimensionnement).
+
 ## Jalon 8d : coins et ombres
 
 *15 décembre 2026* · [`bda602c`](https://github.com/eQuantic/equantic-os/commit/bda602c)
