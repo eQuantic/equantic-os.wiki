@@ -6,6 +6,21 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8d: Ecken und Schatten
+
+*15. Dezember 2026*
+
+Ein gerahmtes Fenster hat rundum 12-px-Ecken, den Radius der kompakten Leiste: Der Compositor schneidet
+die Surfaces des Clients mit einem Textur-Shader, der an die Stelle des Standard-Shaders von Smithay
+tritt, auf die Kurve zu, wobei er in den eigenen Pixeln des Rahmens rechnet, und zeichnet den Rand als
+Ring, der ihr folgt. Jedes Fenster wirft den Schatten des Designs, e2, wenn es aktiv ist, und e1, wenn
+nicht, nur außerhalb seiner Form zu sehen; ein maximiertes Fenster hat ungerundete Ecken und keinen.
+Der Zeiger erreicht ein Fenster nur auf seiner Form. Der Shader des Schattens ist entlang der Kanten
+exakt und tastet nur ab, was die Ecken wegschneiden, und eqos-chrome führt dasselbe Modell auf der CPU
+aus, von seinen Tests an der Mathematik gemessen; der Desktop-Test liest die Ecken und den Schatten auf
+dem Bildschirm bei den Werten dieses Modells, und ein Klick in eine weggeschnittene Ecke muss den
+Desktop erreichen. Siehe [Grafik](Graphics-de#ecken-und-schatten).
+
 ## Meilenstein 8c: die obere Leiste
 
 *15. Dezember 2026* · [`9b7a950`](https://github.com/eQuantic/equantic-os/commit/9b7a950)

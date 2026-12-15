@@ -99,7 +99,8 @@ protocolo, así que un toolkit que dibuja su propia barra de título nunca recib
 El marco es la barra de título compacta:
 
 - 32 px de alto sobre el contenido de la ventana, con las esquinas superiores redondeadas a 12, y un
-  borde de 1 px alrededor de la ventana, blanco al 16 %;
+  borde de 1 px alrededor de la ventana, blanco al 16 %, que sigue las esquinas inferiores redondeadas
+  de la ventana;
 - el título en Inter 13/600, centrado en la ventana y cortado con puntos suspensivos cuando no cabe;
 - a la izquierda, cerrar, minimizar y maximizar: cuadrados de 14 px con r 4, a 24 px uno de otro,
   cada uno con un área de clic de 24 × 24. Son rojo, ámbar y verde en la ventana activa, y neutros en
@@ -122,8 +123,35 @@ Lo que hace la barra:
 La barra es una imagen dibujada en la CPU por `desktop/chrome` (el crate `eqos-chrome`): formas
 pintadas por cobertura, así que los bordes tienen antialiasing, y el título mediante el mismo código de
 texto que la etiqueta. Solo se vuelve a dibujar cuando cambia lo que muestra, y las pruebas del crate
-leen sus píxeles en la máquina de build. Las sombras y las esquinas inferiores redondeadas llegan más
-tarde, con un shader.
+leen sus píxeles en la máquina de build.
+
+### Esquinas y sombras
+
+Una ventana con marco tiene una sola forma: su barra, su contenido y su borde juntos, con esquinas de
+12 px en todo su contorno, el radio de la barra compacta. El compositor dibuja el resto de esa forma
+con shaders, mediante lo que Smithay ofrece para dibujar por cuenta propia
+(`desktop/compositor/src/shape.rs`):
+
+- **las esquinas inferiores**: las superficies del cliente se dibujan mediante un shader de textura
+  puesto en lugar del de Smithay por defecto, que las recorta a la forma por dentro del borde, de
+  11 px, de modo que el contenido, el borde y el exterior comparten los centros de sus esquinas. El
+  recorte se calcula en los propios píxeles del marco, así que recorta igual todas las superficies de
+  la ventana; los popups de una ventana nunca se recortan;
+- **el borde** bajo la barra es un anillo entre la forma y la forma reducida 1 px hacia dentro, así
+  que sigue la curva;
+- **la sombra** es la elevación del diseño: e2, `0 40 90` negro al 55 %, en la ventana activa, y e1,
+  `0 18 40` negro al 35 %, en las demás. Es la forma de la ventana desenfocada por una gaussiana de la
+  mitad del radio de desenfoque, como CSS interpreta un box-shadow, y visible solo fuera de la forma,
+  de modo que la barra translúcida deja ver el escritorio a través de ella.
+
+Una ventana maximizada llega a los bordes de la pantalla: esquinas rectas, sin recorte, sin sombra. El
+puntero solo alcanza una ventana sobre su forma, así que una pulsación en una esquina recortada es del
+escritorio, o de la ventana de debajo.
+
+El shader de la sombra calcula en forma cerrada el desenfoque del rectángulo de esquinas rectas, un
+producto de dos funciones de error, y resta lo que las esquinas recortan en cuatro filas muestreadas en
+cada franja de esquinas. El mismo modelo corre en la CPU en `eqos-chrome`, cuyas pruebas lo ciñen a las
+matemáticas, y la prueba del escritorio lee los píxeles del shader con los valores que da ese modelo.
 
 ## La barra superior
 
@@ -198,6 +226,8 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
    imágenes de referencia: la de la ventana de software, inactiva (`bar-inactive.ppm`), la de la
    ventana GL, activa (`bar-active.ppm`), y la parte izquierda de la barra superior, que nombra al
    cliente GL `GL Probe` a partir de la entrada de escritorio que incluye `probe-gl` (`top-bar.ppm`).
+   Junto a la ventana de software, que no está activa, lee el escritorio oscurecido por la sombra de
+   e1, con el valor que da el modelo de la sombra de `eqos-chrome`.
 5. Arrastra la ventana GL por su barra mediante la tableta virtio de QEMU y, cuando el compositor
    informa del movimiento, encuentra la ventana GL en su nuevo lugar y la ventana de debajo donde ella
    estaba.
@@ -205,14 +235,21 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
    llegar al cliente GL, que imprime dónde cayó en su ventana y termina.
 7. Hace clic en el control de cerrar de la ventana dma-buf. El cliente recibe el cierre y termina, y la
    ventana de software se ve donde estaba la dma-buf.
-8. Hace clic en el control de maximizar de la ventana de software: el cliente vuelve a dibujar a
-   1280x740, y la pantalla es verde bajo la barra superior y la barra propia de la ventana. Un doble
-   clic en la barra de la ventana la restaura a 640x400 en su lugar.
-9. `boot-check` lee la sesión del compositor de vuelta desde logind (`seat=seat0 vt=1 type=wayland
-   session-state=active`), comprueba que el bus de usuario de la sesión responde y que el reloj de la
-   barra superior marca la hora del sistema (`clock=system`), e informa de lo que recibieron los
-   clientes, `close=received` y `maximise=restored` (una vez que el compositor también
-   mostró la ventana restaurada), y de que el boot salió limpio.
+8. Hace clic en la barra de la ventana de software, en su esquina superior izquierda, fuera de la
+   curva: la pulsación es del escritorio, así que ninguna ventana está activa y la barra superior no
+   nombra ninguna, y la sombra de la ventana vuelve a ser la de e1.
+9. Hace clic en el control de maximizar de la ventana de software: el cliente vuelve a dibujar a
+   1280x740, y la pantalla es verde bajo la barra superior y la barra propia de la ventana, hasta sus
+   esquinas rectas. Un doble clic en la barra de la ventana la restaura a 640x400 en su lugar.
+10. Restaurada y sola, la ventana está activa: la prueba lee sus esquinas recortadas, arriba y abajo,
+    el contenido dentro de la curva, la sombra de e2 a su lado y debajo de ella y ninguna bajo la
+    barra, todo con los valores del modelo, y compara su esquina inferior izquierda, con el borde y la
+    sombra, con una imagen de referencia (`corner.ppm`).
+11. `boot-check` lee la sesión del compositor de vuelta desde logind (`seat=seat0 vt=1 type=wayland
+    session-state=active`), comprueba que el bus de usuario de la sesión responde y que el reloj de la
+    barra superior marca la hora del sistema (`clock=system`), e informa de lo que recibieron los
+    clientes, `close=received` y `maximise=restored` (una vez que el compositor también mostró la
+    ventana restaurada), y de que el boot salió limpio.
 
 ```bash
 ./eqos test desktop
@@ -220,34 +257,37 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/13  seen
+  screen 1/14  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/13  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/14  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server
-  screen 3/13  pointer to 0.05,0.5
+  screen 3/14  pointer to 0.05,0.5
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server
-  screen 4/13  seen
+  screen 4/14  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 buffer=shm decoration=server
-  screen 5/13  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 10:06"
-  screen 6/13  240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+  screen 5/14  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 12:34"
+  screen 6/14  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
           | EQUANTICOS_POINTER x=64 y=440
-  screen 7/13  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
+  screen 7/14  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
           | ...
           | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200
-  screen 8/13  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
+  screen 8/14  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
           | EQUANTICOS_POINTER x=832 y=520
-  screen 9/13  1280x800, 2 pixels as expected (...), left click
+  screen 9/14  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 10/13  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
+  screen 10/14  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 11/13  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.2675, left click
+  screen 11/14  1280x800, 2 pixels as expected (...), pointer to 0.2508,0.25, left click
+          | EQUANTICOS_POINTER x=321 y=200
+          | EQUANTICOS_TOPBAR app="" clock="Tue 15 Dec 12:34"
+  screen 12/14  1280x800, 1 pixels as expected (...), pointer to 0.3023,0.2675, left click
           | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740
-  screen 12/13  1280x800, 2 pixels as expected (...), pointer to 0.5,0.055, left double-click
+  screen 13/14  1280x800, 4 pixels as expected (...), pointer to 0.5,0.055, left double-click
           | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 13/13  1280x800, 3 pixels as expected (...)
+  screen 14/14  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
           | EQUANTICOS_DMABUF_CLOSED
           | EQUANTICOS_CLIENT_RESIZED size=1280x740
           | EQUANTICOS_CLIENT_RESIZED size=640x400
@@ -269,6 +309,19 @@ aplicaba debounce a los botones de la tableta virtio y descartaba el segundo cli
 compositor leía la entrada con retraso, hasta que la tableta quedó marcada como virtual. Su primera versión, en el hito 5a, detectó que la captura leía la VGA por defecto de q35 en lugar de virtio-gpu; desde entonces
 los boots de prueba con pantalla no tienen VGA por defecto.
 
+Las esquinas y las sombras fallan en voz alta del mismo modo. Con la comprobación de la forma quitada
+del hit test, la pulsación en la esquina recortada cae en la barra, la ventana sigue activa, la
+maximización nunca llega, y el boot falla con `problems: maximise`; al principio la pulsación se
+enviaba un píxel a la izquierda de la ventana, donde llegaba al escritorio de todos modos, y así es
+como se descubrió. Con el contenido sin recortar y todas las sombras de e1, el último paso nombra los
+píxeles: `(309,430) is #0d2139, expected #0c1d31` junto a la ventana, y
+`(320,629) is #80b85c, expected #0c1c31` en la esquina del contenido. Ese paso lee la pantalla mientras
+`boot-check` termina el boot, y al principio forge solo informaba de que el socket de QEMU había
+desaparecido: ahora una comprobación de pantalla da la discrepancia de la primera captura además de la
+de la última, que para entonces es una pantalla negra. Un shader que no compila detiene el compositor
+de inmediato (`shaders: Failed to compile Shader`), como hizo la primera sombra por una palabra que
+GLSL reserva, `cast`.
+
 ## Los marcadores del compositor
 
 En un boot de prueba (`equanticos.test=1`) el compositor imprime una línea por cada hecho que la prueba
@@ -285,7 +338,7 @@ comprueba; fuera de las pruebas no imprime nada:
 | `EQUANTICOS_WINDOW_RESIZED app_id=<id> geometry=...` | un frame que muestra la ventana con otro tamaño, en el mismo estado, está en la pantalla |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | un frame sin la ventana está en la pantalla |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | un frame que muestra el puntero donde lo movió la entrada está en la pantalla |
-| `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | un frame que muestra la barra superior con el nombre de otra aplicación u otro minuto está en la pantalla |
+| `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | un frame que muestra la barra superior con el nombre de otra aplicación u otro minuto está en la pantalla; `app=""` cuando no hay ninguna ventana activa |
 
 Cada uno se imprime en el vblank del frame que lo muestra, no cuando el frame se dibuja, de modo que
 una captura tomada en esa línea muestra lo que dice. Una ventana se compara con lo último que se

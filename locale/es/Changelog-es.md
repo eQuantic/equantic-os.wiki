@@ -6,6 +6,21 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8d: esquinas y sombras
+
+*15 de diciembre de 2026*
+
+Una ventana con marco tiene esquinas de 12 px en todo su contorno, el radio de la barra compacta: el
+compositor recorta las superficies del cliente a la curva con un shader de textura en lugar del de
+Smithay por defecto, trabajando en los propios píxeles del marco, y dibuja el borde como un anillo que
+la sigue. Cada ventana proyecta la sombra del diseño, e2 cuando está activa y e1 cuando no, visible
+solo fuera de su forma; una ventana maximizada tiene esquinas rectas y no tiene sombra. El puntero
+solo alcanza una ventana sobre su forma. El shader de la sombra es exacto a lo largo de los bordes y
+solo muestrea lo que las esquinas recortan, y eqos-chrome ejecuta el mismo modelo en la CPU, ceñido a
+las matemáticas por sus pruebas; la prueba del escritorio lee las esquinas y la sombra en la pantalla
+con los valores de ese modelo, y un clic en una esquina recortada debe llegar al escritorio. Véase
+[Gráficos](Graphics-es#esquinas-y-sombras).
+
 ## Hito 8c: la barra superior
 
 *15 de diciembre de 2026* · [`9b7a950`](https://github.com/eQuantic/equantic-os/commit/9b7a950)

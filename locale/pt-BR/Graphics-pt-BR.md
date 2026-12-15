@@ -98,7 +98,7 @@ toolkit que desenha a sua própria barra de título nunca fica com duas.
 A moldura é a barra de título compacta:
 
 - 32 px de altura acima do conteúdo da janela, com os cantos de cima arredondados em 12, e uma borda
-  de 1 px em volta da janela, branca a 16 %;
+  de 1 px em volta da janela, branca a 16 %, que acompanha os cantos de baixo arredondados da janela;
 - o título em Inter 13/600, centralizado na janela e cortado com reticências quando não cabe;
 - à esquerda, fechar, minimizar e maximizar: quadrados de 14 px com r 4, a 24 px um do outro, cada um
   com uma área de clique de 24 × 24. Eles são vermelho, âmbar e verde na janela ativa, e neutros nas
@@ -121,7 +121,35 @@ O que a barra faz:
 A barra é uma imagem desenhada na CPU pelo `desktop/chrome` (o crate `eqos-chrome`): formas pintadas
 por cobertura, então os contornos saem com antialiasing, e o título pelo mesmo código de texto do
 rótulo. Ela só é redesenhada quando o que mostra muda, e os testes do crate leem os seus pixels na
-máquina de build. As sombras e os cantos de baixo arredondados vêm depois, com um shader.
+máquina de build.
+
+### Cantos e sombras
+
+Uma janela com moldura tem uma forma só: a sua barra, o seu conteúdo e a sua borda juntos, com cantos
+de 12 px em toda a volta, o raio da barra compacta. O compositor desenha o resto dessa forma com
+shaders, pelo que o Smithay oferece para quem desenha por conta própria
+(`desktop/compositor/src/shape.rs`):
+
+- **os cantos de baixo**: as superfícies do cliente são desenhadas por um shader de textura posto no
+  lugar do shader padrão do Smithay, que as corta na forma que fica por dentro da borda, com 11 px,
+  para que o conteúdo, a borda e o lado de fora compartilhem os centros dos seus cantos. O corte é
+  calculado nos próprios pixels da moldura, então ele corta todas as superfícies da janela do mesmo
+  jeito; os popups de uma janela nunca são cortados;
+- **a borda** abaixo da barra é um anel entre a forma e a forma recuada em 1 px, então ela acompanha a
+  curva;
+- **a sombra** é a elevação do design: e2, `0 40 90` preto a 55 %, na janela ativa, e e1, `0 18 40`
+  preto a 35 %, nas outras. Ela é a forma da janela borrada por uma gaussiana de metade do raio de
+  blur, como o CSS lê um box-shadow, e só aparece do lado de fora da forma, então a barra translúcida
+  deixa o desktop aparecer através dela.
+
+Uma janela maximizada encosta nas bordas da tela: cantos retos, sem corte, sem sombra. O ponteiro só
+alcança uma janela sobre a sua forma, então um clique em um canto cortado é do desktop, ou da janela
+de baixo.
+
+O shader da sombra calcula o blur do retângulo de cantos retos em forma fechada, um produto de duas
+funções de erro, e subtrai o que os cantos cortam em quatro linhas amostradas em cada faixa de cantos.
+O mesmo modelo roda na CPU no `eqos-chrome`, cujos testes o mantêm fiel à matemática, e o teste do
+desktop lê os pixels do shader nos valores que esse modelo dá.
 
 ## A barra superior
 
@@ -193,20 +221,29 @@ Depois conduz o compositor do jeito que uma pessoa faria, e lê cada resultado d
    superior (`#232838`) e as três janelas, aninhadas, e compara três barras com imagens de referência:
    a da janela de software, inativa (`bar-inactive.ppm`), a da janela GL, ativa (`bar-active.ppm`), e
    a parte esquerda da barra superior, que nomeia o cliente GL como `GL Probe` a partir da desktop
-   entry que o `probe-gl` traz (`top-bar.ppm`).
+   entry que o `probe-gl` traz (`top-bar.ppm`). Ao lado da janela de software, que não está ativa, ele
+   lê o desktop escurecido pela sombra de e1, no valor que o modelo da sombra do `eqos-chrome` dá.
 5. Ele arrasta a janela GL pela sua barra através do tablet virtio do QEMU e, quando o compositor
    informa o movimento, encontra a janela GL no seu novo lugar e a janela de baixo onde ela estava.
 6. Ele move o ponteiro para cima da janela GL, verifica a seta branca ali, e clica. O clique precisa
    chegar ao cliente GL, que imprime onde ele caiu na sua janela e sai.
 7. Ele clica no controle de fechar da janela dma-buf. O cliente recebe o pedido de fechar e sai, e a
    janela de software aparece onde estava a dma-buf.
-8. Ele clica no controle de maximizar da janela de software: o cliente redesenha em 1280x740, e a tela
-   fica verde abaixo da barra superior e da barra da própria janela. Um clique duplo na barra da janela
-   a restaura para 640x400 no seu lugar.
-9. O `boot-check` lê a sessão do compositor de volta a partir do logind (`seat=seat0 vt=1 type=wayland
-   session-state=active`), verifica que o barramento de usuário da sessão responde e que o relógio da
-   barra superior mostra a hora do sistema (`clock=system`), e informa o que os clientes receberam, `close=received` e `maximise=restored` (depois que o compositor também mostrou
-   a janela restaurada), e que o boot terminou limpo.
+8. Ele clica na barra da janela de software no seu canto superior esquerdo, fora da curva: o clique é
+   do desktop, então nenhuma janela fica ativa e a barra superior não nomeia nenhuma, e a sombra da
+   janela volta a ser a de e1.
+9. Ele clica no controle de maximizar da janela de software: o cliente redesenha em 1280x740, e a tela
+   fica verde abaixo da barra superior e da barra da própria janela, até os seus cantos retos. Um
+   clique duplo na barra da janela a restaura para 640x400 no seu lugar.
+10. Restaurada e sozinha, a janela está ativa: o teste lê os seus cantos cortados, em cima e embaixo,
+    o conteúdo dentro da curva, a sombra de e2 ao lado e abaixo dela e nenhuma sombra sob a barra,
+    tudo nos valores do modelo, e compara o seu canto inferior esquerdo, com a borda e a sombra, com
+    uma imagem de referência (`corner.ppm`).
+11. O `boot-check` lê a sessão do compositor de volta a partir do logind (`seat=seat0 vt=1 type=wayland
+    session-state=active`), verifica que o barramento de usuário da sessão responde e que o relógio da
+    barra superior mostra a hora do sistema (`clock=system`), e informa o que os clientes receberam,
+    `close=received` e `maximise=restored` (depois que o compositor também mostrou a janela
+    restaurada), e que o boot terminou limpo.
 
 ```bash
 ./eqos test desktop
@@ -214,34 +251,37 @@ Depois conduz o compositor do jeito que uma pessoa faria, e lê cada resultado d
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/13  seen
+  screen 1/14  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/13  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/14  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server
-  screen 3/13  pointer to 0.05,0.5
+  screen 3/14  pointer to 0.05,0.5
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server
-  screen 4/13  seen
+  screen 4/14  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 buffer=shm decoration=server
-  screen 5/13  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 10:06"
-  screen 6/13  240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+  screen 5/14  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 12:34"
+  screen 6/14  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
           | EQUANTICOS_POINTER x=64 y=440
-  screen 7/13  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
+  screen 7/14  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
           | ...
           | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200
-  screen 8/13  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
+  screen 8/14  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
           | EQUANTICOS_POINTER x=832 y=520
-  screen 9/13  1280x800, 2 pixels as expected (...), left click
+  screen 9/14  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 10/13  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
+  screen 10/14  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 11/13  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.2675, left click
+  screen 11/14  1280x800, 2 pixels as expected (...), pointer to 0.2508,0.25, left click
+          | EQUANTICOS_POINTER x=321 y=200
+          | EQUANTICOS_TOPBAR app="" clock="Tue 15 Dec 12:34"
+  screen 12/14  1280x800, 1 pixels as expected (...), pointer to 0.3023,0.2675, left click
           | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740
-  screen 12/13  1280x800, 2 pixels as expected (...), pointer to 0.5,0.055, left double-click
+  screen 13/14  1280x800, 4 pixels as expected (...), pointer to 0.5,0.055, left double-click
           | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 13/13  1280x800, 3 pixels as expected (...)
+  screen 14/14  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
           | EQUANTICOS_DMABUF_CLOSED
           | EQUANTICOS_CLIENT_RESIZED size=1280x740
           | EQUANTICOS_CLIENT_RESIZED size=640x400
@@ -263,6 +303,18 @@ lia a entrada com atraso, até o tablet ser marcado como virtual. A sua primeira
 flagrou a captura lendo o VGA padrão do q35 em vez do virtio-gpu; desde então, os boots de teste com
 vídeo não têm VGA padrão.
 
+Os cantos e as sombras falham de forma igualmente explícita. Com o teste da forma tirado do hit test,
+o clique no canto cortado cai na barra, a janela continua ativa, a maximização nunca chega, e o boot
+falha com `problems: maximise`; o clique foi enviado primeiro um pixel à esquerda da janela, onde
+chegava ao desktop de qualquer jeito, e foi assim que isso foi descoberto. Com o conteúdo sem corte e
+todas as sombras iguais à de e1, o último passo nomeia os pixels:
+`(309,430) is #0d2139, expected #0c1d31` ao lado da janela, e `(320,629) is #80b85c, expected #0c1c31`
+no canto do conteúdo. Esse passo lê a tela enquanto o `boot-check` encerra o boot, e o forge de início só informava que o socket
+do QEMU tinha sumido: agora uma verificação de tela informa o que estava errado na primeira captura e
+também na última, que a essa altura é uma tela preta. Um shader que não compila faz o compositor parar
+na hora (`shaders: Failed to compile Shader`), como aconteceu com a primeira sombra por causa de uma
+palavra que o GLSL reserva, `cast`.
+
 ## Os marcadores do compositor
 
 Em um boot de teste (`equanticos.test=1`), o compositor imprime uma linha por fato que o teste
@@ -279,7 +331,7 @@ verifica; fora dos testes, não imprime nada:
 | `EQUANTICOS_WINDOW_RESIZED app_id=<id> geometry=...` | um quadro que mostra a janela em outro tamanho, no mesmo estado, está na tela |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | um quadro sem a janela está na tela |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | um quadro que mostra o ponteiro onde a entrada o moveu está na tela |
-| `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | um quadro que mostra a barra superior com o nome de outro app ou outro minuto está na tela |
+| `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | um quadro que mostra a barra superior com o nome de outro app ou outro minuto está na tela; `app=""` quando nenhuma janela está ativa |
 
 Cada uma é impressa no vblank do quadro que a mostra, não quando o quadro é desenhado, então uma
 captura tirada na linha mostra o que ela diz. Uma janela é comparada com o que foi impresso dela por

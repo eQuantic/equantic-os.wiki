@@ -49,7 +49,8 @@ comes next, and how to contribute).
 ## Status
 
 eQuanticOS boots, updates and rolls back in QEMU today, and has its own Wayland compositor, which
-shows its clients' windows in its own frames, whose titlebars move, close, maximise and restore them,
+shows its clients' windows in its own frames, with rounded corners and shadows, whose titlebars move,
+close, maximise and restore them,
 follows the pointer and draws with OpenGL ES through Mesa's llvmpipe; clients draw with EGL or hand
 over dma-bufs, and it draws text in Inter and a top bar with the active app and the clock. It runs
 in a logind session, on the system bus every image

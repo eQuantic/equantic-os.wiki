@@ -6,6 +6,21 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8d : coins et ombres
+
+*15 décembre 2026*
+
+Une fenêtre avec cadre a des coins de 12 px tout autour, le rayon de la barre compacte : le compositeur
+découpe les surfaces du client selon la courbe avec un shader de texture à la place de celui de
+Smithay par défaut, en travaillant dans les pixels propres du cadre, et dessine le bord comme un
+anneau qui la suit. Chaque fenêtre projette l'ombre du design, e2 quand elle est active et e1 quand
+elle ne l'est pas, visible seulement hors de sa forme ; une fenêtre agrandie a des coins carrés et pas
+d'ombre. Le pointeur n'atteint une fenêtre que sur sa forme. Le shader de l'ombre est exact le long
+des bords et n'échantillonne que ce que les coins retranchent, et eqos-chrome exécute le même modèle
+sur le CPU, que ses tests confrontent aux mathématiques ; le test du bureau lit les coins et l'ombre à
+l'écran aux valeurs de ce modèle, et un clic dans un coin découpé doit atteindre le bureau. Voir
+[Graphismes](Graphics-fr#coins-et-ombres).
+
 ## Jalon 8c : la barre supérieure
 
 *15 décembre 2026* · [`9b7a950`](https://github.com/eQuantic/equantic-os/commit/9b7a950)

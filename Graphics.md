@@ -94,7 +94,7 @@ that draws its own titlebar never gets two.
 The frame is the compact titlebar:
 
 - 32 px tall above the window's content, its top corners rounded to 12, and a 1 px edge around the
-  window, white at 16 %;
+  window, white at 16 %, that follows the window's rounded bottom corners;
 - the title in Inter 13/600, centred on the window and cut with an ellipsis when it does not fit;
 - on the left, close, minimise and maximise: 14 px squares with r 4, 24 px apart, each with a
   24 × 24 target. They are red, amber and green on the active window, neutral on the others, where
@@ -116,7 +116,31 @@ What the bar does:
 The bar is a picture drawn on the CPU by `desktop/chrome` (the `eqos-chrome` crate): shapes painted
 by coverage, so edges are antialiased, and the title through the same text code as the label. It is
 redrawn only when what it shows changes, and the crate's tests read its pixels on the build machine.
-Shadows and rounded bottom corners come later, with a shader.
+
+### Corners and shadows
+
+A framed window has one shape: its bar, its content and its edge together, with 12 px corners all
+round, the compact bar's radius. The compositor draws the rest of that shape with shaders, through
+what Smithay offers for drawing of one's own (`desktop/compositor/src/shape.rs`):
+
+- **the bottom corners**: the client's surfaces are drawn through a texture shader put in place of
+  Smithay's default one, which cuts them to the shape inside the edge, 11 px, so that the content,
+  the edge and the outside share their corners' centres. The cut is computed in the frame's own
+  pixels, so it cuts every surface of the window the same way; a window's popups are never cut;
+- **the edge** below the bar is a ring between the shape and the shape inset by 1 px, so it follows
+  the curve;
+- **the shadow** is the design's elevation: e2, `0 40 90` black at 55 %, on the active window, and
+  e1, `0 18 40` black at 35 %, on the others. It is the window's shape blurred by a Gaussian of half
+  the blur radius, as CSS reads a box-shadow, and seen only outside the shape, so the translucent bar
+  shows the desktop through it.
+
+A maximised window meets the screen: square corners, no cut, no shadow. The pointer reaches a window
+only on its shape, so a press in a corner cut away is the desktop's, or the window's below.
+
+The shadow's shader takes the square-cornered rectangle's blur in closed form, a product of two error
+functions, and subtracts what the corners cut away at four sampled rows in each band of corners. The
+same model runs on the CPU in `eqos-chrome`, whose tests hold it to the mathematics, and the desktop
+test reads the shader's pixels at the values that model gives.
 
 ## The top bar
 
@@ -186,21 +210,29 @@ the compositor the way a person would, and reads every result back from the scre
    top bar (`#232838`) and the three windows, nested, and holds three bars to reference pictures: the
    software window's, inactive (`bar-inactive.ppm`), the GL window's, active (`bar-active.ppm`), and the
    top bar's left part, which names the GL client `GL Probe` from the desktop entry `probe-gl` ships
-   (`top-bar.ppm`).
+   (`top-bar.ppm`). Beside the software window, which is not active, it reads the desktop dimmed by
+   e1's shadow, at the value `eqos-chrome`'s model of the shadow gives.
 5. It drags the GL window by its bar through QEMU's virtio tablet, and when the compositor reports
    the move, finds the GL window in its new place and the window below where it was.
 6. It moves the pointer onto the GL window, checks the white arrow there, and clicks. The click must
    reach the GL client, which prints where it landed in its window and exits.
 7. It clicks the dma-buf window's close control. The client receives the close and exits, and the
    software window shows where the dma-buf one was.
-8. It clicks the software window's maximise control: the client redraws at 1280x740, and the screen
-   is green below the top bar and the window's own. A double-click on the window's bar restores it
-   to 640x400 in its place.
-9. `boot-check` reads the compositor's session back from logind (`seat=seat0 vt=1 type=wayland
-   session-state=active`), checks that the session's user bus answers and that the top bar's clock is
-   the system's time (`clock=system`), and reports what the clients
-   received, `close=received` and `maximise=restored` (once the compositor has also shown the window
-   restored), and the boot clean.
+8. It clicks the software window's bar in its top-left corner, outside the curve: the press is the
+   desktop's, so no window is active and the top bar names none, and the window's shadow turns back
+   to e1.
+9. It clicks the software window's maximise control: the client redraws at 1280x740, and the screen
+   is green below the top bar and the window's own, out to its square corners. A double-click on the
+   window's bar restores it to 640x400 in its place.
+10. Restored and alone, the window is active: the test reads its corners cut, top and bottom, the
+    content inside the curve, e2's shadow beside and under it and none under the bar, all at the
+    model's values, and holds its bottom-left corner, edge and shadow included, to a reference picture
+    (`corner.ppm`).
+11. `boot-check` reads the compositor's session back from logind (`seat=seat0 vt=1 type=wayland
+    session-state=active`), checks that the session's user bus answers and that the top bar's clock
+    is the system's time (`clock=system`), and reports what the clients received, `close=received`
+    and `maximise=restored` (once the compositor has also shown the window restored), and the boot
+    clean.
 
 ```bash
 ./eqos test desktop
@@ -208,34 +240,37 @@ the compositor the way a person would, and reads every result back from the scre
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/13  seen
+  screen 1/14  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/13  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/14  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server
-  screen 3/13  pointer to 0.05,0.5
+  screen 3/14  pointer to 0.05,0.5
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server
-  screen 4/13  seen
+  screen 4/14  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 buffer=shm decoration=server
-  screen 5/13  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 10:06"
-  screen 6/13  240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+  screen 5/14  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 12:34"
+  screen 6/14  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
           | EQUANTICOS_POINTER x=64 y=440
-  screen 7/13  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
+  screen 7/14  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
           | ...
           | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200
-  screen 8/13  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
+  screen 8/14  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
           | EQUANTICOS_POINTER x=832 y=520
-  screen 9/13  1280x800, 2 pixels as expected (...), left click
+  screen 9/14  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 10/13  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
+  screen 10/14  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 11/13  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.2675, left click
+  screen 11/14  1280x800, 2 pixels as expected (...), pointer to 0.2508,0.25, left click
+          | EQUANTICOS_POINTER x=321 y=200
+          | EQUANTICOS_TOPBAR app="" clock="Tue 15 Dec 12:34"
+  screen 12/14  1280x800, 1 pixels as expected (...), pointer to 0.3023,0.2675, left click
           | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740
-  screen 12/13  1280x800, 2 pixels as expected (...), pointer to 0.5,0.055, left double-click
+  screen 13/14  1280x800, 4 pixels as expected (...), pointer to 0.5,0.055, left double-click
           | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 13/13  1280x800, 3 pixels as expected (...)
+  screen 14/14  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
           | EQUANTICOS_DMABUF_CLOSED
           | EQUANTICOS_CLIENT_RESIZED size=1280x740
           | EQUANTICOS_CLIENT_RESIZED size=640x400
@@ -257,6 +292,17 @@ read input late, until the tablet was marked virtual. Its first version, in mile
 screenshot reading q35's default VGA instead of virtio-gpu; test boots with a display have no default
 VGA since.
 
+The corners and the shadows fail as loudly. With the shape test taken out of the hit test, the press
+in the cut corner lands on the bar, the window stays active, the maximise never comes, and the boot
+fails with `problems: maximise`; the press was first sent a pixel left of the window, where it reached
+the desktop either way, and this is how that was found. With the content uncut and every shadow e1's,
+the last step names the pixels: `(309,430) is #0d2139, expected #0c1d31` beside the window, and
+`(320,629) is #80b85c, expected #0c1c31` in the content's corner. That step reads the screen while
+`boot-check` ends the boot, and forge first reported only that QEMU's socket was gone: a screen check
+now gives the first screenshot's mismatch as well as the last one's, which by then is a black screen.
+A shader that does not compile stops the compositor at once (`shaders: Failed to compile Shader`), as
+the first shadow did over a word GLSL reserves, `cast`.
+
 ## The compositor's markers
 
 In a test boot (`equanticos.test=1`) the compositor prints one line per fact the test checks; outside
@@ -273,7 +319,7 @@ tests it prints nothing:
 | `EQUANTICOS_WINDOW_RESIZED app_id=<id> geometry=...` | a frame showing the window at another size, in the same state, is on the screen |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | a frame without the window is on the screen |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | a frame showing the pointer where input moved it is on the screen |
-| `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | a frame showing the top bar with another app's name or another minute is on the screen |
+| `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | a frame showing the top bar with another app's name or another minute is on the screen; `app=""` when no window is active |
 
 Each is printed at the vblank of the frame that shows it, not when the frame is drawn, so a
 screenshot taken on the line shows what it says. A window is compared with what was last printed of

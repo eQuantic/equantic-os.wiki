@@ -121,7 +121,10 @@ prüft die Pixel, wobei es sich einige Sekunden lang wiederholt, da der Host ein
 kann, und schickt dann Zeiger und Taste über `input-send-event` von QMP. Ein Klick wird 50 ms gehalten,
 und die zwei Klicks eines Doppelklicks liegen 150 ms auseinander, wie eine Hand sie senden würde. Der
 Test scheitert, wenn ein Pixel falsch ist, und nennt dann das Pixel und was er gefunden hat, oder wenn die Zeile eines Schritts
-nie kam. Der letzte Screenshot bleibt in `out/images/<image>/screen.ppm`.
+nie kam. Sind sich der erste und der letzte Screenshot uneins, was falsch ist, werden beide genannt:
+Der Gast kann seinen Boot beenden und sich ausschalten, während ein Schritt wartet, und der letzte
+Screenshot ist dann schwarz oder lässt sich gar nicht machen. Der letzte Screenshot bleibt in
+`out/images/<image>/screen.ppm`.
 
 Ein Referenzbild (`golden`) hält fest, was eine Pixelprüfung nicht kann: dass der Bildschirm einen
 bestimmten Text in einer bestimmten Schrift und Größe zeigt. Es ist die eigene Ausgabe des Compositors,

@@ -119,8 +119,10 @@ própria linha do console: o forge tira um `screendump` e verifica os pixels, te
 alguns segundos, já que o host pode mostrar um quadro atrasado, depois envia o ponteiro e o botão pelo
 `input-send-event` do QMP. Um clique é mantido por 50 ms, e os dois cliques de um clique duplo ficam a
 150 ms um do outro, como uma mão os enviaria. O teste falha se um pixel estiver errado, nomeando o
-pixel e o que foi encontrado, ou se a linha de um passo nunca chegou. A última captura de tela fica em
-`out/images/<image>/screen.ppm`.
+pixel e o que foi encontrado, ou se a linha de um passo nunca chegou. Quando a primeira captura e a
+última discordam sobre o que está errado, as duas são nomeadas: o guest pode terminar o boot e
+desligar enquanto um passo espera, e a última captura então é preta, ou nem pode ser tirada. A última
+captura de tela fica em `out/images/<image>/screen.ppm`.
 
 Uma imagem de referência (`golden`) guarda o que uma verificação de pixels não consegue: que a tela
 mostra um dado texto, em uma dada fonte e tamanho. Ela é a saída do próprio compositor, escrita uma

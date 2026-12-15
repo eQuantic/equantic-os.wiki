@@ -117,7 +117,9 @@ line of the console: forge takes a `screendump` and checks the pixels, retrying 
 since the host may show a frame late, then sends the pointer and button through QMP's
 `input-send-event`. A click is held 50 ms, and the two clicks of a double-click are 150 ms apart, as
 a hand would send them. The test fails if a pixel is wrong, naming the pixel and what it found, or if a
-step's line never came. The last screenshot stays in `out/images/<image>/screen.ppm`.
+step's line never came. When the first screenshot and the last disagree on what is wrong, both are
+named: the guest may finish its boot and power off while a step waits, and the last screenshot is
+then black, or cannot be taken at all. The last screenshot stays in `out/images/<image>/screen.ppm`.
 
 A reference picture (`golden`) holds what a pixel check cannot: that the screen shows a given text,
 in a given face and size. It is the compositor's own output, written once with

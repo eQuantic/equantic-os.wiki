@@ -6,6 +6,20 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8d: corners and shadows
+
+*December 15, 2026*
+
+A framed window has 12 px corners all round, the compact bar's radius: the compositor cuts the
+client's surfaces to the curve with a texture shader in place of Smithay's default one, working in
+the frame's own pixels, and draws the edge as a ring that follows it. Each window casts the design's
+shadow, e2 when it is active and e1 when it is not, seen only outside its shape; a maximised window
+has square corners and none. The pointer reaches a window only on its shape. The shadow's shader is
+exact along the edges and samples only what the corners cut away, and eqos-chrome runs the same model
+on the CPU, held to the mathematics by its tests; the desktop test reads the corners and the shadow on
+the screen at that model's values, and a click in a cut corner must reach the desktop. See
+[Graphics](Graphics#corners-and-shadows).
+
 ## Milestone 8c: the top bar
 
 *December 15, 2026* · [`9b7a950`](https://github.com/eQuantic/equantic-os/commit/9b7a950)

@@ -120,8 +120,10 @@ uno en su propia línea de la consola: forge toma un `screendump` y comprueba lo
 durante unos segundos, ya que el host puede mostrar un frame tarde, y después envía el puntero y el
 botón mediante `input-send-event` de QMP. Un clic se mantiene 50 ms, y los dos clics de un doble clic
 van separados por 150 ms, como los enviaría una mano. La prueba falla si un píxel es incorrecto,
-nombrando el píxel y lo que encontró, o si la línea de un paso nunca llegó. La última captura se queda
-en `out/images/<image>/screen.ppm`.
+nombrando el píxel y lo que encontró, o si la línea de un paso nunca llegó. Cuando la primera captura
+y la última no coinciden en lo que está mal, se nombran ambas: el guest puede terminar su boot y
+apagarse mientras un paso espera, y entonces la última captura es negra, o ni siquiera puede tomarse.
+La última captura se queda en `out/images/<image>/screen.ppm`.
 
 Una imagen de referencia (`golden`) guarda lo que una comprobación de píxeles no puede: que la pantalla
 muestra un texto dado, en una tipografía y un tamaño dados. Es la salida del propio compositor, escrita

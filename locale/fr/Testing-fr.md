@@ -120,8 +120,11 @@ chacune sur sa propre ligne de la console : forge prend un `screendump` et véri
 réessayant pendant quelques secondes puisque l'hôte peut afficher une image en retard, puis envoie le
 pointeur et le bouton via `input-send-event` de QMP. Un clic est maintenu 50 ms, et les deux clics
 d'un double-clic sont espacés de 150 ms, comme une main les enverrait. Le test échoue si un pixel est
-faux, en nommant le pixel et ce qu'il a trouvé, ou si la ligne d'une étape n'est jamais venue. La
-dernière capture d'écran reste dans `out/images/<image>/screen.ppm`.
+faux, en nommant le pixel et ce qu'il a trouvé, ou si la ligne d'une étape n'est jamais venue. Quand
+la première capture et la dernière ne s'accordent pas sur ce qui est faux, les deux sont nommées :
+l'invité peut terminer son démarrage et s'éteindre pendant qu'une étape attend, et la dernière capture
+est alors noire, ou ne peut pas être prise du tout. La dernière capture d'écran reste dans
+`out/images/<image>/screen.ppm`.
 
 Une image de référence (`golden`) tient ce qu'un contrôle de pixels ne peut pas tenir : que l'écran
 montre un texte donné, dans une police et une taille données. C'est la sortie du compositeur

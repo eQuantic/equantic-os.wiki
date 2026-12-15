@@ -6,6 +6,20 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8d: cantos e sombras
+
+*15 de dezembro de 2026*
+
+Uma janela com moldura tem cantos de 12 px em toda a volta, o raio da barra compacta: o compositor
+corta as superfícies do cliente na curva com um shader de textura no lugar do shader padrão do
+Smithay, trabalhando nos próprios pixels da moldura, e desenha a borda como um anel que acompanha a
+curva. Cada janela projeta a sombra do design, e2 quando está ativa e e1 quando não está, que só
+aparece do lado de fora da sua forma; uma janela maximizada tem cantos retos e nenhuma sombra. O
+ponteiro só alcança uma janela sobre a sua forma. O shader da sombra é exato ao longo das bordas e só
+amostra o que os cantos cortam, e o eqos-chrome roda o mesmo modelo na CPU, mantido fiel à matemática
+pelos seus testes; o teste do desktop lê os cantos e a sombra na tela nos valores desse modelo, e um
+clique em um canto cortado precisa chegar ao desktop. Veja [Gráficos](Graphics-pt-BR#cantos-e-sombras).
+
 ## Marco 8c: a barra superior
 
 *15 de dezembro de 2026* · [`9b7a950`](https://github.com/eQuantic/equantic-os/commit/9b7a950)

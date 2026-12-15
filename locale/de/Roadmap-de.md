@@ -9,8 +9,8 @@ jeder Meilenstein gebracht hat, steht im [Changelog](Changelog-de).
 
 - **Text für die Clients**: FreeType, HarfBuzz und fontconfig, mit dem ersten Client-Toolkit, und
   JetBrains Mono mit dem ersten Text in Festbreitenschrift.
-- **Die Shell**: der Rest des Designsystems eQuantic Glass im Compositor, nach den Fensterrahmen und
-  der oberen Leiste: das Glas (Unschärfe und adaptive Tönung), Schatten und gerundete Ecken,
+- **Die Shell**: der Rest des Designsystems eQuantic Glass im Compositor, nach den Fensterrahmen, der
+  oberen Leiste und den Ecken und Schatten der Fenster: das Glas (Unschärfe und adaptive Tönung),
   Größenänderung an den Rändern und Einrasten, das Fenstermenü, das Systemmenü, App-Menüs und
   Statussymbole, das Dock (wohin Minimieren führt), der Launcher und Benachrichtigungen.
 - **Onboarding**: die Erfahrung beim ersten Boot anstelle von `systemd-firstboot`.

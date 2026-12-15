@@ -102,7 +102,7 @@ zeichnet, nie zwei bekommt.
 Der Rahmen ist die kompakte Titelleiste:
 
 - 32 px hoch über dem Inhalt des Fensters, ihre oberen Ecken mit Radius 12 gerundet, und ein 1 px
-  breiter Rand um das Fenster, Weiß mit 16 %;
+  breiter Rand um das Fenster, Weiß mit 16 %, der den gerundeten unteren Ecken des Fensters folgt;
 - der Titel in Inter 13/600, auf dem Fenster zentriert und mit Auslassungspunkten gekürzt, wenn er nicht
   passt;
 - links Schließen, Minimieren und Maximieren: 14-px-Quadrate mit r 4, im Abstand von 24 px, jedes mit
@@ -126,7 +126,35 @@ Was die Leiste tut:
 Die Leiste ist ein Bild, das `desktop/chrome` (das Crate `eqos-chrome`) auf der CPU zeichnet: Formen,
 nach Abdeckung gemalt, sodass die Kanten geglättet sind, und der Titel über denselben Textcode wie das
 Label. Sie wird nur neu gezeichnet, wenn sich ändert, was sie zeigt, und die Tests des Crates lesen ihre
-Pixel auf dem Build-Rechner. Schatten und gerundete untere Ecken kommen später, mit einem Shader.
+Pixel auf dem Build-Rechner.
+
+### Ecken und Schatten
+
+Ein gerahmtes Fenster hat eine einzige Form: seine Leiste, sein Inhalt und sein Rand zusammen, mit
+12-px-Ecken rundum, dem Radius der kompakten Leiste. Den Rest dieser Form zeichnet der Compositor mit
+Shadern, über das, was Smithay für eigenes Zeichnen anbietet (`desktop/compositor/src/shape.rs`):
+
+- **die unteren Ecken**: Die Surfaces des Clients werden durch einen Textur-Shader gezeichnet, der an
+  die Stelle des Standard-Shaders von Smithay tritt und sie auf die Form innerhalb des Rands
+  zuschneidet, 11 px, sodass der Inhalt, der Rand und das Äußere die Mittelpunkte ihrer Ecken teilen.
+  Der Zuschnitt wird in den eigenen Pixeln des Rahmens berechnet, sodass er jede Surface des Fensters
+  gleich zuschneidet; die Popups eines Fensters werden nie zugeschnitten;
+- **der Rand** unterhalb der Leiste ist ein Ring zwischen der Form und der um 1 px nach innen
+  versetzten Form, sodass er der Kurve folgt;
+- **der Schatten** ist die Elevation des Designs: e2, `0 40 90` Schwarz mit 55 %, auf dem aktiven
+  Fenster, und e1, `0 18 40` Schwarz mit 35 %, auf den anderen. Er ist die Form des Fensters, durch
+  einen Gauß mit dem halben Unschärferadius weichgezeichnet, so wie CSS einen box-shadow liest, und
+  nur außerhalb der Form zu sehen, sodass die durchscheinende Leiste den Desktop hinter sich zeigt.
+
+Ein maximiertes Fenster schließt mit dem Bildschirm ab: ungerundete Ecken, kein Zuschnitt, kein
+Schatten. Der Zeiger erreicht ein Fenster nur auf seiner Form, sodass ein Druck in eine weggeschnittene
+Ecke dem Desktop gehört oder dem Fenster darunter.
+
+Der Shader des Schattens nimmt die Unschärfe des ungerundeten Rechtecks in geschlossener Form, ein
+Produkt zweier Fehlerfunktionen, und zieht ab, was die Ecken wegschneiden, an vier abgetasteten Zeilen
+in jedem Band der Ecken. Dasselbe Modell läuft auf der CPU in `eqos-chrome`, dessen Tests es an der
+Mathematik messen, und der Desktop-Test liest die Pixel des Shaders bei den Werten, die dieses Modell
+ergibt.
 
 ## Die obere Leiste
 
@@ -199,7 +227,9 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
    (`#0f2540`), die obere Leiste (`#232838`) und die drei Fenster, ineinander gestapelt, und hält drei
    Leisten gegen Referenzbilder: die des Software-Fensters, inaktiv (`bar-inactive.ppm`), die des
    GL-Fensters, aktiv (`bar-active.ppm`), und den linken Teil der oberen Leiste, der den GL-Client
-   `GL Probe` nennt, nach dem Desktop-Eintrag, den `probe-gl` mitliefert (`top-bar.ppm`).
+   `GL Probe` nennt, nach dem Desktop-Eintrag, den `probe-gl` mitliefert (`top-bar.ppm`). Neben dem
+   Software-Fenster, das nicht aktiv ist, liest es den vom Schatten e1 abgedunkelten Desktop, mit dem
+   Wert, den das Modell des Schattens in `eqos-chrome` ergibt.
 5. Es zieht das GL-Fenster an seiner Leiste über das virtio-Tablet von QEMU, und sobald der Compositor
    die Verschiebung meldet, findet es das GL-Fenster an seinem neuen Platz und das Fenster darunter
    dort, wo es war.
@@ -207,14 +237,22 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
    GL-Client erreichen, der ausgibt, wo er in seinem Fenster gelandet ist, und sich beendet.
 7. Es klickt auf die Schließen-Schaltfläche des dma-buf-Fensters. Der Client erhält das Schließen und
    beendet sich, und wo das dma-buf-Fenster war, zeigt sich das Software-Fenster.
-8. Es klickt auf die Maximieren-Schaltfläche des Software-Fensters: Der Client zeichnet sich in
+8. Es klickt auf die Leiste des Software-Fensters in deren oberer linker Ecke, außerhalb der Kurve: Der
+   Druck gehört dem Desktop, sodass kein Fenster aktiv ist und die obere Leiste keines nennt, und der
+   Schatten des Fensters wird wieder zu e1.
+9. Es klickt auf die Maximieren-Schaltfläche des Software-Fensters: Der Client zeichnet sich in
    1280x740 neu, und der Bildschirm ist unterhalb der oberen Leiste und der eigenen Leiste des Fensters
-   grün. Ein Doppelklick auf die Leiste des Fensters stellt es in 640x400 an seinem Platz wieder her.
-9. `boot-check` liest die Sitzung des Compositors von logind zurück
-   (`seat=seat0 vt=1 type=wayland session-state=active`), prüft, dass der Benutzerbus der Sitzung
-   antwortet und dass die Uhr der oberen Leiste die Zeit des Systems zeigt (`clock=system`), und
-   meldet, was die Clients erhalten haben, `close=received` und `maximise=restored`
-   (sobald auch der Compositor das Fenster wiederhergestellt gezeigt hat), und den Boot als sauber.
+   grün, bis in seine ungerundeten Ecken. Ein Doppelklick auf die Leiste des Fensters stellt es in
+   640x400 an seinem Platz wieder her.
+10. Wiederhergestellt und allein ist das Fenster aktiv: Der Test findet seine Ecken oben und unten
+    zugeschnitten, den Inhalt innerhalb der Kurve, den Schatten e2 neben und unter ihm und keinen unter
+    der Leiste, alles bei den Werten des Modells, und hält seine untere linke Ecke, Rand und Schatten
+    eingeschlossen, gegen ein Referenzbild (`corner.ppm`).
+11. `boot-check` liest die Sitzung des Compositors von logind zurück
+    (`seat=seat0 vt=1 type=wayland session-state=active`), prüft, dass der Benutzerbus der Sitzung
+    antwortet und dass die Uhr der oberen Leiste die Zeit des Systems zeigt (`clock=system`), und
+    meldet, was die Clients erhalten haben, `close=received` und `maximise=restored`
+    (sobald auch der Compositor das Fenster wiederhergestellt gezeigt hat), und den Boot als sauber.
 
 ```bash
 ./eqos test desktop
@@ -222,34 +260,37 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/13  seen
+  screen 1/14  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/13  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/14  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server
-  screen 3/13  pointer to 0.05,0.5
+  screen 3/14  pointer to 0.05,0.5
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server
-  screen 4/13  seen
+  screen 4/14  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 buffer=shm decoration=server
-  screen 5/13  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 10:06"
-  screen 6/13  240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+  screen 5/14  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 12:34"
+  screen 6/14  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
           | EQUANTICOS_POINTER x=64 y=440
-  screen 7/13  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
+  screen 7/14  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
           | ...
           | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200
-  screen 8/13  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
+  screen 8/14  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
           | EQUANTICOS_POINTER x=832 y=520
-  screen 9/13  1280x800, 2 pixels as expected (...), left click
+  screen 9/14  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 10/13  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
+  screen 10/14  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 11/13  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.2675, left click
+  screen 11/14  1280x800, 2 pixels as expected (...), pointer to 0.2508,0.25, left click
+          | EQUANTICOS_POINTER x=321 y=200
+          | EQUANTICOS_TOPBAR app="" clock="Tue 15 Dec 12:34"
+  screen 12/14  1280x800, 1 pixels as expected (...), pointer to 0.3023,0.2675, left click
           | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740
-  screen 12/13  1280x800, 2 pixels as expected (...), pointer to 0.5,0.055, left double-click
+  screen 13/14  1280x800, 4 pixels as expected (...), pointer to 0.5,0.055, left double-click
           | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 13/13  1280x800, 3 pixels as expected (...)
+  screen 14/14  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
           | EQUANTICOS_DMABUF_CLOSED
           | EQUANTICOS_CLIENT_RESIZED size=1280x740
           | EQUANTICOS_CLIENT_RESIZED size=640x400
@@ -271,6 +312,19 @@ die Eingaben verspätet las, bis das Tablet als virtuell markiert wurde. Ihre er
 Meilenstein 5a, fing auf, dass der Screenshot das Standard-VGA von q35 statt virtio-gpu las; Test-Boots
 mit Display haben seitdem kein Standard-VGA mehr.
 
+Die Ecken und die Schatten scheitern ebenso laut. Wird der Formtest aus dem Treffertest genommen,
+landet der Druck in der zugeschnittenen Ecke auf der Leiste, das Fenster bleibt aktiv, das Maximieren
+kommt nie, und der Boot scheitert mit `problems: maximise`; der Druck wurde zuerst ein Pixel links vom
+Fenster gesendet, wo er den Desktop so oder so erreichte, und so wurde das gefunden. Ist der Inhalt
+nicht zugeschnitten und jeder Schatten der von e1, nennt der letzte Schritt die Pixel:
+`(309,430) is #0d2139, expected #0c1d31` neben dem Fenster und `(320,629) is #80b85c, expected #0c1c31`
+in der Ecke des Inhalts. Dieser Schritt liest den Bildschirm, während `boot-check` den Boot beendet,
+und forge meldete zuerst nur, dass der Socket von QEMU weg war: Eine Bildschirmprüfung nennt jetzt die
+Abweichung des ersten Screenshots ebenso wie die des letzten, der bis dahin ein schwarzer Bildschirm
+ist. Ein Shader, der nicht kompiliert, stoppt den Compositor sofort
+(`shaders: Failed to compile Shader`), wie es der erste Schatten tat, an einem Wort, das GLSL
+reserviert: `cast`.
+
 ## Die Marker des Compositors
 
 In einem Test-Boot (`equanticos.test=1`) gibt der Compositor eine Zeile pro Fakt aus, den der Test
@@ -287,7 +341,7 @@ prüft; außerhalb von Tests gibt er nichts aus:
 | `EQUANTICOS_WINDOW_RESIZED app_id=<id> geometry=...` | ein Bild mit dem Fenster in einer anderen Größe, im selben Zustand, ist auf dem Bildschirm |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | ein Bild ohne das Fenster ist auf dem Bildschirm |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | ein Bild mit dem Zeiger dort, wohin die Eingabe ihn bewegt hat, ist auf dem Bildschirm |
-| `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | ein Bild mit der oberen Leiste, die den Namen einer anderen App oder eine andere Minute zeigt, ist auf dem Bildschirm |
+| `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | ein Bild mit der oberen Leiste, die den Namen einer anderen App oder eine andere Minute zeigt, ist auf dem Bildschirm; `app=""`, wenn kein Fenster aktiv ist |
 
 Jede wird beim Vblank des Bildes ausgegeben, das sie zeigt, nicht wenn das Bild gezeichnet wird, sodass
 ein Screenshot auf der Zeile zeigt, was sie sagt. Ein Fenster wird mit dem verglichen, was zuletzt über
