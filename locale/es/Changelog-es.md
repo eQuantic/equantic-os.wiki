@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8c: la barra superior
 
-*15 de diciembre de 2026*
+*15 de diciembre de 2026* · [`9b7a950`](https://github.com/eQuantic/equantic-os/commit/9b7a950)
 
 El compositor dibuja la barra superior del diseño eQuantic Glass a lo largo de la parte superior de la
 pantalla: el símbolo de eQuantic, el nombre de la aplicación activa, tomado de su entrada de

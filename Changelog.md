@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8c: the top bar
 
-*December 15, 2026*
+*December 15, 2026* · [`9b7a950`](https://github.com/eQuantic/equantic-os/commit/9b7a950)
 
 The compositor draws the top bar of the eQuantic Glass design across the top of the screen: the
 eQuantic symbol, the active app's name, taken from its desktop entry or else the window's title, and

@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8c : la barre supérieure
 
-*15 décembre 2026*
+*15 décembre 2026* · [`9b7a950`](https://github.com/eQuantic/equantic-os/commit/9b7a950)
 
 Le compositeur dessine la barre supérieure du design eQuantic Glass en haut de l'écran : le symbole
 eQuantic, le nom de l'application active, tiré de son entrée de bureau (desktop entry) ou à défaut du

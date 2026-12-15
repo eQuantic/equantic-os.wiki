@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8c: die obere Leiste
 
-*15. Dezember 2026*
+*15. Dezember 2026* · [`9b7a950`](https://github.com/eQuantic/equantic-os/commit/9b7a950)
 
 Der Compositor zeichnet die obere Leiste des Designs eQuantic Glass quer über den oberen Rand des
 Bildschirms: das eQuantic-Symbol, den Namen der aktiven App, aus ihrem Desktop-Eintrag oder sonst aus
