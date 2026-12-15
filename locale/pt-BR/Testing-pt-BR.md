@@ -60,8 +60,9 @@ ou, quando o estado não é `running` ou algum fato está errado:
 EQUANTICOS_BOOT_FAIL state=degraded problems: not-booted-by-systemd-boot ...
 ```
 
-seguida de cada unit que falhou e das últimas linhas do seu journal, para que uma falha possa ser
-corrigida sem rodar de novo.
+precedida de cada unit que falhou e das últimas linhas do seu journal, para que uma falha possa ser
+corrigida sem rodar de novo: um teste para de ler o console na linha do veredito, e o que viesse
+depois dela não chegaria ao log do teste.
 
 Toda imagem com systemd informa o seu barramento do sistema e o logind (`bus=active logind=active`),
 e se o barramento conhece os serviços que pode iniciar sob demanda (`activatable=yes`); um boot em que

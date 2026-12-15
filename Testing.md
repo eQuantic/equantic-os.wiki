@@ -59,8 +59,9 @@ or, when the state is not `running` or a fact is wrong:
 EQUANTICOS_BOOT_FAIL state=degraded problems: not-booted-by-systemd-boot ...
 ```
 
-followed by every failed unit and the last lines of its journal, so a failure can be fixed without a
-rerun.
+preceded by every failed unit and the last lines of its journal, so a failure can be fixed without a
+rerun: a test stops reading the console at the verdict's line, and anything printed after it would
+not reach the test's log.
 
 Every systemd image reports its system bus and logind (`bus=active logind=active`), and whether the
 bus knows the services it can start on demand (`activatable=yes`); a boot where any of the three is

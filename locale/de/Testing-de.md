@@ -61,8 +61,9 @@ oder, wenn der Zustand nicht `running` ist oder ein Fakt falsch ist:
 EQUANTICOS_BOOT_FAIL state=degraded problems: not-booted-by-systemd-boot ...
 ```
 
-gefolgt von jeder fehlgeschlagenen Unit und den letzten Zeilen ihres Journals, sodass ein Fehler ohne
-erneuten Lauf behoben werden kann.
+davor jede fehlgeschlagene Unit und die letzten Zeilen ihres Journals, sodass ein Fehler ohne
+erneuten Lauf behoben werden kann: Ein Test liest die Konsole nur bis zur Zeile des Urteils, und was
+danach käme, erreichte das Protokoll des Tests nicht.
 
 Jedes systemd-Image meldet seinen Systembus und logind (`bus=active logind=active`) und ob der Bus die
 Dienste kennt, die er bei Bedarf startet (`activatable=yes`); ein Boot, dem eines der drei fehlt,
