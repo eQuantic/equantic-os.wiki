@@ -6,6 +6,21 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8c : la barre supérieure
+
+*15 décembre 2026*
+
+Le compositeur dessine la barre supérieure du design eQuantic Glass en haut de l'écran : le symbole
+eQuantic, le nom de l'application active, tiré de son entrée de bureau (desktop entry) ou à défaut du
+titre de la fenêtre, et l'horloge dans le fuseau horaire du système, réveillée à chaque changement de
+minute et quand l'horloge est réglée. Les fenêtres sont placées, agrandies et déplacées dans la zone
+en dessous. La barre est dessinée dans le compositeur, comme GNOME Shell dessine la sienne, et unie
+jusqu'à l'arrivée du verre. eqos-chrome a appris à remplir des tracés vectoriels, et dessine le
+symbole à partir du propre SVG du canvas de design. Le test du bureau compare la partie gauche de la
+barre à une image de référence et exige que l'horloge soit à l'heure du système. C'est le premier
+design qui s'est ouvert sur une section Prior art, comme le projet le demande désormais. Voir
+[Graphismes](Graphics-fr#la-barre-supérieure).
+
 ## Jalon 8b : les sessions via logind
 
 *15 décembre 2026* · [`b934e04`](https://github.com/eQuantic/equantic-os/commit/b934e04)

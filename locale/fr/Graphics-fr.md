@@ -6,9 +6,9 @@ Le bureau est construit de bas en haut, et chaque couche est prouvée par ce qui
 Aujourd'hui eQuanticOS a son propre compositeur Wayland : il affiche les fenêtres des clients dans
 des cadres qui sont les siens, dont les barres de titre les déplacent, les ferment, les agrandissent et
 les restaurent, suit le pointeur et transmet les clics et les touches à la fenêtre qui est dessous,
-dessine avec OpenGL ES via Mesa (llvmpipe là où aucun pilote GPU ne prend en charge l'affichage), et
-dessine du texte dans la police de l'interface. Le reste du shell vient ensuite
-([Roadmap](Roadmap-fr)).
+dessine avec OpenGL ES via Mesa (llvmpipe là où aucun pilote GPU ne prend en charge l'affichage),
+dessine du texte dans la police de l'interface, et dessine la barre supérieure avec l'application
+active et l'horloge. Le reste du shell vient ensuite ([Roadmap](Roadmap-fr)).
 
 ## La pile
 
@@ -128,6 +128,33 @@ de texte que l'étiquette. Elle n'est redessinée que lorsque ce qu'elle montre 
 crate lisent ses pixels sur la machine de build. Les ombres et les coins inférieurs arrondis viennent
 plus tard, avec un shader.
 
+## La barre supérieure
+
+Le compositeur dessine la barre supérieure du canvas de design (la planche 07), haute de 28 px sur
+toute la largeur du haut de l'écran, au-dessus de toutes les fenêtres. Elle est dessinée dans le
+compositeur, comme GNOME Shell dessine la sienne, plutôt que par un client séparé via layer-shell
+comme le font KDE Plasma et COSMIC : le verre de la barre aura besoin de ce que seul le compositeur
+voit, ce qu'il y a dessous.
+
+- **Le symbole eQuantic**, de 22 px dans le coin gauche de la barre, là où s'ouvrira le menu système.
+  Il est dessiné à partir du propre SVG du canvas de design : `eqos-chrome` lit les données de tracé
+  qu'il utilise (`M`, `L`, `C`, `Z` absolus) et les remplit par couverture, et un test garde la copie
+  de `desktop/chrome/assets/` identique au fichier du canvas.
+- **Le nom de l'application active**, en Inter 13/600 : le `Name` de l'entrée de bureau (desktop
+  entry) de l'app_id de la fenêtre qui a le focus (`/usr/share/applications/<app_id>.desktop`), ou à
+  défaut le titre de la fenêtre. GNOME a retiré le nom de l'application de sa barre ; eQuanticOS le
+  garde, comme macOS, parce que les menus de l'application viendront se placer à côté.
+- **L'horloge** à droite, `Sun 13 Dec 14:32` dans le fuseau horaire du système, avec les chiffres
+  tabulaires d'Inter pour qu'elle ne tremble jamais. Un `timerfd` sur l'horloge murale (wall clock),
+  armé pour la prochaine minute entière, réveille le compositeur quand la minute change et quand
+  l'horloge est réglée, comme le fait l'horloge murale de GNOME.
+
+La barre réserve sa hauteur : les nouvelles fenêtres sont centrées dans la zone en dessous, agrandir
+remplit cette zone, et la barre propre d'une fenêtre ne peut pas être glissée sous elle. Jusqu'à
+l'arrivée du verre (le flou et la teinte qui suit ce qu'il y a sous la barre), la barre est unie, en
+`#232838`, la couleur de repli du design lui-même pour la transparence réduite. Un clic sur la barre
+laisse le clavier là où il est.
+
 ## Clients
 
 Un client Wayland remet au compositeur le contenu de sa fenêtre dans un buffer, de deux façons, et le
@@ -169,9 +196,11 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
    le moteur de rendu avec lequel il a dessiné, sa config EGL (`alpha`, et `visual`, le format des
    buffers que reçoit le compositeur) et le pixel qu'il a relu de ce qu'il a dessiné (`drawn`) : quand
    l'écran n'est pas d'accord, cette ligne dit quel côté a tort.
-4. Quand la fenêtre GL est à l'écran, forge prend une capture et vérifie le bureau (`#0f2540`) et les
-   trois fenêtres, imbriquées, et compare deux barres à des images de référence : celle de la fenêtre
-   logicielle, inactive (`bar-inactive.ppm`), et celle de la fenêtre GL, active (`bar-active.ppm`).
+4. Quand la fenêtre GL est à l'écran, forge prend une capture et vérifie le bureau (`#0f2540`), la
+   barre supérieure (`#232838`) et les trois fenêtres, imbriquées, et compare trois barres à des
+   images de référence : celle de la fenêtre logicielle, inactive (`bar-inactive.ppm`), celle de la
+   fenêtre GL, active (`bar-active.ppm`), et la partie gauche de la barre supérieure, qui nomme le
+   client GL `GL Probe` d'après l'entrée de bureau que livre `probe-gl` (`top-bar.ppm`).
 5. Il fait glisser la fenêtre GL par sa barre via la tablette virtio de QEMU, et quand le compositeur
    signale le déplacement, trouve la fenêtre GL à sa nouvelle place et la fenêtre du dessous là où
    elle était.
@@ -180,11 +209,12 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
 7. Il clique sur le contrôle de fermeture de la fenêtre dma-buf. Le client reçoit la fermeture et se
    termine, et la fenêtre logicielle apparaît là où était celle en dma-buf.
 8. Il clique sur le contrôle d'agrandissement de la fenêtre logicielle : le client se redessine en
-   1280x768, et l'écran est vert sous la barre. Un double-clic sur la barre la restaure en 640x400 à sa
-   place.
+   1280x740, et l'écran est vert sous la barre supérieure et sous celle de la fenêtre. Un double-clic
+   sur la barre de la fenêtre la restaure en 640x400 à sa place.
 9. `boot-check` relit la session du compositeur depuis logind
    (`seat=seat0 vt=1 type=wayland session-state=active`), vérifie que le bus utilisateur de la session
-   répond, et signale ce que les clients ont reçu, `close=received` et `maximise=restored` (une fois
+   répond et que l'horloge de la barre supérieure est à l'heure du système (`clock=system`), et signale
+   ce que les clients ont reçu, `close=received` et `maximise=restored` (une fois
    que le compositeur a aussi montré la fenêtre restaurée), et déclare le démarrage propre.
 
 ```bash
@@ -193,41 +223,38 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/12  seen
+  screen 1/13  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/12  176x48 at 16,740 as images/desktop/golden/label.ppm
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,216,640x400 buffer=shm decoration=server
-  screen 3/12  seen
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,266,480x300 buffer=dmabuf decoration=server
-  screen 4/12  seen
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,316,320x200 buffer=shm decoration=server
-  screen 5/12  1280x800, 8 pixels as expected (...), 642x32 at 319,184 as images/desktop/golden/bar-inactive.ppm, pointer to 0.05,0.5
-          | EQUANTICOS_POINTER x=64 y=400
-  screen 6/12  322x32 at 479,284 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.375, drag to 0.75,0.5
-          | EQUANTICOS_POINTER x=787 y=310
+  screen 2/13  176x48 at 16,740 as images/desktop/golden/label.ppm
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server
+  screen 3/13  pointer to 0.05,0.5
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server
+  screen 4/13  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 buffer=shm decoration=server
+  screen 5/13  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 10:06"
+  screen 6/13  240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+          | EQUANTICOS_POINTER x=64 y=440
+  screen 7/13  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
           | ...
-          | EQUANTICOS_POINTER x=960 y=400
-          | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,416,320x200
-  screen 7/12  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
+          | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200
+  screen 8/13  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
           | EQUANTICOS_POINTER x=832 y=520
-  screen 8/12  1280x800, 2 pixels as expected (...), left click
+  screen 9/13  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
-          | EQUANTICOS_GL_CLICK button=272 x=160 y=104
+          | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 9/12  1280x800, 1 pixels as expected (...), pointer to 0.327,0.3125, left click
-          | EQUANTICOS_POINTER x=419 y=250
+  screen 10/13  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 10/12  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.25, left click
-          | EQUANTICOS_POINTER x=387 y=200
-          | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,32,1280x768
-  screen 11/12  1280x800, 2 pixels as expected (...), pointer to 0.5,0.02, left double-click
-          | EQUANTICOS_POINTER x=640 y=16
-          | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,216,640x400
-  screen 12/12  1280x800, 3 pixels as expected (...)
+  screen 11/13  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.2675, left click
+          | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740
+  screen 12/13  1280x800, 2 pixels as expected (...), pointer to 0.5,0.055, left double-click
+          | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400
+  screen 13/13  1280x800, 3 pixels as expected (...)
           | EQUANTICOS_DMABUF_CLOSED
-          | EQUANTICOS_CLIENT_RESIZED size=1280x768
+          | EQUANTICOS_CLIENT_RESIZED size=1280x740
           | EQUANTICOS_CLIENT_RESIZED size=640x400
-  step 1/1  EQUANTICOS_BOOT_OK ... seat=seat0 vt=1 type=wayland session-state=active userbus=answers desktop=click-received close=received maximise=restored gl=llvmpipe
+  step 1/1  EQUANTICOS_BOOT_OK ... seat=seat0 vt=1 type=wayland session-state=active userbus=answers clock=system desktop=click-received close=received maximise=restored gl=llvmpipe
   PASS
 ```
 
@@ -262,6 +289,7 @@ vérifie ; hors des tests, il n'affiche rien :
 | `EQUANTICOS_WINDOW_RESIZED app_id=<id> geometry=...` | une image montrant la fenêtre à une autre taille, dans le même état, est à l'écran |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | une image sans la fenêtre est à l'écran |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | une image montrant le pointeur là où l'entrée l'a déplacé est à l'écran |
+| `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | une image montrant la barre supérieure avec le nom d'une autre application ou une autre minute est à l'écran |
 
 Chacune est affichée au vblank de l'image qui la montre, et non quand l'image est dessinée, de sorte
 qu'une capture prise sur la ligne montre ce qu'elle dit. Une fenêtre est comparée avec ce qui a été

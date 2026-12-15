@@ -6,6 +6,20 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8c: a barra superior
+
+*15 de dezembro de 2026*
+
+O compositor desenha a barra superior do design eQuantic Glass no topo da tela: o símbolo do
+eQuantic, o nome do app ativo, tirado da sua desktop entry ou, na falta dela, do título da janela, e o
+relógio no fuso horário do sistema, acordado a cada virada de minuto e quando o relógio é ajustado. As
+janelas são posicionadas, maximizadas e arrastadas na área abaixo dela. A barra é desenhada no
+compositor, como o GNOME Shell desenha a sua, e é sólida até o vidro chegar. O eqos-chrome aprendeu a
+preencher paths vetoriais, e desenha o símbolo a partir do próprio SVG do canvas de design. O teste do
+desktop compara a parte esquerda da barra com uma imagem de referência e exige que o relógio mostre a
+hora do sistema. Este é o primeiro design que abriu com uma seção Prior art, como o projeto agora
+pede. Veja [Gráficos](Graphics-pt-BR#a-barra-superior).
+
 ## Marco 8b: sessões pelo logind
 
 *15 de dezembro de 2026* · [`b934e04`](https://github.com/eQuantic/equantic-os/commit/b934e04)

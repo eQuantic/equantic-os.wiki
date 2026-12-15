@@ -6,6 +6,21 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8c: la barra superior
+
+*15 de diciembre de 2026*
+
+El compositor dibuja la barra superior del diseño eQuantic Glass a lo largo de la parte superior de la
+pantalla: el símbolo de eQuantic, el nombre de la aplicación activa, tomado de su entrada de
+escritorio o, si no, del título de la ventana, y el reloj en la zona horaria del sistema, que despierta
+al cambiar cada minuto y cuando se ajusta la hora. Las ventanas se colocan, maximizan y arrastran en el
+área que queda bajo ella. La barra se dibuja en el compositor, como GNOME Shell dibuja la suya, y es
+sólida hasta que llegue el cristal. eqos-chrome aprendió a rellenar trazados vectoriales, y dibuja el
+símbolo a partir del propio SVG del canvas de diseño. La prueba del escritorio compara la parte
+izquierda de la barra con una imagen de referencia y exige que el reloj marque la hora del sistema. Es
+el primer diseño que se abrió con una sección Prior art, como ahora pide el proyecto. Véase
+[Gráficos](Graphics-es#la-barra-superior).
+
 ## Hito 8b: sesiones mediante logind
 
 *15 de diciembre de 2026* · [`b934e04`](https://github.com/eQuantic/equantic-os/commit/b934e04)

@@ -71,7 +71,7 @@ missing fails. What else it checks depends on files the image's overlay puts in
 |---|---|
 | `expect-disk` | `/usr` is erofs, mounted from a usr slot; `/` is ext4; systemd-boot booted it (its `LoaderInfo` EFI variable) |
 | `expect-network` | DHCP gave an IPv4 address within 30 seconds |
-| `expect-desktop` | in a test boot, the compositor runs in a logind session on seat0 and VT 1, of type `wayland` and active, whose user bus answers; three probe clients showed their windows, the GL one received the test's click, the dma-buf one received the close its frame sent, and the software one was maximised and restored ([Graphics](Graphics#the-proof)) |
+| `expect-desktop` | in a test boot, the compositor runs in a logind session on seat0 and VT 1, of type `wayland` and active, whose user bus answers; three probe clients showed their windows, the GL one received the test's click, the top bar's clock showed the system's time, the dma-buf one received the close its frame sent, and the software one was maximised and restored ([Graphics](Graphics#the-proof)) |
 
 A new kind of fact goes the same way: a file that says the image expects it, a check in
 `boot-check`, and a word in `problems` when it fails.

@@ -6,6 +6,19 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8c: the top bar
+
+*December 15, 2026*
+
+The compositor draws the top bar of the eQuantic Glass design across the top of the screen: the
+eQuantic symbol, the active app's name, taken from its desktop entry or else the window's title, and
+the clock in the system's time zone, woken as each minute turns and when the clock is set. Windows are
+placed, maximised and dragged in the area below it. The bar is drawn in the compositor, as GNOME Shell
+draws its own, and solid until the glass comes. eqos-chrome learned to fill vector paths, and draws
+the symbol from the design canvas's own SVG. The desktop test holds the bar's left part to a reference
+picture and requires the clock to be the system's time. This is the first design that opened with a
+Prior art section, as the project now asks. See [Graphics](Graphics#the-top-bar).
+
 ## Milestone 8b: sessions through logind
 
 *December 15, 2026* · [`b934e04`](https://github.com/eQuantic/equantic-os/commit/b934e04)

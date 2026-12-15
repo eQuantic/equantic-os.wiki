@@ -73,7 +73,7 @@ que el overlay de la imagen pone en `/etc/equanticos/`:
 |---|---|
 | `expect-disk` | `/usr` es erofs, montado desde un slot usr; `/` es ext4; systemd-boot lo arrancó (su variable EFI `LoaderInfo`) |
 | `expect-network` | DHCP dio una dirección IPv4 en 30 segundos |
-| `expect-desktop` | en un boot de prueba, el compositor corre en una sesión de logind en seat0 y la VT 1, de tipo `wayland` y activa, cuyo bus de usuario responde; tres clientes de prueba mostraron sus ventanas, el GL recibió el clic de la prueba, el dma-buf recibió el cierre que envió su marco, y el de software fue maximizado y restaurado ([Gráficos](Graphics-es#la-prueba)) |
+| `expect-desktop` | en un boot de prueba, el compositor corre en una sesión de logind en seat0 y la VT 1, de tipo `wayland` y activa, cuyo bus de usuario responde; tres clientes de prueba mostraron sus ventanas, el GL recibió el clic de la prueba, el reloj de la barra superior mostró la hora del sistema, el dma-buf recibió el cierre que envió su marco, y el de software fue maximizado y restaurado ([Gráficos](Graphics-es#la-prueba)) |
 
 Un nuevo tipo de dato sigue el mismo camino: un archivo que dice que la imagen lo espera, una
 comprobación en `boot-check`, y una palabra en `problems` cuando falla.

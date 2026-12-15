@@ -6,6 +6,21 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8c: die obere Leiste
+
+*15. Dezember 2026*
+
+Der Compositor zeichnet die obere Leiste des Designs eQuantic Glass quer über den oberen Rand des
+Bildschirms: das eQuantic-Symbol, den Namen der aktiven App, aus ihrem Desktop-Eintrag oder sonst aus
+dem Titel des Fensters, und die Uhr in der Zeitzone des Systems, die geweckt wird, sobald eine Minute
+umschlägt und wenn die Uhr gestellt wird. Fenster werden im Bereich darunter platziert, maximiert und
+gezogen. Die Leiste wird im Compositor gezeichnet, so wie GNOME Shell seine eigene zeichnet, und ist
+deckend, bis das Glas kommt. eqos-chrome hat gelernt, Vektorpfade zu füllen, und zeichnet das Symbol
+aus dem eigenen SVG des Design-Canvas. Der Desktop-Test hält den linken Teil der Leiste gegen ein
+Referenzbild und verlangt, dass die Uhr die Zeit des Systems zeigt. Dies ist der erste Entwurf, der mit
+einem Abschnitt Prior art begann, wie es das Projekt jetzt verlangt. Siehe
+[Grafik](Graphics-de#die-obere-leiste).
+
 ## Meilenstein 8b: Sitzungen über logind
 
 *15. Dezember 2026* · [`b934e04`](https://github.com/eQuantic/equantic-os/commit/b934e04)

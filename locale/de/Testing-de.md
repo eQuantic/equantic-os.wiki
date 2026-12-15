@@ -73,7 +73,7 @@ Overlay des Images in `/etc/equanticos/` ablegt:
 |---|---|
 | `expect-disk` | `/usr` ist erofs, aus einem usr-Slot eingehängt; `/` ist ext4; systemd-boot hat es gebootet (seine EFI-Variable `LoaderInfo`) |
 | `expect-network` | DHCP hat innerhalb von 30 Sekunden eine IPv4-Adresse vergeben |
-| `expect-desktop` | in einem Test-Boot läuft der Compositor in einer logind-Sitzung auf seat0 und VT 1, vom Typ `wayland` und aktiv, deren Benutzerbus antwortet; drei Probe-Clients haben ihre Fenster gezeigt, der GL-Client hat den Klick des Tests erhalten, der dma-buf-Client hat das Schließen erhalten, das sein Rahmen gesendet hat, und der Software-Client wurde maximiert und wiederhergestellt ([Grafik](Graphics-de#der-beweis)) |
+| `expect-desktop` | in einem Test-Boot läuft der Compositor in einer logind-Sitzung auf seat0 und VT 1, vom Typ `wayland` und aktiv, deren Benutzerbus antwortet; drei Probe-Clients haben ihre Fenster gezeigt, der GL-Client hat den Klick des Tests erhalten, die Uhr der oberen Leiste hat die Zeit des Systems gezeigt, der dma-buf-Client hat das Schließen erhalten, das sein Rahmen gesendet hat, und der Software-Client wurde maximiert und wiederhergestellt ([Grafik](Graphics-de#der-beweis)) |
 
 Eine neue Art von Fakt läuft genauso: eine Datei, die sagt, dass das Image sie erwartet, eine Prüfung
 in `boot-check` und ein Wort in `problems`, wenn sie scheitert.

@@ -56,8 +56,8 @@ eQuanticOS démarre, se met à jour et revient en arrière dans QEMU aujourd'hui
 compositeur Wayland, qui affiche les fenêtres de ses clients dans ses propres cadres, dont les barres
 de titre les déplacent, les ferment, les agrandissent et les restaurent, suit le pointeur et dessine
 avec OpenGL ES via le llvmpipe de Mesa ; les clients dessinent avec EGL ou transmettent des dma-bufs,
-et il dessine du texte en Inter. Il tourne dans une session logind, sur le bus système que toute image
-avec systemd a désormais. Il n'a pas encore de bureau que des gens utiliseraient : le reste du shell
+et il dessine du texte en Inter et une barre supérieure avec l'application active et l'horloge. Il
+tourne dans une session logind, sur le bus système que toute image avec systemd a désormais. Il n'a pas encore de bureau que des gens utiliseraient : le reste du shell
 vient ensuite. Le [Changelog](Changelog-fr) liste ce qu'a apporté chaque jalon, et la
 [Roadmap](Roadmap-fr) ce qui vient ensuite, y compris le premier matériel de référence.
 

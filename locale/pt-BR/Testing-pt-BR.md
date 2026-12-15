@@ -72,7 +72,7 @@ o overlay da imagem coloca em `/etc/equanticos/`:
 |---|---|
 | `expect-disk` | `/usr` é erofs, montado a partir de um slot usr; `/` é ext4; o systemd-boot deu boot nele (a sua variável EFI `LoaderInfo`) |
 | `expect-network` | o DHCP deu um endereço IPv4 em até 30 segundos |
-| `expect-desktop` | em um boot de teste, o compositor roda em uma sessão do logind no seat0 e no VT 1, do tipo `wayland` e ativa, cujo barramento de usuário responde; três clientes de teste mostraram as suas janelas, o cliente GL recebeu o clique do teste, o cliente dma-buf recebeu o pedido de fechar que a sua moldura enviou, e o de software foi maximizado e restaurado ([Gráficos](Graphics-pt-BR#a-prova)) |
+| `expect-desktop` | em um boot de teste, o compositor roda em uma sessão do logind no seat0 e no VT 1, do tipo `wayland` e ativa, cujo barramento de usuário responde; três clientes de teste mostraram as suas janelas, o cliente GL recebeu o clique do teste, o relógio da barra superior mostrou a hora do sistema, o cliente dma-buf recebeu o pedido de fechar que a sua moldura enviou, e o de software foi maximizado e restaurado ([Gráficos](Graphics-pt-BR#a-prova)) |
 
 Um novo tipo de fato segue o mesmo caminho: um arquivo que diz que a imagem o espera, uma verificação
 no `boot-check` e uma palavra em `problems` quando falha.

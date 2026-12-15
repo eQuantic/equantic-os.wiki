@@ -73,7 +73,7 @@ l'image place dans `/etc/equanticos/` :
 |---|---|
 | `expect-disk` | `/usr` est en erofs, monté depuis un slot usr ; `/` est en ext4 ; systemd-boot l'a démarré (sa variable EFI `LoaderInfo`) |
 | `expect-network` | le DHCP a donné une adresse IPv4 en moins de 30 secondes |
-| `expect-desktop` | dans un démarrage de test, le compositeur tourne dans une session logind sur seat0 et le VT 1, de type `wayland` et active, dont le bus utilisateur répond ; trois clients de sonde ont affiché leurs fenêtres, celui en GL a reçu le clic du test, celui en dma-buf a reçu la fermeture que son cadre a envoyée, et celui en logiciel a été agrandi puis restauré ([Graphismes](Graphics-fr#la-preuve)) |
+| `expect-desktop` | dans un démarrage de test, le compositeur tourne dans une session logind sur seat0 et le VT 1, de type `wayland` et active, dont le bus utilisateur répond ; trois clients de sonde ont affiché leurs fenêtres, celui en GL a reçu le clic du test, l'horloge de la barre supérieure a affiché l'heure du système, celui en dma-buf a reçu la fermeture que son cadre a envoyée, et celui en logiciel a été agrandi puis restauré ([Graphismes](Graphics-fr#la-preuve)) |
 
 Un nouveau type de fait suit le même chemin : un fichier qui dit que l'image l'attend, un contrôle dans
 `boot-check`, et un mot dans `problems` quand il échoue.

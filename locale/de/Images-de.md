@@ -13,7 +13,7 @@ und wie sein Boot getestet wird.
 | `minimal` | ein busybox-Shellskript | initramfs | `/init` glibc selbst ausführt |
 | `base` | systemd | initramfs | `systemctl is-system-running --wait` `running` meldet: keine Unit ist gescheitert, und der Systembus und logind laufen |
 | `disk` | systemd | eine GPT-Disk, über UEFI | wie `base`, dazu ist `/usr` erofs aus einem usr-Slot, root ist ext4, systemd-boot hat es gebootet und DHCP hat eine Adresse vergeben; danach seine [Update-Szenarien](Updates-de#die-szenarien) |
-| `desktop` | systemd | initramfs | wie `base`, dazu [der Compositor](Graphics-de) in einer logind-Sitzung auf seat0 und VT 1, der mit OpenGL ES zeichnet, die Fenster dreier Clients (wl_shm, linux-dmabuf, EGL) in seinen Rahmen, den Zeiger und den Klick sowie ein Fenster, das über seine Leiste gezogen, geschlossen, maximiert und wiederhergestellt wird, jeweils auf dem Bildschirm geprüft |
+| `desktop` | systemd | initramfs | wie `base`, dazu [der Compositor](Graphics-de) in einer logind-Sitzung auf seat0 und VT 1, der mit OpenGL ES zeichnet, seine obere Leiste, die Fenster dreier Clients (wl_shm, linux-dmabuf, EGL) in seinen Rahmen, den Zeiger und den Klick sowie ein Fenster, das über seine Leiste gezogen, geschlossen, maximiert und wiederhergestellt wird, jeweils auf dem Bildschirm geprüft |
 
 Jedes baut auf dem darüber auf, und jedes existiert, weil es etwas beweist, was die anderen nicht
 beweisen.
