@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8b: sesiones mediante logind
 
-*14 de diciembre de 2026*
+*14 de diciembre de 2026* · [`b934e04`](https://github.com/eQuantic/equantic-os/commit/b934e04)
 
 Cada imagen con systemd tiene un bus del sistema D-Bus, ejecutado por dbus-broker, y logind sobre él;
 el informe del boot nombra a ambos, y un boot sin ellos falla. El compositor corre en una sesión de

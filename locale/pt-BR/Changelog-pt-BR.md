@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8b: sessões pelo logind
 
-*14 de dezembro de 2026*
+*14 de dezembro de 2026* · [`b934e04`](https://github.com/eQuantic/equantic-os/commit/b934e04)
 
 Toda imagem com systemd tem um barramento de sistema D-Bus, rodado pelo dbus-broker, e o logind nele;
 o relatório do boot nomeia os dois, e um boot sem eles falha. O compositor roda em uma sessão do

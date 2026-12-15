@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8b : les sessions via logind
 
-*14 décembre 2026*
+*14 décembre 2026* · [`b934e04`](https://github.com/eQuantic/equantic-os/commit/b934e04)
 
 Chaque image avec systemd a un bus système D-Bus, que fait tourner dbus-broker, et logind dessus ; le
 rapport de démarrage nomme les deux, et un démarrage sans eux échoue. Le compositeur tourne dans une

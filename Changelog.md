@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8b: sessions through logind
 
-*December 14, 2026*
+*December 14, 2026* · [`b934e04`](https://github.com/eQuantic/equantic-os/commit/b934e04)
 
 Every image with systemd has a D-Bus system bus, run by dbus-broker, and logind on it; the boot report
 names both, and a boot without them fails. The compositor runs in a logind session of type `wayland`

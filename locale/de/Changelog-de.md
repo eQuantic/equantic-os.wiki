@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8b: Sitzungen über logind
 
-*14. Dezember 2026*
+*14. Dezember 2026* · [`b934e04`](https://github.com/eQuantic/equantic-os/commit/b934e04)
 
 Jedes Image mit systemd hat einen D-Bus-Systembus, den dbus-broker betreibt, und darauf logind; der
 Bericht des Boots nennt beide, und ein Boot ohne sie scheitert. Der Compositor läuft in einer
