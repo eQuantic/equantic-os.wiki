@@ -77,6 +77,28 @@ So entsprechen die Specs auf `main` immer dem Code auf `main`. Eine Fähigkeit b
 eine Änderung sie zum ersten Mal berührt. Die CLI ist durch `tools/openspec/package-lock.json`
 festgelegt und läuft über `scripts/openspec.sh`.
 
+## Stand der Technik
+
+Bevor ein Entwurf einen Mechanismus festlegt, fragt er zuerst, was das Upstream-Projekt schon
+bereitstellt (systemd, Mesa, Smithay, die Spezifikationen der UAPI group), und nimmt es, außer er
+sagt, warum nicht. Dann fragt er, wie Fedora, die Referenzdistribution, es löst, und liest, wie
+Fedora, Debian und Ubuntu und die eQuanticOS in diesem Bereich nächsten Projekte es gebaut haben, in
+ihrer Dokumentation und in ihrem Quellcode. [docs/PRIOR-ART.md](https://github.com/eQuantic/equantic-os/blob/main/docs/PRIOR-ART.md) führt sie Bereich für Bereich
+auf, mit den Dateien, die zu lesen sind:
+
+| Bereich | Die nächsten Projekte |
+|---|---|
+| Der Build und die Toolchain | Buildroot, Yocto, Arch, NixOS, Alpine |
+| Boot, Plattenlayout, Updates, Vertrauen, erster Start | GNOME OS, Fedora Silverblue, CoreOS und bootc, ChromeOS, SteamOS, Ubuntu Core |
+| Grafik, der Compositor und die Shell, Eingabe, Text, Sitzungen | GNOME Shell und Mutter, KWin, cosmic-comp, niri, wlroots und Sway; macOS ist der Qualitätsmaßstab |
+| Netzwerk | die Entscheidungen der drei Distributionen und was die Projekte oben ausliefern |
+
+Der Entwurf, das `design.md` einer OpenSpec-Änderung, beginnt mit einem Abschnitt Prior art: was
+jedes Projekt tut, warum, und was eQuanticOS besser oder anders macht. Übernommen wird nur die Idee,
+nie Code: eQuanticOS steht unter MIT, und das meiste, was diese Distributionen ausliefern, unter GPL.
+Welche configure-Optionen eine `.spec` setzt, ist also eine Tatsache, die wir nutzen dürfen; ein
+kopierter Patch, ein Skript oder eine Unit-Datei bringt eine andere Lizenz mit.
+
 ## Das Wiki
 
 Die Dokumentation wandert mit der Änderung. Eine Seite ändert sich in allen fünf Sprachen, in einem

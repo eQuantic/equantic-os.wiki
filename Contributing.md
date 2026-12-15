@@ -72,6 +72,26 @@ A change that creates or changes behaviour starts with an OpenSpec proposal in t
 on `main` always match the code on `main`. A capability gets its spec the first time a change touches
 it. The CLI is pinned by `tools/openspec/package-lock.json` and runs through `scripts/openspec.sh`.
 
+## Prior art
+
+Before a design settles a mechanism, it asks first what the upstream project already provides
+(systemd, Mesa, Smithay, the UAPI group's specifications) and takes it unless it says why not. Then it
+asks how Fedora, the reference distribution, solves it, and reads how Fedora, Debian and Ubuntu, and
+the peers closest to eQuanticOS in that area, built it, in their documentation and their source.
+[docs/PRIOR-ART.md](https://github.com/eQuantic/equantic-os/blob/main/docs/PRIOR-ART.md) lists them area by area, with the files to read:
+
+| Area | The closest peers |
+|---|---|
+| The build and the toolchain | Buildroot, Yocto, Arch, NixOS, Alpine |
+| Boot, disk layout, updates, trust, first boot | GNOME OS, Fedora Silverblue, CoreOS and bootc, ChromeOS, SteamOS, Ubuntu Core |
+| Graphics, the compositor and the shell, input, text, sessions | GNOME Shell and Mutter, KWin, cosmic-comp, niri, wlroots and Sway; macOS is the quality bar |
+| Networking | the three distributions' own choices, and what the peers above ship |
+
+The design, an OpenSpec change's `design.md`, opens with a Prior art section: what each does, why,
+and what eQuanticOS does better or differently. Only the idea is taken, never code: eQuanticOS is MIT
+and most of what these distributions ship is GPL, so the configure flags a `.spec` passes are a fact
+we may use, while a patch, a script or a unit file copied in brings another licence.
+
 ## The wiki
 
 The documentation moves with the change. A page changes in all five languages, in one commit on a

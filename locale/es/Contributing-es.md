@@ -75,6 +75,27 @@ request (`/opsx:propose` en Claude Code), bajo `openspec/changes/`, y se archiva
 cambio la toca. La CLI se fija con `tools/openspec/package-lock.json` y se ejecuta mediante
 `scripts/openspec.sh`.
 
+## Estado del arte
+
+Antes de que un diseño fije un mecanismo, pregunta primero qué ofrece ya el proyecto upstream
+(systemd, Mesa, Smithay, las especificaciones del UAPI group) y lo usa, salvo que diga por qué no.
+Después pregunta cómo lo resuelve Fedora, la distribución de referencia, y lee cómo lo construyeron
+Fedora, Debian y Ubuntu, y los pares más cercanos a eQuanticOS en esa área, en su documentación y en
+su código fuente. [docs/PRIOR-ART.md](https://github.com/eQuantic/equantic-os/blob/main/docs/PRIOR-ART.md) los enumera área por área, con los archivos que leer:
+
+| Área | Los pares más cercanos |
+|---|---|
+| El build y la toolchain | Buildroot, Yocto, Arch, NixOS, Alpine |
+| Arranque, disposición del disco, actualizaciones, confianza, primer arranque | GNOME OS, Fedora Silverblue, CoreOS y bootc, ChromeOS, SteamOS, Ubuntu Core |
+| Gráficos, el compositor y el shell, entrada, texto, sesiones | GNOME Shell y Mutter, KWin, cosmic-comp, niri, wlroots y Sway; macOS es la vara de calidad |
+| Red | las elecciones de las tres distribuciones, y lo que entregan los pares de arriba |
+
+El diseño, el `design.md` de un cambio de OpenSpec, se abre con una sección Prior art: qué hace cada
+uno, por qué, y qué hace eQuanticOS mejor o de otra manera. Solo se toma la idea, nunca el código:
+eQuanticOS es MIT y la mayor parte de lo que estas distribuciones publican es GPL, así que los flags
+de configure que pasa un `.spec` son un hecho que podemos usar, mientras que un parche, un script o un
+archivo de unit copiado trae otra licencia.
+
 ## La wiki
 
 La documentación se mueve con el cambio. Una página cambia en los cinco idiomas, en un solo commit en
