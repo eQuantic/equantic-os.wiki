@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8d: esquinas y sombras
 
-*15 de diciembre de 2026*
+*15 de diciembre de 2026* · [`bda602c`](https://github.com/eQuantic/equantic-os/commit/bda602c)
 
 Una ventana con marco tiene esquinas de 12 px en todo su contorno, el radio de la barra compacta: el
 compositor recorta las superficies del cliente a la curva con un shader de textura en lugar del de

@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8d: corners and shadows
 
-*December 15, 2026*
+*December 15, 2026* · [`bda602c`](https://github.com/eQuantic/equantic-os/commit/bda602c)
 
 A framed window has 12 px corners all round, the compact bar's radius: the compositor cuts the
 client's surfaces to the curve with a texture shader in place of Smithay's default one, working in

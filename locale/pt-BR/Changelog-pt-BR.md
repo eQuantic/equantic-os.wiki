@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8d: cantos e sombras
 
-*15 de dezembro de 2026*
+*15 de dezembro de 2026* · [`bda602c`](https://github.com/eQuantic/equantic-os/commit/bda602c)
 
 Uma janela com moldura tem cantos de 12 px em toda a volta, o raio da barra compacta: o compositor
 corta as superfícies do cliente na curva com um shader de textura no lugar do shader padrão do

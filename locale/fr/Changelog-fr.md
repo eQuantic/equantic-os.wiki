@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8d : coins et ombres
 
-*15 décembre 2026*
+*15 décembre 2026* · [`bda602c`](https://github.com/eQuantic/equantic-os/commit/bda602c)
 
 Une fenêtre avec cadre a des coins de 12 px tout autour, le rayon de la barre compacte : le compositeur
 découpe les surfaces du client selon la courbe avec un shader de texture à la place de celui de

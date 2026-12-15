@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8d: Ecken und Schatten
 
-*15. Dezember 2026*
+*15. Dezember 2026* · [`bda602c`](https://github.com/eQuantic/equantic-os/commit/bda602c)
 
 Ein gerahmtes Fenster hat rundum 12-px-Ecken, den Radius der kompakten Leiste: Der Compositor schneidet
 die Surfaces des Clients mit einem Textur-Shader, der an die Stelle des Standard-Shaders von Smithay
