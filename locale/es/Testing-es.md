@@ -126,6 +126,26 @@ y la última no coinciden en lo que está mal, se nombran ambas: el guest puede 
 apagarse mientras un paso espera, y entonces la última captura es negra, o ni siquiera puede tomarse.
 La última captura se queda en `out/images/<image>/screen.ppm`.
 
+Cada paso de pantalla deja además su propia imagen, en `out/images/<image>/screens/`, numeradas en
+orden: la pantalla tal como el paso la encontró, antes de que se moviera el puntero, con cada píxel
+leído rodeado y la región de cada imagen de referencia enmarcada, en verde donde la comprobación se
+cumplió y en rojo donde no. Un paso que falla guarda la captura en la que su comprobación falló por
+primera vez. `screens/index.html` recorre los pasos: el marcador de cada uno, lo que hizo o por qué
+falló, lo que cada comprobación esperaba y encontró, y su imagen. Se vuelve a escribir después de cada
+paso, así que una prueba que se detiene a medias lo deja completo hasta ahí, y forge dice dónde está
+al final de la prueba (`screens out/images/desktop/screens/index.html`). Las imágenes son PNG, de unas
+decenas de kilobytes cada una.
+
+El paso de la prueba del escritorio que deja el puntero en el lado de una ventana, con el lado
+iluminado, el puntero ↔ y los tres píxeles que lee:
+
+![El paso de pantalla 12 de la prueba del escritorio, con sus tres comprobaciones rodeadas en verde](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
+
+El quinto paso de la misma prueba con el color del escritorio esperado mal a propósito: el píxel leído
+en 64,40 aparece rodeado en rojo, y los demás y la región de referencia de la barra inactiva en verde:
+
+![El paso de pantalla 5 de la prueba del escritorio fallando, con el píxel erróneo rodeado en rojo](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-failed.png)
+
 Una imagen de referencia (`golden`) guarda lo que una comprobación de píxeles no puede: que la pantalla
 muestra un texto dado, en una tipografía y un tamaño dados. Es la salida del propio compositor, escrita
 una vez con `FORGE_UPDATE_GOLDENS=1 ./eqos test <image>`, mirada y confirmada con commit junto a la

@@ -127,6 +127,26 @@ l'invité peut terminer son démarrage et s'éteindre pendant qu'une étape atte
 est alors noire, ou ne peut pas être prise du tout. La dernière capture d'écran reste dans
 `out/images/<image>/screen.ppm`.
 
+Chaque étape d'écran laisse aussi sa propre image, dans `out/images/<image>/screens/`, numérotées dans
+l'ordre : l'écran tel que l'étape l'a trouvé, avant que le pointeur ne bouge, chaque pixel lu cerclé
+et la région de chaque image de référence encadrée, en vert là où le contrôle a tenu et en rouge là où
+il n'a pas tenu. Une étape qui échoue garde la capture sur laquelle son contrôle a échoué en premier.
+`screens/index.html` parcourt les étapes : le marqueur de chacune, ce qu'elle a fait ou pourquoi elle a
+échoué, ce que chaque contrôle attendait et a trouvé, et son image. Il est réécrit après chaque étape,
+si bien qu'un test qui s'arrête à mi-chemin le laisse complet jusque-là, et forge indique où il se
+trouve à la fin du test (`screens out/images/desktop/screens/index.html`). Les images sont en PNG, de
+quelques dizaines de kilo-octets chacune.
+
+L'étape du test du bureau qui pose le pointeur sur le côté d'une fenêtre, avec le côté éclairé, le
+pointeur ↔ et les trois pixels qu'elle lit :
+
+![L'étape d'écran 12 du test du bureau, ses trois contrôles cerclés de vert](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
+
+La cinquième étape du même test avec la couleur du bureau attendue fausse exprès : le pixel lu en
+64,40 est cerclé de rouge, les autres et la région de référence de la barre inactive de vert :
+
+![L'étape d'écran 5 du test du bureau en échec, son pixel faux cerclé de rouge](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-failed.png)
+
 Une image de référence (`golden`) tient ce qu'un contrôle de pixels ne peut pas tenir : que l'écran
 montre un texte donné, dans une police et une taille données. C'est la sortie du compositeur
 lui-même, écrite une fois avec `FORGE_UPDATE_GOLDENS=1 ./eqos test <image>`, regardée, et commitée à

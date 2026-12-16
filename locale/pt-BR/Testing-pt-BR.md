@@ -125,6 +125,26 @@ pixel e o que foi encontrado, ou se a linha de um passo nunca chegou. Quando a p
 desligar enquanto um passo espera, e a última captura então é preta, ou nem pode ser tirada. A última
 captura de tela fica em `out/images/<image>/screen.ppm`.
 
+Cada passo de tela também deixa a sua própria imagem, em `out/images/<image>/screens/`, numeradas em
+ordem: a tela como o passo a encontrou, antes de o ponteiro se mover, com cada pixel lido circulado e a
+região de cada imagem de referência emoldurada, em verde onde a verificação passou e em vermelho onde
+não passou. Um passo que falha guarda a captura em que a sua verificação falhou primeiro.
+`screens/index.html` percorre os passos: o marcador de cada um, o que fez ou por que falhou, o que cada
+verificação esperava e encontrou, e a sua imagem. Ele é reescrito depois de cada passo, então um teste
+que para no meio o deixa completo até ali, e o forge diz onde ele está no fim do teste
+(`screens out/images/desktop/screens/index.html`). As imagens são PNG, de algumas dezenas de kilobytes
+cada.
+
+O passo do teste do desktop que deixa o ponteiro na lateral de uma janela, com a lateral acesa, o
+ponteiro ↔ e os três pixels que ele lê:
+
+![O passo de tela 12 do teste do desktop, com as três verificações circuladas em verde](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
+
+O quinto passo do mesmo teste com a cor do desktop esperada errada de propósito: o pixel lido em 64,40
+está circulado em vermelho, e os outros e a região de referência da barra inativa em verde:
+
+![O passo de tela 5 do teste do desktop falhando, com o pixel errado circulado em vermelho](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-failed.png)
+
 Uma imagem de referência (`golden`) guarda o que uma verificação de pixels não consegue: que a tela
 mostra um dado texto, em uma dada fonte e tamanho. Ela é a saída do próprio compositor, escrita uma
 vez com `FORGE_UPDATE_GOLDENS=1 ./eqos test <image>`, olhada e commitada ao lado da imagem

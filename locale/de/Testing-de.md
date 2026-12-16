@@ -127,6 +127,26 @@ Der Gast kann seinen Boot beenden und sich ausschalten, während ein Schritt war
 Screenshot ist dann schwarz oder lässt sich gar nicht machen. Der letzte Screenshot bleibt in
 `out/images/<image>/screen.ppm`.
 
+Jeder Bildschirmschritt hinterlässt außerdem ein eigenes Bild, in `out/images/<image>/screens/`, der
+Reihe nach nummeriert: der Bildschirm, wie der Schritt ihn vorfand, bevor sich der Zeiger bewegte, jedes
+gelesene Pixel eingekreist und der Bereich jedes Referenzbilds umrahmt, grün, wo die Prüfung hielt, und
+rot, wo nicht. Ein Schritt, der scheitert, behält den Screenshot, an dem seine Prüfung zuerst
+scheiterte. `screens/index.html` geht die Schritte durch: den Marker jedes Schritts, was er tat oder
+warum er scheiterte, was jede Prüfung erwartete und fand, und sein Bild. Die Seite wird nach jedem
+Schritt neu geschrieben, sodass ein Test, der mittendrin abbricht, sie bis dahin vollständig hinterlässt,
+und forge nennt am Ende des Tests, wo sie liegt (`screens out/images/desktop/screens/index.html`). Die
+Bilder sind PNG, je einige zehn Kilobyte groß.
+
+Der Schritt des Desktop-Tests, der den Zeiger auf die Seite eines Fensters legt, mit der beleuchteten
+Seite, dem ↔-Zeiger und den drei Pixeln, die er liest:
+
+![Bildschirmschritt 12 des Desktop-Tests, seine drei Prüfungen grün eingekreist](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
+
+Der fünfte Schritt desselben Tests mit absichtlich falsch erwarteter Desktopfarbe: Das bei 64,40
+gelesene Pixel ist rot eingekreist, die anderen und der Referenzbereich der inaktiven Leiste grün:
+
+![Bildschirmschritt 5 des Desktop-Tests, gescheitert, sein falsches Pixel rot eingekreist](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-failed.png)
+
 Ein Referenzbild (`golden`) hält fest, was eine Pixelprüfung nicht kann: dass der Bildschirm einen
 bestimmten Text in einer bestimmten Schrift und Größe zeigt. Es ist die eigene Ausgabe des Compositors,
 einmal mit `FORGE_UPDATE_GOLDENS=1 ./eqos test <image>` geschrieben, angesehen und neben dem Image

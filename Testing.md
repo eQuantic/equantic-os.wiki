@@ -122,6 +122,25 @@ step's line never came. When the first screenshot and the last disagree on what 
 named: the guest may finish its boot and power off while a step waits, and the last screenshot is
 then black, or cannot be taken at all. The last screenshot stays in `out/images/<image>/screen.ppm`.
 
+Every screen step also leaves its own picture, in `out/images/<image>/screens/`, numbered in order:
+the screen as the step found it, before its pointer moved, with each pixel it read ringed and each
+reference picture's region framed, green where the check held and red where it did not. A failing
+step keeps the screenshot its check first failed on. `screens/index.html` walks through the steps:
+each one's marker, what it did or why it failed, what every check expected and found, and its
+picture. It is written again after every step, so a test that stops half way leaves it up to there,
+and forge prints where it is at the end of the test (`screens out/images/desktop/screens/index.html`).
+The pictures are PNG, a few tens of kilobytes each.
+
+The desktop test's step that rests the pointer on a window's side, with the side lit, the ↔ pointer
+and the three pixels it read:
+
+![The desktop test's screen step 12, its three checks ringed in green](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
+
+The same test's fifth step with the desktop's colour expected wrong on purpose: the pixel read at
+64,40 is ringed in red, the others and the inactive bar's reference region in green:
+
+![The desktop test's screen step 5 failing, its wrong pixel ringed in red](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-failed.png)
+
 A reference picture (`golden`) holds what a pixel check cannot: that the screen shows a given text,
 in a given face and size. It is the compositor's own output, written once with
 `FORGE_UPDATE_GOLDENS=1 ./eqos test <image>`, looked at, and committed beside the image
