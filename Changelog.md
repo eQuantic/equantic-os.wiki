@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8e: resizing from the edges
 
-*December 15, 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)
+*December 16, 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)
 
 A framed window is resized from its grips, as the design canvas's board 10 draws them: an 8 px band
 on each side, 6 px outside the frame and 2 px in, and a 16 px L at each corner, which wins where the

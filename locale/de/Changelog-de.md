@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8e: Größenänderung an den Rändern
 
-*15. Dezember 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)
+*16. Dezember 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)
 
 Die Größe eines gerahmten Fensters wird an seinen Griffen geändert, so wie Board 10 des Design-Canvas
 sie zeichnet: ein 8 px breites Band an jeder Seite, 6 px außerhalb des Rahmens und 2 px innerhalb, und
