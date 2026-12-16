@@ -143,7 +143,8 @@ Seite, dem ↔-Zeiger und den drei Pixeln, die er liest:
 ![Bildschirmschritt 12 des Desktop-Tests, seine drei Prüfungen grün eingekreist](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
 
 Der fünfte Schritt desselben Tests mit absichtlich falsch erwarteter Desktopfarbe: Das bei 64,40
-gelesene Pixel ist rot eingekreist, die anderen und der Referenzbereich der inaktiven Leiste grün:
+gelesene Pixel ist rot eingekreist und die anderen grün, und das Referenzbild der inaktiven Leiste,
+das der Schritt nie erreichte, ist nicht markiert:
 
 ![Bildschirmschritt 5 des Desktop-Tests, gescheitert, sein falsches Pixel rot eingekreist](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-failed.png)
 

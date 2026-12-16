@@ -142,7 +142,8 @@ iluminado, el puntero ↔ y los tres píxeles que lee:
 ![El paso de pantalla 12 de la prueba del escritorio, con sus tres comprobaciones rodeadas en verde](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
 
 El quinto paso de la misma prueba con el color del escritorio esperado mal a propósito: el píxel leído
-en 64,40 aparece rodeado en rojo, y los demás y la región de referencia de la barra inactiva en verde:
+en 64,40 aparece rodeado en rojo y los demás en verde, y la imagen de referencia de la barra inactiva,
+a la que el paso nunca llegó, no se marca:
 
 ![El paso de pantalla 5 de la prueba del escritorio fallando, con el píxel erróneo rodeado en rojo](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-failed.png)
 

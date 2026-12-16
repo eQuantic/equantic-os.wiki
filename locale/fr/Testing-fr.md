@@ -143,7 +143,8 @@ pointeur ↔ et les trois pixels qu'elle lit :
 ![L'étape d'écran 12 du test du bureau, ses trois contrôles cerclés de vert](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
 
 La cinquième étape du même test avec la couleur du bureau attendue fausse exprès : le pixel lu en
-64,40 est cerclé de rouge, les autres et la région de référence de la barre inactive de vert :
+64,40 est cerclé de rouge et les autres de vert, et l'image de référence de la barre inactive, que
+l'étape n'a jamais atteinte, n'est pas marquée :
 
 ![L'étape d'écran 5 du test du bureau en échec, son pixel faux cerclé de rouge](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-failed.png)
 

@@ -137,7 +137,8 @@ and the three pixels it read:
 ![The desktop test's screen step 12, its three checks ringed in green](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
 
 The same test's fifth step with the desktop's colour expected wrong on purpose: the pixel read at
-64,40 is ringed in red, the others and the inactive bar's reference region in green:
+64,40 is ringed in red and the others in green, and the inactive bar's reference picture, which
+the step never reached, is not marked:
 
 ![The desktop test's screen step 5 failing, its wrong pixel ringed in red](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-failed.png)
 
