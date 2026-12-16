@@ -6,6 +6,20 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8f: o dock
+
+*16 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+O compositor desenha o dock do board 07 do canvas de design ao longo da parte de baixo da tela, acima
+de todas as janelas: um bloco por app aberto, agrupado por app_id na ordem em que os apps abriram, com
+a primeira letra do nome do app até os apps trazerem ícones, e um ponto de execução. O bloco sob o
+ponteiro sobe com o seu nome acima dele, e um clique leva para a frente a janela do app que está mais
+acima, minimizada ou não. O controle de minimizar da barra de título funciona: uma janela minimizada
+sai da tela e o seu bloco a traz de volta, e o teclado vai para a janela que fica então no topo. A
+área útil termina 14 px acima do dock, como o board 09 desenha uma janela maximizada. O teste do
+desktop lê o dock, alterna entre dois apps por ele, e minimiza uma janela e a traz de volta. Veja
+[Gráficos](Graphics-pt-BR#o-dock).
+
 ## Marco 8e: redimensionamento pelas bordas
 
 *16 de dezembro de 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)

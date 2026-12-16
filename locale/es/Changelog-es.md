@@ -6,6 +6,21 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8f: el dock
+
+*16 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+El compositor dibuja el dock del board 07 del canvas de diseño a lo largo de la parte inferior de la
+pantalla, por encima de todas las ventanas: un mosaico por aplicación abierta, agrupadas por app_id en
+el orden en que se abrieron las aplicaciones, con la primera letra del nombre de la aplicación hasta
+que las aplicaciones traigan iconos, y un punto de ejecución. El mosaico bajo el puntero sube con su
+nombre encima, y un clic trae al frente la ventana de la aplicación que está más arriba, minimizada o
+no. El control de minimizar de la barra de título funciona: una ventana minimizada sale de la pantalla
+y su mosaico la devuelve, y el teclado pasa a la ventana que queda entonces arriba. El área de trabajo
+termina 14 px por encima del dock, como el board 09 dibuja una ventana maximizada. La prueba del
+escritorio lee el dock, alterna entre dos aplicaciones desde él, y minimiza una ventana y la devuelve.
+Véase [Gráficos](Graphics-es#el-dock).
+
 ## Hito 8e: redimensionado desde los bordes
 
 *16 de diciembre de 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)

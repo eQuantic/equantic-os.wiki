@@ -10,9 +10,9 @@ milestone brought is in the [Changelog](Changelog).
 - **Text for the clients**: FreeType, HarfBuzz and fontconfig, with the first client toolkit, and
   JetBrains Mono with the first monospaced text.
 - **The shell**: the rest of the eQuantic Glass design system in the compositor, after the window
-  frames, the top bar, the windows' corners and shadows, and resizing from the edges: the glass (blur
-  and adaptive tint), snapping, the window menu, the system menu, app menus and status icons, the
-  dock (where minimise lands), the launcher and notifications.
+  frames, the top bar, the windows' corners and shadows, resizing from the edges and the dock: the
+  glass (blur and adaptive tint), snapping, the window menu, the system menu, app menus and status
+  icons, pinned apps and app icons in the dock, the launcher and notifications.
 - **Onboarding**: the first-boot experience in place of `systemd-firstboot`.
 - **A login**: `agetty` and a real login, in place of the development shell on the console.
 

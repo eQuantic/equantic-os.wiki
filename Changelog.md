@@ -6,6 +6,19 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8f: the dock
+
+*December 16, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+The compositor draws the dock of the design canvas's board 07 along the bottom of the screen, above
+every window: one tile per open app, grouped by app_id in the order the apps opened, with the first
+letter of the app's name until apps ship icons, and a running dot. The tile under the pointer rises
+with its name above it, and a click brings the app's front window forward, minimised or not. The
+titlebar's minimise control works: a minimised window leaves the screen and its tile brings it back,
+and the keyboard goes to the window then on top. The work area ends 14 px above the dock, as board 09
+draws a maximised window. The desktop test reads the dock, switches between two apps from it, and
+minimises a window and brings it back. See [Graphics](Graphics#the-dock).
+
 ## Milestone 8e: resizing from the edges
 
 *December 16, 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)

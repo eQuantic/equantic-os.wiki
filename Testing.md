@@ -134,7 +134,7 @@ The pictures are PNG, a few tens of kilobytes each.
 The desktop test's step that rests the pointer on a window's side, with the side lit, the ↔ pointer
 and the three pixels it read:
 
-![The desktop test's screen step 12, its three checks ringed in green](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
+![The desktop test's screen step 16, its three checks ringed in green](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
 
 The same test's fifth step with the desktop's colour expected wrong on purpose: the pixel read at
 64,40 is ringed in red and the others in green, and the inactive bar's reference picture, which

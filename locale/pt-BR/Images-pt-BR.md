@@ -13,7 +13,7 @@ o seu boot é testado.
 | `minimal` | um shell script do busybox | initramfs | o `/init` executa a glibc em si |
 | `base` | systemd | initramfs | `systemctl is-system-running --wait` diz `running`: nenhuma unit falhou, e o barramento do sistema e o logind estão ativos |
 | `disk` | systemd | um disco GPT, por UEFI | como `base`, mais `/usr` é erofs a partir de um slot usr, a raiz é ext4, o systemd-boot deu boot nela e o DHCP deu um endereço; depois os seus [cenários de atualização](Updates-pt-BR#os-cenários) |
-| `desktop` | systemd | initramfs | como `base`, mais [o compositor](Graphics-pt-BR) em uma sessão do logind no seat0 e no VT 1, desenhando com OpenGL ES e a sua barra superior, as janelas de três clientes (wl_shm, linux-dmabuf, EGL) nas suas molduras, o ponteiro e o clique, e uma janela arrastada, fechada, maximizada e restaurada pela sua barra, cada um verificado na tela |
+| `desktop` | systemd | initramfs | como `base`, mais [o compositor](Graphics-pt-BR) em uma sessão do logind no seat0 e no VT 1, desenhando com OpenGL ES, a sua barra superior e o seu dock, as janelas de três clientes (wl_shm, linux-dmabuf, EGL) nas suas molduras, o ponteiro e o clique, apps alternados pelo dock, e uma janela arrastada, fechada, minimizada para o dock e de volta, maximizada e restaurada, cada um verificado na tela |
 
 Cada uma se apoia na de cima, e cada uma existe porque prova algo que as outras não provam.
 

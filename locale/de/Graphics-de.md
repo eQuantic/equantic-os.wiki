@@ -115,13 +115,14 @@ Was die Leiste tut:
 - ein Ziehen an ihr verschiebt das Fenster, dessen Leiste den Bildschirm nie nach oben verlässt;
 - ein Doppelklick maximiert das Fenster oder stellt es wieder her;
 - Schließen bittet den Client, sich zu schließen (`xdg_toplevel.close`);
-- Maximieren bittet den Client, den Bildschirm unterhalb der Leiste zu füllen, und ein zweiter Druck
-  stellt die Größe und den Platz wieder her, die das Fenster hatte. Das Fenster bewegt sich erst, wenn
-  der Client den neuen Zustand übernimmt, sodass der Bildschirm es nie auf halbem Weg zeigt;
+- Maximieren bittet den Client, den Arbeitsbereich zwischen der oberen Leiste und dem Dock zu füllen,
+  und ein zweiter Druck stellt die Größe und den Platz wieder her, die das Fenster hatte. Das Fenster
+  bewegt sich erst, wenn der Client den neuen Zustand übernimmt, sodass der Bildschirm es nie auf
+  halbem Weg zeigt;
+- Minimieren nimmt das Fenster vom Bildschirm, zur Kachel seiner App im [Dock](#das-dock), wo ein
+  Klick es zurückholt;
 - ein Druck dimmt eine Schaltfläche, die erst beim Loslassen über ihr selbst auslöst; wer den Zeiger vor
-  dem Loslassen wegbewegt, bricht sie ab;
-- Minimieren wird als Umriss gezeichnet und tut nichts, bis es das Dock gibt, da ein minimiertes
-  Fenster einen Ort braucht, von dem es zurückkommt.
+  dem Loslassen wegbewegt, bricht sie ab.
 
 Die Leiste ist ein Bild, das `desktop/chrome` (das Crate `eqos-chrome`) auf der CPU zeichnet: Formen,
 nach Abdeckung gemalt, sodass die Kanten geglättet sind, und der Titel über denselben Textcode wie das
@@ -201,11 +202,49 @@ Glas der Leiste wird brauchen, was nur der Compositor sieht, nämlich was unter 
   gestellt, weckt den Compositor, sobald die Minute umschlägt und wenn die Uhr gestellt wird, wie es die
   Wall Clock von GNOME tut.
 
-Die Leiste reserviert ihre Höhe: Neue Fenster werden im Bereich darunter zentriert, Maximieren füllt
-diesen Bereich, und die eigene Leiste eines Fensters lässt sich nicht unter sie ziehen. Bis das Glas
-kommt (Unschärfe und die Tönung, die dem folgt, was unter der Leiste liegt), ist die Leiste deckend
-`#232838`, die eigene Ausweichfarbe des Designs für reduzierte Transparenz. Ein Klick auf die Leiste
-lässt die Tastatur, wo sie ist.
+Die Leiste reserviert ihre Höhe: Neue Fenster werden im Arbeitsbereich darunter zentriert, Maximieren
+füllt diesen Bereich, und die eigene Leiste eines Fensters lässt sich nicht unter sie ziehen. Bis das
+Glas kommt (Unschärfe und die Tönung, die dem folgt, was unter der Leiste liegt), ist die Leiste
+deckend `#232838`, die eigene Ausweichfarbe des Designs für reduzierte Transparenz. Ein Klick auf die
+Leiste lässt die Tastatur, wo sie ist.
+
+## Das Dock
+
+Der Compositor zeichnet das Dock des Design-Canvas (Board 07) entlang des unteren Bildschirmrands, über
+jedem Fenster, aus demselben Grund, aus dem er die obere Leiste zeichnet: Kein Upstream-Protokoll lässt
+einen Client Fenster zugleich auflisten und auf sie einwirken, und das Glas wird brauchen, was nur der
+Compositor sieht.
+
+- **Die Leiste**: 72 px hoch mit Ecken von 24, 14 px über dem unteren Rand zentriert, deckend
+  `#232838` innerhalb eines 1 px breiten Rands in Weiß mit 18 %, bis das Glas kommt. Ist keine App
+  geöffnet, wird sie nicht gezeichnet.
+- **Die Kacheln**: eine pro geöffneter App, die Fenster nach app_id gruppiert, in der Reihenfolge, in
+  der die Apps geöffnet wurden, sodass sich eine Kachel nie unter einer Hand bewegt, die nach ihr
+  greift. Eine Kachel ist 52 px groß mit Ecken von 14, 10 px von den Enden des Docks und von der
+  nächsten entfernt. Noch liefert keine App ein Symbol mit, daher zeigt eine Kachel den ersten
+  Buchstaben des App-Namens (den `Name` ihres Desktop-Eintrags oder den Titel ihres Fensters, so wie
+  die obere Leiste sie nennt) auf einer der Kachelfarben des Boards, nach der app_id gewählt. Ein
+  Fenster, das keine App nennt, bekommt eine eigene Kachel, und eine App verschwindet, wenn ihr letztes
+  Fenster schließt.
+- **Der Punkt für laufende Apps**: 4 px, 8 px unter der Kachel, einer pro App, wie viele Fenster sie
+  auch hat.
+- **Der Zeiger**: Die Kachel unter ihm hebt sich um 6 px, und ihr Name erscheint darüber in einem
+  Label. Ein Druck staucht die Kachel; ein Loslassen über ihr holt das vorderste Fenster der App nach
+  vorn und gibt ihm die Tastatur: ihr oberstes Fenster im Stapel oder, wenn alle minimiert sind, das
+  zuletzt minimierte, zuerst zurückgeholt. Ein Klick minimiert nie, so wie es das Dash von GNOME auch
+  nicht tut: Minimieren hat seine eigene Schaltfläche.
+
+Ein minimiertes Fenster verlässt den Bildschirm und behält seinen Platz. Die Tastatur geht an das
+Fenster, das dann oben liegt, und das minimierte Fenster erhält keine Frame-Callbacks, bis es zurück
+ist, und an ihnen soll ein Client laut xdg-shell sein Tempo drosseln. Ein Client kann sein eigenes
+Fenster minimieren (`xdg_toplevel.set_minimized`), und der Compositor bietet jetzt in
+`wm_capabilities` an, was er tut: Maximieren und Minimieren.
+
+Das Dock reserviert seinen Platz: 14 px darunter, seine 72 px und 14 px darüber, wo ein maximiertes
+Fenster endet (Board 09). Der Arbeitsbereich ist der Bildschirm abzüglich der oberen Leiste und dieser
+Reserve, und er gilt, ob das Dock Kacheln hat oder nicht, sodass sich kein Fenster bewegt, wenn die
+erste App geöffnet wird. Fenster lassen sich weiterhin über das Band des Docks ziehen, und das Dock
+bleibt über ihnen.
 
 ## Clients
 
@@ -255,28 +294,37 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
    `GL Probe` nennt, nach dem Desktop-Eintrag, den `probe-gl` mitliefert (`top-bar.ppm`). Neben dem
    Software-Fenster, das nicht aktiv ist, liest es den vom Schatten e1 abgedunkelten Desktop, mit dem
    Wert, den das Modell des Schattens in `eqos-chrome` ergibt.
-5. Es zieht das GL-Fenster an seiner Leiste über das virtio-Tablet von QEMU, und sobald der Compositor
+5. Das Dock enthält die drei Apps, `Software Probe, DMA-BUF Probe, GL Probe`, benannt nach den
+   Desktop-Einträgen, die die Probes mitliefern. Der Test hält das Dock gegen ein Referenzbild
+   (`dock.ppm`) und liest den Punkt für laufende Apps unter jeder Kachel. Dann lässt er den Zeiger auf
+   der mittleren Kachel ruhen, die sich mit ihrem Label hebt (`dock-hover.ppm`), und klickt: Das
+   dma-buf-Fenster kommt vor das GL-Fenster, und die obere Leiste nennt es. Ein Klick auf die Kachel
+   der GL-App holt das GL-Fenster zurück nach vorn.
+6. Es zieht das GL-Fenster an seiner Leiste über das virtio-Tablet von QEMU, und sobald der Compositor
    die Verschiebung meldet, findet es das GL-Fenster an seinem neuen Platz und das Fenster darunter
    dort, wo es war.
-6. Es bewegt den Zeiger auf das GL-Fenster, prüft dort den weißen Pfeil und klickt. Der Klick muss den
+7. Es bewegt den Zeiger auf das GL-Fenster, prüft dort den weißen Pfeil und klickt. Der Klick muss den
    GL-Client erreichen, der ausgibt, wo er in seinem Fenster gelandet ist, und sich beendet.
-7. Es klickt auf die Schließen-Schaltfläche des dma-buf-Fensters. Der Client erhält das Schließen und
+8. Es klickt auf die Schließen-Schaltfläche des dma-buf-Fensters. Der Client erhält das Schließen und
    beendet sich, und wo das dma-buf-Fenster war, zeigt sich das Software-Fenster.
-8. Es lässt den Zeiger knapp außerhalb der rechten Seite des Software-Fensters ruhen: Die Seite
+9. Es lässt den Zeiger knapp außerhalb der rechten Seite des Software-Fensters ruhen: Die Seite
    leuchtet in accent-300 auf, und der Zeiger ist ↔. Es zieht die Seite 100 px hinaus, und das Fenster
    ist 740x400, seine linke Seite dort, wo sie war, dann zurück; dann die obere linke Ecke um
-   (-50, -30), und das Fenster ist 690x430 bei 270,200, seine rechte und seine untere Seite dort, wo sie
+   (-50, -30), und das Fenster ist 690x430 bei 270,150, seine rechte und seine untere Seite dort, wo sie
    waren, dann zurück.
-9. Es klickt auf die Maximieren-Schaltfläche des Software-Fensters: Der Client zeichnet sich in
-   1280x740 neu, und der Bildschirm ist unterhalb der oberen Leiste und der eigenen Leiste des Fensters
-   grün, bis in seine ungerundeten Ecken. An seinem rechten Rand bleibt der Zeiger der Pfeil: Ein
-   maximiertes Fenster hat keine Griffe. Ein Doppelklick auf die Leiste des Fensters stellt es in
-   640x400 an seinem Platz wieder her.
-10. Wiederhergestellt und allein ist das Fenster aktiv: Der Test findet seine Ecken oben und unten
+10. Es klickt auf die Minimieren-Schaltfläche des Software-Fensters: Der Desktop ist dort, wo das
+    Fenster war, einfarbig, und das Dock behält die Kachel seiner App, die einzige
+    (`dock-minimised.ppm`). Ein Klick auf die Kachel holt das Fenster an seinen Platz zurück.
+11. Es klickt auf die Maximieren-Schaltfläche des Fensters: Der Client zeichnet sich in 1280x640 neu,
+    und der Bildschirm ist von unterhalb der oberen Leiste und der eigenen Leiste des Fensters bis 14 px
+    über dem Dock grün, bis in seine ungerundeten Ecken, mit seinem Rand darunter. An seinem rechten
+    Rand bleibt der Zeiger der Pfeil: Ein maximiertes Fenster hat keine Griffe. Ein Doppelklick auf die
+    Leiste des Fensters stellt es in 640x400 an seinem Platz wieder her.
+12. Wiederhergestellt und allein ist das Fenster aktiv: Der Test findet seine Ecken oben und unten
     zugeschnitten, den Inhalt innerhalb der Kurve, den Schatten e2 neben und unter ihm und keinen unter
     der Leiste, alles bei den Werten des Modells, und hält seine untere linke Ecke, Rand und Schatten
     eingeschlossen, gegen ein Referenzbild (`corner.ppm`).
-11. `boot-check` liest die Sitzung des Compositors von logind zurück
+13. `boot-check` liest die Sitzung des Compositors von logind zurück
     (`seat=seat0 vt=1 type=wayland session-state=active`), prüft, dass der Benutzerbus der Sitzung
     antwortet und dass die Uhr der oberen Leiste die Zeit des Systems zeigt (`clock=system`), und
     meldet, was die Clients erhalten haben, `close=received` und `maximise=restored`
@@ -288,43 +336,52 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/19  seen
+  screen 1/25  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/19  176x48 at 16,740 as images/desktop/golden/label.ppm
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server
-  screen 3/19  pointer to 0.05,0.5
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server
-  screen 4/19  seen
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 buffer=shm decoration=server
-  screen 5/19  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 23:44"
-  screen 6/19  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
-  screen 7/19  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
-          | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200
-  screen 8/19  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
-  screen 9/19  1280x800, 2 pixels as expected (...), left click
+  screen 2/25  176x48 at 16,740 as images/desktop/golden/label.ppm
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,180,640x400 buffer=shm decoration=server
+  screen 3/25  pointer to 0.05,0.5
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,230,480x300 buffer=dmabuf decoration=server
+  screen 4/25  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,280,320x200 buffer=shm decoration=server
+  screen 5/25  1280x800, 9 pixels as expected (...), 642x32 at 319,148 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Wed 16 Dec 10:23"
+  screen 6/25  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+          | EQUANTICOS_DOCK apps="Software Probe, DMA-BUF Probe, GL Probe"
+  screen 7/25  1280x800, 4 pixels as expected (...), 196x72 at 542,714 as images/desktop/golden/dock.ppm, pointer to 0.5,0.98
+  screen 8/25  196x110 at 542,672 as images/desktop/golden/dock-hover.ppm, left click
+          | EQUANTICOS_TOPBAR app="DMA-BUF Probe" clock="Wed 16 Dec 10:23"
+  screen 9/25  1280x800, 1 pixels as expected (...), pointer to 0.5484375,0.9375, left click
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Wed 16 Dec 10:23"
+  screen 10/25  1280x800, 1 pixels as expected (...), pointer to 0.05,0.5
+  screen 11/25  322x32 at 479,248 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.33, drag to 0.75,0.455
+          | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,380,320x200
+  screen 12/25  1280x800, 3 pixels as expected (...), pointer to 0.65,0.5875
+  screen 13/25  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 10/19  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
+  screen 14/25  1280x800, 1 pixels as expected (...), pointer to 0.327,0.2675, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 11/19  1280x800, 2 pixels as expected (...), pointer to 0.753125,0.5375
-  screen 12/19  1280x800, 3 pixels as expected (...), pointer to 0.753125,0.5375, drag to 0.83125,0.5375
-          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,740x400
-  screen 13/19  1280x800, 2 pixels as expected (...), pointer to 0.83125,0.5375, drag to 0.753125,0.5375
-          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 14/19  pointer to 0.246875,0.24375, drag to 0.2078125,0.20625
-          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,200,690x430
-  screen 15/19  1280x800, 2 pixels as expected (...), pointer to 0.2078125,0.20625, drag to 0.246875,0.24375
-          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 16/19  pointer to 0.3023,0.2675, left click
-          | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740
-  screen 17/19  1280x800, 4 pixels as expected (...), pointer to 0.9999,0.5
-  screen 18/19  1280x800, 1 pixels as expected (...), pointer to 0.5,0.055, left double-click
-          | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 19/19  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
-          | EQUANTICOS_DMABUF_CLOSED
-          | EQUANTICOS_CLIENT_RESIZED size=740x400
+  screen 15/25  1280x800, 2 pixels as expected (...), pointer to 0.753125,0.475
+  screen 16/25  1280x800, 3 pixels as expected (...), pointer to 0.753125,0.475, drag to 0.83125,0.475
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,740x400
+  screen 17/25  1280x800, 2 pixels as expected (...), pointer to 0.83125,0.475, drag to 0.753125,0.475
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 18/25  pointer to 0.246875,0.18125, drag to 0.2078125,0.14375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,150,690x430
+  screen 19/25  1280x800, 2 pixels as expected (...), pointer to 0.2078125,0.14375, drag to 0.246875,0.18125
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 20/25  pointer to 0.28359375,0.205, left click
+          | EQUANTICOS_WINDOW_MINIMISED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 21/25  1280x800, 2 pixels as expected (...), 72x72 at 604,714 as images/desktop/golden/dock-minimised.ppm, pointer to 0.5,0.9375, left click
+          | EQUANTICOS_WINDOW_UNMINIMISED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 22/25  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.205, left click
+          | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x640
+  screen 23/25  1280x800, 6 pixels as expected (...), pointer to 0.9999,0.5
+  screen 24/25  1280x800, 1 pixels as expected (...), pointer to 0.5,0.055, left double-click
+          | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 25/25  1280x800, 14 pixels as expected (...), 64x64 at 289,550 as images/desktop/golden/corner.ppm
           | ...
   step 1/1  EQUANTICOS_BOOT_OK ... seat=seat0 vt=1 type=wayland session-state=active userbus=answers clock=system desktop=click-received close=received maximise=restored gl=llvmpipe
   PASS
@@ -346,7 +403,7 @@ mit Display haben seitdem kein Standard-VGA mehr.
 
 Die Ecken und die Schatten scheitern ebenso laut. Ist der Inhalt nicht zugeschnitten und jeder
 Schatten der von e1, nennt der letzte Schritt die Pixel:
-`(309,430) is #0d2139, expected #0c1d31` neben dem Fenster und `(320,629) is #80b85c, expected #0c1c31`
+`(309,380) is #0d2139, expected #0c1d31` neben dem Fenster und `(320,579) is #80b85c, expected #0c1c31`
 in der Ecke des Inhalts. Dieser Schritt liest den Bildschirm, während `boot-check` den Boot beendet,
 und forge meldete zuerst nur, dass der Socket von QEMU weg war: Eine Bildschirmprüfung nennt jetzt die
 Abweichung des ersten Screenshots ebenso wie die des letzten, der bis dahin ein schwarzer Bildschirm
@@ -355,12 +412,19 @@ ist. Ein Shader, der nicht kompiliert, stoppt den Compositor sofort
 reserviert: `cast`.
 
 Ebenso die Größenänderung. Ohne den Anker beim Commit lässt das Ziehen an der Ecke das Fenster bei
-`320,230`, und der Schritt, der auf `geometry=270,200,690x430` wartet, läuft nie; mit Griffen an einem
+`320,180`, und der Schritt, der auf `geometry=270,150,690x430` wartet, läuft nie; mit Griffen an einem
 maximierten Fenster bricht der Schritt an seinem Rand ab, mit `(1273,400) is #ffffff, expected #80b85c`,
 der ↔-Zeiger dort, wo der Pfeil sein sollte. Diese Prüfung bestand zuerst in beiden Fällen: Ihr Zeiger
 hielt 0,02 px vor der Stelle an, an der das Band wäre. Das erste Ziehen ließ den Compositor schlicht
 hängen: Das Ende des Grabs fragte den Zeiger, wo er war, aus dem eigenen Grab des Zeigers heraus, und
 wartete auf sich selbst.
+
+Ebenso das Dock. Wird der Punkt für laufende Apps 1 px höher gezeichnet, bricht der Schritt des Docks
+ab, mit
+`48 of 14112 pixels differ from images/desktop/golden/dock.ppm (the first at 576,779: #606572 where the reference has #232838)`.
+Sein erster Lauf brach beim maximierten Fenster ab, mit `(0,700) is #36485f, expected #0f2540`: Der
+1 px breite Rand des Fensters, den der untere Rand des Bildschirms bisher verbarg, zeigt sich jetzt
+über der Reserve des Docks, und der Schritt liest ihn dort.
 
 ## Die Marker des Compositors
 
@@ -376,9 +440,12 @@ prüft; außerhalb von Tests gibt er nichts aus:
 | `EQUANTICOS_WINDOW_MAXIMISED app_id=<id> geometry=...` | ein Bild mit dem maximierten Fenster, in der Größe, die sein Client gezeichnet hat, ist auf dem Bildschirm |
 | `EQUANTICOS_WINDOW_RESTORED app_id=<id> geometry=...` | dasselbe, aus dem maximierten Zustand zurück |
 | `EQUANTICOS_WINDOW_RESIZED app_id=<id> geometry=...` | ein Bild mit dem Fenster in einer anderen Größe, im selben Zustand, ist auf dem Bildschirm |
+| `EQUANTICOS_WINDOW_MINIMISED app_id=<id> geometry=...` | ein Bild ohne das minimierte Fenster ist auf dem Bildschirm; die Geometrie ist, wo es war und wohin es zurückkehrt |
+| `EQUANTICOS_WINDOW_UNMINIMISED app_id=<id> geometry=...` | ein Bild mit dem Fenster, aus dem Dock zurück, ist auf dem Bildschirm |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | ein Bild ohne das Fenster ist auf dem Bildschirm |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | ein Bild mit dem Zeiger dort, wohin die Eingabe ihn bewegt hat, ist auf dem Bildschirm |
 | `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | ein Bild mit der oberen Leiste, die den Namen einer anderen App oder eine andere Minute zeigt, ist auf dem Bildschirm; `app=""`, wenn kein Fenster aktiv ist |
+| `EQUANTICOS_DOCK apps="<name>, <name>, ..."` | ein Bild mit dem Dock und anderen Apps darin ist auf dem Bildschirm; `apps=""`, wenn keine App geöffnet ist |
 
 Jede wird beim Vblank des Bildes ausgegeben, das sie zeigt, nicht wenn das Bild gezeichnet wird, sodass
 ein Screenshot auf der Zeile zeigt, was sie sagt. Ein Fenster wird mit dem verglichen, was zuletzt über

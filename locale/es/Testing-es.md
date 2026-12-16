@@ -139,7 +139,7 @@ decenas de kilobytes cada una.
 El paso de la prueba del escritorio que deja el puntero en el lado de una ventana, con el lado
 iluminado, el puntero ↔ y los tres píxeles que lee:
 
-![El paso de pantalla 12 de la prueba del escritorio, con sus tres comprobaciones rodeadas en verde](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
+![El paso de pantalla 16 de la prueba del escritorio, con sus tres comprobaciones rodeadas en verde](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
 
 El quinto paso de la misma prueba con el color del escritorio esperado mal a propósito: el píxel leído
 en 64,40 aparece rodeado en rojo y los demás en verde, y la imagen de referencia de la barra inactiva,

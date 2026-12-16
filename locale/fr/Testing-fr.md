@@ -140,7 +140,7 @@ quelques dizaines de kilo-octets chacune.
 L'étape du test du bureau qui pose le pointeur sur le côté d'une fenêtre, avec le côté éclairé, le
 pointeur ↔ et les trois pixels qu'elle lit :
 
-![L'étape d'écran 12 du test du bureau, ses trois contrôles cerclés de vert](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
+![L'étape d'écran 16 du test du bureau, ses trois contrôles cerclés de vert](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
 
 La cinquième étape du même test avec la couleur du bureau attendue fausse exprès : le pixel lu en
 64,40 est cerclé de rouge et les autres de vert, et l'image de référence de la barre inactive, que

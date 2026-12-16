@@ -6,6 +6,21 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8f : le dock
+
+*16 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Le compositeur dessine le dock de la planche 07 du canvas de design le long du bas de l'écran,
+au-dessus de toutes les fenêtres : une tuile par application ouverte, les fenêtres regroupées par
+app_id dans l'ordre où les applications se sont ouvertes, avec la première lettre du nom de
+l'application tant que les applications ne livrent pas d'icônes, et un point d'exécution. La tuile
+sous le pointeur s'élève avec son nom au-dessus d'elle, et un clic fait passer au premier plan la
+fenêtre de devant de l'application, réduite ou non. Le contrôle de réduction de la barre de titre
+fonctionne : une fenêtre réduite quitte l'écran et sa tuile la ramène, et le clavier va à la fenêtre
+alors au sommet. La zone de travail s'arrête à 14 px au-dessus du dock, comme la planche 09 dessine
+une fenêtre agrandie. Le test du bureau lit le dock, passe d'une application à l'autre depuis lui, et
+réduit une fenêtre puis la ramène. Voir [Graphismes](Graphics-fr#le-dock).
+
 ## Jalon 8e : redimensionnement par les bords
 
 *16 décembre 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)

@@ -6,6 +6,21 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8f: das Dock
+
+*16. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Der Compositor zeichnet das Dock von Board 07 des Design-Canvas entlang des unteren Bildschirmrands,
+über jedem Fenster: eine Kachel pro geöffneter App, nach app_id gruppiert, in der Reihenfolge, in der
+die Apps geöffnet wurden, mit dem ersten Buchstaben des App-Namens, bis Apps Symbole mitliefern, und
+einem Punkt für laufende Apps. Die Kachel unter dem Zeiger hebt sich, ihr Name darüber, und ein Klick
+holt das vorderste Fenster der App nach vorn, ob minimiert oder nicht. Die Minimieren-Schaltfläche der
+Titelleiste funktioniert: Ein minimiertes Fenster verlässt den Bildschirm, seine Kachel holt es
+zurück, und die Tastatur geht an das Fenster, das dann oben liegt. Der Arbeitsbereich endet 14 px über
+dem Dock, so wie Board 09 ein maximiertes Fenster zeichnet. Der Desktop-Test liest das Dock, wechselt
+darüber zwischen zwei Apps und minimiert ein Fenster und holt es zurück. Siehe
+[Grafik](Graphics-de#das-dock).
+
 ## Meilenstein 8e: Größenänderung an den Rändern
 
 *16. Dezember 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)

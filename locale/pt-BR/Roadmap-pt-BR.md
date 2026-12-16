@@ -10,9 +10,10 @@ trouxe está no [Changelog](Changelog-pt-BR).
 - **Texto para os clientes**: FreeType, HarfBuzz e fontconfig, com o primeiro toolkit de clientes, e
   a JetBrains Mono com o primeiro texto monoespaçado.
 - **O shell**: o resto do design system eQuantic Glass no compositor, depois das molduras das
-  janelas, da barra superior, dos cantos e sombras das janelas e do redimensionamento pelas bordas: o
-  vidro (blur e tom adaptativo), snapping, o menu da janela, o menu do sistema, os menus dos apps e os
-  ícones de status, o dock (onde o minimizar vai parar), o launcher e as notificações.
+  janelas, da barra superior, dos cantos e sombras das janelas, do redimensionamento pelas bordas e do
+  dock: o vidro (blur e tom adaptativo), snapping, o menu da janela, o menu do sistema, os menus dos
+  apps e os ícones de status, os apps fixados e os ícones dos apps no dock, o launcher e as
+  notificações.
 - **Onboarding**: a experiência do primeiro boot no lugar do `systemd-firstboot`.
 - **Um login**: `agetty` e um login de verdade, no lugar do shell de desenvolvimento no console.
 

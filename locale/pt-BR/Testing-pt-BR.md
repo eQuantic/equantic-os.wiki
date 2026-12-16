@@ -138,7 +138,7 @@ cada.
 O passo do teste do desktop que deixa o ponteiro na lateral de uma janela, com a lateral acesa, o
 ponteiro ↔ e os três pixels que ele lê:
 
-![O passo de tela 12 do teste do desktop, com as três verificações circuladas em verde](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
+![O passo de tela 16 do teste do desktop, com as três verificações circuladas em verde](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
 
 O quinto passo do mesmo teste com a cor do desktop esperada errada de propósito: o pixel lido em 64,40
 está circulado em vermelho e os outros em verde, e a imagem de referência da barra inativa, à qual o

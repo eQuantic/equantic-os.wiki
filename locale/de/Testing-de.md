@@ -140,7 +140,7 @@ Bilder sind PNG, je einige zehn Kilobyte groß.
 Der Schritt des Desktop-Tests, der den Zeiger auf die Seite eines Fensters legt, mit der beleuchteten
 Seite, dem ↔-Zeiger und den drei Pixeln, die er liest:
 
-![Bildschirmschritt 12 des Desktop-Tests, seine drei Prüfungen grün eingekreist](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
+![Bildschirmschritt 16 des Desktop-Tests, seine drei Prüfungen grün eingekreist](https://raw.githubusercontent.com/wiki/eQuantic/equantic-os/images/testing/screen-step-passed.png)
 
 Der fünfte Schritt desselben Tests mit absichtlich falsch erwarteter Desktopfarbe: Das bei 64,40
 gelesene Pixel ist rot eingekreist und die anderen grün, und das Referenzbild der inaktiven Leiste,

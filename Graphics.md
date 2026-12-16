@@ -105,13 +105,13 @@ What the bar does:
 - dragging it moves the window, whose bar never leaves the top of the screen;
 - a double-click maximises the window or restores it;
 - close asks the client to close (`xdg_toplevel.close`);
-- maximise asks the client to fill the screen below the bar, and a second press restores the size
-  and place the window had. The window moves only when the client takes the new state on, so the
-  screen never shows it half way;
+- maximise asks the client to fill the work area, between the top bar and the dock, and a second
+  press restores the size and place the window had. The window moves only when the client takes the
+  new state on, so the screen never shows it half way;
+- minimise takes the window off the screen, to its app's tile in [the dock](#the-dock), where a
+  click brings it back;
 - a press dims a control, which acts on release over itself; moving off before releasing cancels
-  it;
-- minimise is drawn as an outline and does nothing until the dock exists, since a minimised window
-  needs somewhere to come back from.
+  it.
 
 The bar is a picture drawn on the CPU by `desktop/chrome` (the `eqos-chrome` crate): shapes painted
 by coverage, so edges are antialiased, and the title through the same text code as the label. It is
@@ -181,10 +181,40 @@ the compositor sees, what is under it.
   numerals so it never jitters. A `timerfd` on the wall clock, armed for the next whole minute, wakes
   the compositor as the minute turns and when the clock is set, as GNOME's wall clock does.
 
-The bar reserves its height: new windows are centred in the area below it, maximise fills that area,
-and a window's own bar cannot be dragged under it. Until the glass comes (blur and the tint that
+The bar reserves its height: new windows are centred in the work area below it, maximise fills that
+area, and a window's own bar cannot be dragged under it. Until the glass comes (blur and the tint that
 follows what is under the bar), the bar is solid `#232838`, the design's own fallback for reduced
 transparency. A click on the bar leaves the keyboard where it is.
+
+## The dock
+
+The compositor draws the dock of the design canvas (board 07) along the bottom of the screen, above
+every window, for the same reason it draws the top bar: no upstream protocol lets a client both list
+windows and act on them, and the glass will need what only the compositor sees.
+
+- **The bar**: 72 px tall with corners of 24, centred 14 px above the bottom edge, solid `#232838`
+  inside a 1 px edge of white at 18 % until the glass comes. With no app open it is not drawn.
+- **The tiles**: one per open app, the windows grouped by app_id, in the order the apps opened, so a
+  tile never moves under a hand reaching for it. A tile is 52 px with corners of 14, 10 px from the
+  dock's ends and from the next. No app ships an icon yet, so a tile shows the first letter of the
+  app's name (its desktop entry's `Name`, or its window's title, as the top bar names it) on one of
+  the board's tile colours, chosen by the app_id. A window that names no app gets a tile of its own,
+  and an app leaves when its last window closes.
+- **The running dot**: 4 px, 8 px under the tile, one per app however many windows it has.
+- **The pointer**: the tile under it rises 6 px and its name shows above it in a label. A press
+  compresses the tile; a release over it brings the app's front window forward with the keyboard:
+  its window highest in the stack or, when every one is minimised, the one minimised last, brought
+  back first. A click never minimises, as GNOME's dash does not: minimise has its own control.
+
+A minimised window leaves the screen and keeps its place. The keyboard goes to the window then on
+top, and the minimised window gets no frame callbacks until it is back, which is what xdg-shell asks a
+client to throttle on. A client can minimise its own window (`xdg_toplevel.set_minimized`), and the
+compositor now offers what it does, maximise and minimise, in `wm_capabilities`.
+
+The dock reserves its room: 14 px under it, its 72 px, and 14 px above it, where a maximised window
+stops (board 09). The work area is the screen less the top bar and that reserve, and it holds whether
+or not the dock has tiles, so no window moves when the first app opens. Windows can still be dragged
+over the dock's band, and the dock stays above them.
 
 ## Clients
 
@@ -232,25 +262,33 @@ the compositor the way a person would, and reads every result back from the scre
    top bar's left part, which names the GL client `GL Probe` from the desktop entry `probe-gl` ships
    (`top-bar.ppm`). Beside the software window, which is not active, it reads the desktop dimmed by
    e1's shadow, at the value `eqos-chrome`'s model of the shadow gives.
-5. It drags the GL window by its bar through QEMU's virtio tablet, and when the compositor reports
+5. The dock holds the three apps, `Software Probe, DMA-BUF Probe, GL Probe`, named by the desktop
+   entries the probes ship. The test holds it to a reference picture (`dock.ppm`) and reads the
+   running dot under each tile. It rests the pointer on the middle tile, which rises with its label
+   (`dock-hover.ppm`), and clicks: the dma-buf window comes in front of the GL one and the top bar
+   names it. A click on the GL app's tile brings the GL window back.
+6. It drags the GL window by its bar through QEMU's virtio tablet, and when the compositor reports
    the move, finds the GL window in its new place and the window below where it was.
-6. It moves the pointer onto the GL window, checks the white arrow there, and clicks. The click must
+7. It moves the pointer onto the GL window, checks the white arrow there, and clicks. The click must
    reach the GL client, which prints where it landed in its window and exits.
-7. It clicks the dma-buf window's close control. The client receives the close and exits, and the
+8. It clicks the dma-buf window's close control. The client receives the close and exits, and the
    software window shows where the dma-buf one was.
-8. It rests the pointer just out of the software window's right side: the side lights up in accent-300
+9. It rests the pointer just out of the software window's right side: the side lights up in accent-300
    and the pointer is ↔. It drags the side 100 px out, and the window is 740x400 with its left side
    where it was, then back; then the top-left corner by (-50, -30), and the window is 690x430 at
-   270,200, its right and bottom sides where they were, then back.
-9. It clicks the software window's maximise control: the client redraws at 1280x740, and the screen
-   is green below the top bar and the window's own, out to its square corners. At its right edge the
-   pointer stays the arrow: a maximised window has no grips. A double-click on the window's bar
-   restores it to 640x400 in its place.
-10. Restored and alone, the window is active: the test reads its corners cut, top and bottom, the
+   270,150, its right and bottom sides where they were, then back.
+10. It clicks the software window's minimise control: the desktop is plain where the window was, and
+    the dock keeps its app's tile, the only one (`dock-minimised.ppm`). A click on the tile brings the
+    window back where it was.
+11. It clicks the window's maximise control: the client redraws at 1280x640, and the screen is green
+    from below the top bar and the window's own bar down to 14 px above the dock, out to its square
+    corners, with its edge under it. At its right edge the pointer stays the arrow: a maximised
+    window has no grips. A double-click on the window's bar restores it to 640x400 in its place.
+12. Restored and alone, the window is active: the test reads its corners cut, top and bottom, the
     content inside the curve, e2's shadow beside and under it and none under the bar, all at the
     model's values, and holds its bottom-left corner, edge and shadow included, to a reference picture
     (`corner.ppm`).
-11. `boot-check` reads the compositor's session back from logind (`seat=seat0 vt=1 type=wayland
+13. `boot-check` reads the compositor's session back from logind (`seat=seat0 vt=1 type=wayland
     session-state=active`), checks that the session's user bus answers and that the top bar's clock
     is the system's time (`clock=system`), and reports what the clients received, `close=received`
     and `maximise=restored` (once the compositor has also shown the window restored), and the boot
@@ -262,43 +300,52 @@ the compositor the way a person would, and reads every result back from the scre
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/19  seen
+  screen 1/25  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/19  176x48 at 16,740 as images/desktop/golden/label.ppm
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,230,640x400 buffer=shm decoration=server
-  screen 3/19  pointer to 0.05,0.5
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,280,480x300 buffer=dmabuf decoration=server
-  screen 4/19  seen
-          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,330,320x200 buffer=shm decoration=server
-  screen 5/19  1280x800, 9 pixels as expected (...), 642x32 at 319,198 as images/desktop/golden/bar-inactive.ppm
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Tue 15 Dec 23:44"
-  screen 6/19  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
-  screen 7/19  322x32 at 479,298 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.3925, drag to 0.75,0.5175
-          | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,430,320x200
-  screen 8/19  1280x800, 3 pixels as expected (...), pointer to 0.65,0.65
-  screen 9/19  1280x800, 2 pixels as expected (...), left click
+  screen 2/25  176x48 at 16,740 as images/desktop/golden/label.ppm
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,180,640x400 buffer=shm decoration=server
+  screen 3/25  pointer to 0.05,0.5
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,230,480x300 buffer=dmabuf decoration=server
+  screen 4/25  seen
+          | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,280,320x200 buffer=shm decoration=server
+  screen 5/25  1280x800, 9 pixels as expected (...), 642x32 at 319,148 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Wed 16 Dec 10:23"
+  screen 6/25  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+          | EQUANTICOS_DOCK apps="Software Probe, DMA-BUF Probe, GL Probe"
+  screen 7/25  1280x800, 4 pixels as expected (...), 196x72 at 542,714 as images/desktop/golden/dock.ppm, pointer to 0.5,0.98
+  screen 8/25  196x110 at 542,672 as images/desktop/golden/dock-hover.ppm, left click
+          | EQUANTICOS_TOPBAR app="DMA-BUF Probe" clock="Wed 16 Dec 10:23"
+  screen 9/25  1280x800, 1 pixels as expected (...), pointer to 0.5484375,0.9375, left click
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Wed 16 Dec 10:23"
+  screen 10/25  1280x800, 1 pixels as expected (...), pointer to 0.05,0.5
+  screen 11/25  322x32 at 479,248 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.33, drag to 0.75,0.455
+          | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,380,320x200
+  screen 12/25  1280x800, 3 pixels as expected (...), pointer to 0.65,0.5875
+  screen 13/25  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 10/19  1280x800, 1 pixels as expected (...), pointer to 0.327,0.33, left click
+  screen 14/25  1280x800, 1 pixels as expected (...), pointer to 0.327,0.2675, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 11/19  1280x800, 2 pixels as expected (...), pointer to 0.753125,0.5375
-  screen 12/19  1280x800, 3 pixels as expected (...), pointer to 0.753125,0.5375, drag to 0.83125,0.5375
-          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,740x400
-  screen 13/19  1280x800, 2 pixels as expected (...), pointer to 0.83125,0.5375, drag to 0.753125,0.5375
-          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 14/19  pointer to 0.246875,0.24375, drag to 0.2078125,0.20625
-          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,200,690x430
-  screen 15/19  1280x800, 2 pixels as expected (...), pointer to 0.2078125,0.20625, drag to 0.246875,0.24375
-          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 16/19  pointer to 0.3023,0.2675, left click
-          | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x740
-  screen 17/19  1280x800, 4 pixels as expected (...), pointer to 0.9999,0.5
-  screen 18/19  1280x800, 1 pixels as expected (...), pointer to 0.5,0.055, left double-click
-          | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,230,640x400
-  screen 19/19  1280x800, 14 pixels as expected (...), 64x64 at 289,600 as images/desktop/golden/corner.ppm
-          | EQUANTICOS_DMABUF_CLOSED
-          | EQUANTICOS_CLIENT_RESIZED size=740x400
+  screen 15/25  1280x800, 2 pixels as expected (...), pointer to 0.753125,0.475
+  screen 16/25  1280x800, 3 pixels as expected (...), pointer to 0.753125,0.475, drag to 0.83125,0.475
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,740x400
+  screen 17/25  1280x800, 2 pixels as expected (...), pointer to 0.83125,0.475, drag to 0.753125,0.475
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 18/25  pointer to 0.246875,0.18125, drag to 0.2078125,0.14375
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,150,690x430
+  screen 19/25  1280x800, 2 pixels as expected (...), pointer to 0.2078125,0.14375, drag to 0.246875,0.18125
+          | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 20/25  pointer to 0.28359375,0.205, left click
+          | EQUANTICOS_WINDOW_MINIMISED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 21/25  1280x800, 2 pixels as expected (...), 72x72 at 604,714 as images/desktop/golden/dock-minimised.ppm, pointer to 0.5,0.9375, left click
+          | EQUANTICOS_WINDOW_UNMINIMISED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 22/25  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.205, left click
+          | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x640
+  screen 23/25  1280x800, 6 pixels as expected (...), pointer to 0.9999,0.5
+  screen 24/25  1280x800, 1 pixels as expected (...), pointer to 0.5,0.055, left double-click
+          | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 25/25  1280x800, 14 pixels as expected (...), 64x64 at 289,550 as images/desktop/golden/corner.ppm
           | ...
   step 1/1  EQUANTICOS_BOOT_OK ... seat=seat0 vt=1 type=wayland session-state=active userbus=answers clock=system desktop=click-received close=received maximise=restored gl=llvmpipe
   PASS
@@ -319,19 +366,25 @@ screenshot reading q35's default VGA instead of virtio-gpu; test boots with a di
 VGA since.
 
 The corners and the shadows fail as loudly. With the content uncut and every shadow e1's, the last
-step names the pixels: `(309,430) is #0d2139, expected #0c1d31` beside the window, and
-`(320,629) is #80b85c, expected #0c1c31` in the content's corner. That step reads the screen while
+step names the pixels: `(309,380) is #0d2139, expected #0c1d31` beside the window, and
+`(320,579) is #80b85c, expected #0c1c31` in the content's corner. That step reads the screen while
 `boot-check` ends the boot, and forge first reported only that QEMU's socket was gone: a screen check
 now gives the first screenshot's mismatch as well as the last one's, which by then is a black screen.
 A shader that does not compile stops the compositor at once (`shaders: Failed to compile Shader`), as
 the first shadow did over a word GLSL reserves, `cast`.
 
-So does resizing. Without the anchor on commit, the corner's drag leaves the window at `320,230` and
-the step waiting for `geometry=270,200,690x430` never runs; with grips on a maximised window, the step
+So does resizing. Without the anchor on commit, the corner's drag leaves the window at `320,180` and
+the step waiting for `geometry=270,150,690x430` never runs; with grips on a maximised window, the step
 at its edge stops with `(1273,400) is #ffffff, expected #80b85c`, the ↔ pointer where the arrow
 should be. That check first passed both ways: its pointer stopped 0.02 px short of where the band
 would be. The first drag hung the compositor outright: the grab's end asked the pointer where it was
 from inside the pointer's own grab, and waited for itself.
+
+So does the dock. With the running dot drawn 1 px higher, the dock's step stops with `48 of 14112
+pixels differ from images/desktop/golden/dock.ppm (the first at 576,779: #606572 where the reference
+has #232838)`. Its first run stopped at the maximised window with `(0,700) is #36485f, expected
+#0f2540`: the window's 1 px edge, which the screen's bottom used to hide, now shows above the dock's
+reserve, and the step reads it there.
 
 ## The compositor's markers
 
@@ -347,9 +400,12 @@ tests it prints nothing:
 | `EQUANTICOS_WINDOW_MAXIMISED app_id=<id> geometry=...` | a frame showing the window maximised, at the size its client drew, is on the screen |
 | `EQUANTICOS_WINDOW_RESTORED app_id=<id> geometry=...` | the same, back from maximised |
 | `EQUANTICOS_WINDOW_RESIZED app_id=<id> geometry=...` | a frame showing the window at another size, in the same state, is on the screen |
+| `EQUANTICOS_WINDOW_MINIMISED app_id=<id> geometry=...` | a frame without the minimised window is on the screen; the geometry is where it was, and comes back to |
+| `EQUANTICOS_WINDOW_UNMINIMISED app_id=<id> geometry=...` | a frame showing the window back from the dock is on the screen |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | a frame without the window is on the screen |
 | `EQUANTICOS_POINTER x=<x> y=<y>` | a frame showing the pointer where input moved it is on the screen |
 | `EQUANTICOS_TOPBAR app="<name>" clock="<text>"` | a frame showing the top bar with another app's name or another minute is on the screen; `app=""` when no window is active |
+| `EQUANTICOS_DOCK apps="<name>, <name>, ..."` | a frame showing the dock with other apps is on the screen; `apps=""` when no app is open |
 
 Each is printed at the vblank of the frame that shows it, not when the frame is drawn, so a
 screenshot taken on the line shows what it says. A window is compared with what was last printed of
