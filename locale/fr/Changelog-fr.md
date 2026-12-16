@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8e : redimensionnement par les bords
 
-*15 décembre 2026*
+*15 décembre 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)
 
 Une fenêtre avec cadre se redimensionne par ses poignées, telles que la planche 10 du canvas de design
 les dessine : une bande de 8 px sur chaque côté, 6 px hors du cadre et 2 px dedans, et un L de 16 px à

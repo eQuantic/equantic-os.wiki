@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8e: redimensionamento pelas bordas
 
-*15 de dezembro de 2026*
+*15 de dezembro de 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)
 
 Uma janela com moldura é redimensionada pelas suas alças, como o board 10 do canvas de design as
 desenha: uma faixa de 8 px em cada lado, 6 px por fora da moldura e 2 px por dentro, e um L de 16 px

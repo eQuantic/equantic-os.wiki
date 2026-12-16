@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8e: redimensionado desde los bordes
 
-*15 de diciembre de 2026*
+*15 de diciembre de 2026* · [`e03da10`](https://github.com/eQuantic/equantic-os/commit/e03da10)
 
 Una ventana con marco se redimensiona desde sus asas, como las dibuja el board 10 del canvas de
 diseño: una franja de 8 px en cada lado, 6 px fuera del marco y 2 px dentro, y una L de 16 px en cada
