@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8f: the dock
 
-*December 16, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*December 16, 2026* · [`ea9e729`](https://github.com/eQuantic/equantic-os/commit/ea9e729)
 
 The compositor draws the dock of the design canvas's board 07 along the bottom of the screen, above
 every window: one tile per open app, grouped by app_id in the order the apps opened, with the first

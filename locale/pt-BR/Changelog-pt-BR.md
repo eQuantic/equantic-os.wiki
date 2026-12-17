@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8f: o dock
 
-*16 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*16 de dezembro de 2026* · [`ea9e729`](https://github.com/eQuantic/equantic-os/commit/ea9e729)
 
 O compositor desenha o dock do board 07 do canvas de design ao longo da parte de baixo da tela, acima
 de todas as janelas: um bloco por app aberto, agrupado por app_id na ordem em que os apps abriram, com

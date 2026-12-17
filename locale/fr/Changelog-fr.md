@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8f : le dock
 
-*16 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*16 décembre 2026* · [`ea9e729`](https://github.com/eQuantic/equantic-os/commit/ea9e729)
 
 Le compositeur dessine le dock de la planche 07 du canvas de design le long du bas de l'écran,
 au-dessus de toutes les fenêtres : une tuile par application ouverte, les fenêtres regroupées par
