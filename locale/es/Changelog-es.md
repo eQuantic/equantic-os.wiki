@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8g: snapping a los bordes de la pantalla
 
-*19 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19 de diciembre de 2026* · [`7562d48`](https://github.com/eQuantic/equantic-os/commit/7562d48)
 
 Una ventana arrastrada por su barra se acopla a los bordes de la pantalla, como la dibuja el board 10
 del canvas de diseño: el borde superior la maximiza, un lado le hace ocupar esa mitad del área de

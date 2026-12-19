@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8g: snapping to the screen's edges
 
-*December 19, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*December 19, 2026* · [`7562d48`](https://github.com/eQuantic/equantic-os/commit/7562d48)
 
 A window dragged by its bar snaps at the screen's edges, as the design canvas's board 10 draws it:
 the top edge maximises it, a side fills that half of the work area, and a side within 72 px of the

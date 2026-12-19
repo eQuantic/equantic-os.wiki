@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8g : l'ancrage aux bords de l'écran
 
-*19 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19 décembre 2026* · [`7562d48`](https://github.com/eQuantic/equantic-os/commit/7562d48)
 
 Une fenêtre glissée par sa barre s'ancre aux bords de l'écran, comme la planche 10 du canvas de design
 le dessine : le bord du haut l'agrandit, un côté lui fait remplir cette moitié de la zone de travail,

@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8g: Einrasten an den Rändern des Bildschirms
 
-*19. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19. Dezember 2026* · [`7562d48`](https://github.com/eQuantic/equantic-os/commit/7562d48)
 
 Ein an seiner Leiste gezogenes Fenster rastet an den Rändern des Bildschirms ein, so wie Board 10 des
 Design-Canvas es zeichnet: Der obere Rand maximiert es, eine Seite lässt es diese Hälfte des

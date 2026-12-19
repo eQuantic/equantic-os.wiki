@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8g: snapping nas bordas da tela
 
-*19 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19 de dezembro de 2026* · [`7562d48`](https://github.com/eQuantic/equantic-os/commit/7562d48)
 
 Uma janela arrastada pela sua barra se encaixa nas bordas da tela, como o board 10 do canvas de design
 a desenha: a borda de cima a maximiza, um lado faz com que ela preencha essa metade da área útil, e um
