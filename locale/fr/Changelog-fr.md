@@ -6,6 +6,20 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8h : les bords magnétiques, et Alt pour glisser librement
+
+*19 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Tant qu'aucune cible d'ancrage n'est sous le pointeur, les côtés d'une fenêtre glissée sont attirés
+sur les lignes proches d'eux, comme la planche 10 du canvas de design le dessine : à moins de 8 px
+des côtés de la zone de travail ou des côtés d'une fenêtre à sa hauteur, le côté le plus proche
+l'emportant. La ligne qu'un côté a prise s'affiche comme un repère, 1 px d'accent-300 avec une
+lueur, au-dessus de toutes les fenêtres. Avec Alt maintenu, la fenêtre glissée n'est ni attirée ni
+ancrée. Une étape de test peut maintenir des touches pendant son glissement (`keys`), 600 ms avant
+lui, pour qu'un compositeur qui lit l'entrée en retard les voie quand même d'abord, et le test du
+bureau attire une fenêtre contre le côté gauche, lit son repère, puis l'en écarte par glissement
+avec Alt maintenu. Voir [Graphismes](Graphics-fr#ancrage).
+
 ## Jalon 8g : l'ancrage aux bords de l'écran
 
 *19 décembre 2026* · [`7562d48`](https://github.com/eQuantic/equantic-os/commit/7562d48)

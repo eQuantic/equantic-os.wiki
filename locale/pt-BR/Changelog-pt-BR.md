@@ -6,6 +6,20 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8h: bordas magnéticas, e o Alt para arrastar livremente
+
+*19 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Enquanto nenhum alvo de snapping está sob o ponteiro, os lados de uma janela arrastada são puxados
+para as linhas próximas deles, como desenha o board 10 do canvas de design: a até 8 px dos lados da
+área útil ou dos lados de uma janela no mesmo nível que ela, prevalecendo o lado mais próximo. A
+linha que um lado tomou aparece como uma guia, 1 px de accent-300 com um brilho, acima de todas as
+janelas. Com o Alt pressionado, a janela arrastada não é puxada nem encaixada. Um passo de teste
+pode segurar teclas durante o seu arrasto (`keys`), 600 ms antes dele, para que um compositor que lê
+a entrada com atraso ainda as veja primeiro, e o teste do desktop puxa uma janela contra o lado
+esquerdo, lê a sua guia e a arrasta para longe com o Alt pressionado. Veja
+[Gráficos](Graphics-pt-BR#snapping).
+
 ## Marco 8g: snapping nas bordas da tela
 
 *19 de dezembro de 2026* · [`7562d48`](https://github.com/eQuantic/equantic-os/commit/7562d48)

@@ -6,6 +6,18 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8h: magnetic edges, and Alt to drag freely
+
+*December 19, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+While no snap target is under the pointer, a dragged window's sides are pulled onto the lines near
+them, as the design canvas's board 10 draws it: within 8 px of the work area's sides or of the sides
+of a window level with it, the nearer side winning. The line a side took shows as a guide, 1 px of
+accent-300 with a glow, above every window. With Alt held, a drag neither pulls nor snaps. A test
+step can hold keys through its drag (`keys`), ahead of it by 600 ms so that a compositor reading
+input late still sees them first, and the desktop test pulls a window against the left side, reads
+its guide, and drags it off with Alt held. See [Graphics](Graphics#snapping).
+
 ## Milestone 8g: snapping to the screen's edges
 
 *December 19, 2026* · [`7562d48`](https://github.com/eQuantic/equantic-os/commit/7562d48)

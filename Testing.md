@@ -113,6 +113,7 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `drag_to` | after the move, press the left button, move the pointer to this point (fractions of the screen) in ten steps, and release it; the drag starts at `pointer` |
 | `hold` | with `drag_to`, keep the button down at the end of the drag, so that later steps read the screen while it is held |
 | `release` | after the step's check and move, release the button a `hold` kept down; a step refuses a drag or a click while it is held |
+| `keys` | QEMU's names of keys (`alt`, `shift`, `ctrl`) held through the step's drag or click: down 600 ms before it and up 600 ms after it, since a compositor that reads input late may take the keyboard's events after the tablet's; refused on a step with neither, or on a held drag |
 
 With steps, QEMU boots with a virtio-gpu display (and no default VGA, which would otherwise be the
 screen read), a virtio keyboard and tablet, and a QMP socket. The steps run in order, each on its own

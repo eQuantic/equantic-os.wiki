@@ -116,6 +116,7 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `drag_to` | nach der Bewegung die linke Taste drücken, den Zeiger in zehn Schritten zu diesem Punkt bewegen (Bruchteile des Bildschirms) und sie loslassen; das Ziehen beginnt bei `pointer` |
 | `hold` | mit `drag_to` die Taste am Ende des Ziehens gedrückt halten, sodass spätere Schritte den Bildschirm lesen, während sie gedrückt ist |
 | `release` | nach der Prüfung und der Bewegung des Schritts die Taste loslassen, die ein `hold` gedrückt hielt; solange sie gedrückt ist, verweigert ein Schritt ein Ziehen oder einen Klick |
+| `keys` | QEMUs Namen von Tasten (`alt`, `shift`, `ctrl`), die während des Ziehens oder Klicks des Schritts gehalten werden: 600 ms davor gedrückt und 600 ms danach losgelassen, da ein Compositor, der Eingaben verspätet liest, die Ereignisse der Tastatur nach denen des Tablets nehmen kann; verweigert bei einem Schritt mit keinem von beiden oder bei einem gehaltenen Ziehen |
 
 Mit Schritten bootet QEMU mit einem virtio-gpu-Display (und ohne Standard-VGA, das sonst der gelesene
 Bildschirm wäre), einer virtio-Tastatur und einem virtio-Tablet und einem QMP-Socket. Die Schritte

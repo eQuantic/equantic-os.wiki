@@ -6,6 +6,20 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8h: bordes magnéticos, y Alt para arrastrar libremente
+
+*19 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Mientras no hay ningún objetivo de snapping bajo el puntero, los lados de una ventana arrastrada se
+ven atraídos hacia las líneas cercanas, como lo dibuja el board 10 del canvas de diseño: a menos de
+8 px de los lados del área de trabajo o de los lados de una ventana a su altura, y gana el lado más
+cercano. La línea que ha tomado un lado se muestra como una guía, 1 px de accent-300 con un
+resplandor, por encima de todas las ventanas. Con Alt pulsado, la ventana arrastrada ni se ve
+atraída ni se acopla. Un paso de prueba puede mantener teclas pulsadas durante su arrastre (`keys`),
+600 ms antes de él, para que un compositor que lee la entrada con retraso las vea igualmente
+primero, y la prueba del escritorio atrae una ventana contra el lado izquierdo, lee su guía y la
+aparta arrastrándola con Alt pulsado. Véase [Gráficos](Graphics-es#snapping).
+
 ## Hito 8g: snapping a los bordes de la pantalla
 
 *19 de diciembre de 2026* · [`7562d48`](https://github.com/eQuantic/equantic-os/commit/7562d48)

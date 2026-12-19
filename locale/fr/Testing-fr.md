@@ -116,6 +116,7 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `drag_to` | après le déplacement, appuie sur le bouton gauche, déplace le pointeur jusqu'à ce point (en fractions de l'écran) en dix pas, et relâche le bouton ; le glissement commence à `pointer` |
 | `hold` | avec `drag_to`, garde le bouton appuyé à la fin du glissement, pour que les étapes suivantes lisent l'écran pendant qu'il reste appuyé |
 | `release` | après le contrôle et le déplacement de l'étape, relâche le bouton qu'un `hold` a gardé appuyé ; une étape refuse un glissement ou un clic tant qu'il reste appuyé |
+| `keys` | les noms de touches de QEMU (`alt`, `shift`, `ctrl`) maintenues pendant le glissement ou le clic de l'étape : enfoncées 600 ms avant et relâchées 600 ms après, car un compositeur qui lit l'entrée en retard peut prendre les événements du clavier après ceux de la tablette ; refusé sur une étape qui n'a ni l'un ni l'autre, ou sur un glissement maintenu |
 
 Avec des étapes, QEMU démarre avec un affichage virtio-gpu (et sans VGA par défaut, qui serait sinon
 l'écran lu), un clavier et une tablette virtio, et un socket QMP. Les étapes s'exécutent dans l'ordre,

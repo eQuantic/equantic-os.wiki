@@ -6,6 +6,20 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8h: magnetische Ränder und Alt zum freien Ziehen
+
+*19. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Solange kein Einrastziel unter dem Zeiger liegt, werden die Seiten eines gezogenen Fensters von den
+Linien in ihrer Nähe angezogen, so wie Board 10 des Design-Canvas es zeichnet: bis zu 8 px von den
+Seiten des Arbeitsbereichs oder von den Seiten eines Fensters auf gleicher Höhe entfernt, wobei die
+nähere Seite gewinnt. Die Linie, die eine Seite genommen hat, erscheint als Hilfslinie, 1 px
+accent-300 mit einem Schein, über jedem Fenster. Bei gedrückter Alt-Taste wird das gezogene Fenster
+weder angezogen noch eingerastet. Ein Testschritt kann während seines Ziehens Tasten halten
+(`keys`), 600 ms davor, damit ein Compositor, der Eingaben verspätet liest, sie trotzdem zuerst
+sieht, und der Desktop-Test lässt ein Fenster von der linken Seite anziehen, liest seine Hilfslinie
+und zieht es bei gedrückter Alt-Taste wieder weg. Siehe [Grafik](Graphics-de#einrasten).
+
 ## Meilenstein 8g: Einrasten an den Rändern des Bildschirms
 
 *19. Dezember 2026* · [`7562d48`](https://github.com/eQuantic/equantic-os/commit/7562d48)
