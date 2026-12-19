@@ -6,6 +6,19 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8g: snapping to the screen's edges
+
+*December 19, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+A window dragged by its bar snaps at the screen's edges, as the design canvas's board 10 draws it:
+the top edge maximises it, a side fills that half of the work area, and a side within 72 px of the
+work area's top or bottom that quarter. The pointer decides, and a target arms after 150 ms, when a
+glass outline shows it under the window. The client gets the target's size and the `tiled` states of
+the sides it touches. Dragged 3 px, a snapped or maximised window comes back out at its own size under
+the pointer. A test step can now hold a drag (`hold`, `release`), and the desktop test reads both
+previews, snaps the window to the left half and the top-right quarter, and drags it back out. See
+[Graphics](Graphics#snapping).
+
 ## Milestone 8f: the dock
 
 *December 16, 2026* · [`ea9e729`](https://github.com/eQuantic/equantic-os/commit/ea9e729)

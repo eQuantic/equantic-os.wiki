@@ -176,8 +176,31 @@ les dessine :
   (`xdg_toplevel.resize`).
 
 Le compositeur signale la nouvelle géométrie une fois le glissement terminé
-(`EQUANTICOS_WINDOW_RESIZED`). L'ancrage aux bords de l'écran, les bords magnétiques et l'assistant
-d'ancrage (snap assist) viennent ensuite.
+(`EQUANTICOS_WINDOW_RESIZED`).
+
+### Ancrage
+
+Une fenêtre glissée par sa barre s'ancre aux bords de l'écran, comme la planche 10 le dessine. C'est le
+pointeur qui décide, pas la fenêtre :
+
+- au bord du haut (dans la barre supérieure, ou jusqu'à 2 px sous elle), la fenêtre s'agrandit ;
+- au bord gauche ou droit (jusqu'à 2 px), elle remplit cette moitié de la zone de travail ;
+- sur un côté, à moins de 72 px du haut ou du bas de la zone de travail, elle remplit ce quart.
+
+Une cible s'arme dès que le pointeur y est resté 150 ms, de sorte qu'un glissement rapide qui passe
+par un bord n'ancre jamais la fenêtre par accident. Un contour de verre la montre alors sous la
+fenêtre glissée : la cible en retrait de 6 px, des coins de 14, accent-300 à 14 % dans un bord de 2 px
+à 80 %. Relâcher ancre la fenêtre ; quitter d'abord la cible, ou relâcher avant qu'elle soit armée, ne
+l'ancre pas. L'ancrage configure le client avec la taille de la cible et les états `tiled` de
+xdg-shell des côtés de la zone de travail qu'elle touche, comme Mutter l'indique à une fenêtre ancrée
+seule, et déplace la fenêtre là quand le client valide cette taille. Les moitiés et les quarts pavent
+exactement la zone de travail.
+
+Une fenêtre ancrée ou agrandie glissée de 3 px par sa barre reprend la taille qu'elle avait avant, et
+une fois que son client l'a validée, elle passe sous le pointeur, le point de sa barre que tenait le
+pointeur gardé en proportion, comme le font GNOME, KWin et COSMIC. Une fenêtre ancrée redimensionnée
+par ses poignées flotte à sa nouvelle taille. Les bords magnétiques, Alt pour glisser librement,
+l'assistant d'ancrage (snap assist) et les bords partagés viennent ensuite.
 
 ## La barre supérieure
 
@@ -310,19 +333,27 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
    fait 740x400 avec son côté gauche là où il était, puis le ramène ; puis le coin supérieur gauche de
    (-50, -30), et la fenêtre fait 690x430 en 270,150, ses côtés droit et bas là où ils étaient, puis le
    ramène.
-10. Il clique sur le contrôle de réduction de la fenêtre logicielle : le bureau est uni là où était la
+10. Il fait glisser la fenêtre logicielle par sa barre jusqu'au bord gauche et y garde le bouton
+    appuyé : après 150 ms, l'aperçu de la moitié gauche s'affiche, et le test lit son bord, son
+    remplissage et l'autre moitié unie. Au relâchement, la fenêtre remplit la moitié gauche en
+    `0,60,640x640`. Quand il la fait glisser hors de la moitié jusqu'au bord droit près du haut et l'y
+    maintient, l'aperçu du quart supérieur droit s'affiche ; au relâchement, la fenêtre remplit le
+    quart en `640,60,640x304`. Glissée hors du quart depuis le milieu de sa barre jusqu'à (640, 164),
+    elle revient à sa propre taille, le milieu de sa barre sous le pointeur, en `320,180`, là où elle
+    était.
+11. Il clique sur le contrôle de réduction de la fenêtre logicielle : le bureau est uni là où était la
     fenêtre, et le dock garde la tuile de son application, la seule (`dock-minimised.ppm`). Un clic sur
     la tuile ramène la fenêtre là où elle était.
-11. Il clique sur le contrôle d'agrandissement de la fenêtre : le client se redessine en 1280x640, et
+12. Il clique sur le contrôle d'agrandissement de la fenêtre : le client se redessine en 1280x640, et
     l'écran est vert depuis le dessous de la barre supérieure et de celle de la fenêtre jusqu'à 14 px
     au-dessus du dock, jusqu'à ses coins carrés, avec son bord en dessous. À son bord droit, le
     pointeur reste la flèche : une fenêtre agrandie n'a pas de poignées. Un double-clic sur la barre de
     la fenêtre la restaure en 640x400 à sa place.
-12. Restaurée et seule, la fenêtre est active : le test lit ses coins découpés, en haut et en bas, le
+13. Restaurée et seule, la fenêtre est active : le test lit ses coins découpés, en haut et en bas, le
     contenu à l'intérieur de la courbe, l'ombre e2 à côté et en dessous d'elle et aucune sous la
     barre, le tout aux valeurs du modèle, et compare son coin inférieur gauche, bord et ombre compris,
     à une image de référence (`corner.ppm`).
-13. `boot-check` relit la session du compositeur depuis logind
+14. `boot-check` relit la session du compositeur depuis logind
     (`seat=seat0 vt=1 type=wayland session-state=active`), vérifie que le bus utilisateur de la
     session répond et que l'horloge de la barre supérieure est à l'heure du système
     (`clock=system`), et signale ce que les clients ont reçu, `close=received` et
@@ -335,52 +366,64 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
 
 ```
           | EQUANTICOS_COMPOSITOR_READY output=Virtual-1 mode=1280x800@75 socket=wayland-0 renderer=gles:llvmpipe session=1
-  screen 1/25  seen
+  screen 1/30  seen
           | EQUANTICOS_TEXT label="eQuanticOS" font=Inter box=24,751,116x25
-  screen 2/25  176x48 at 16,740 as images/desktop/golden/label.ppm
+  screen 2/30  176x48 at 16,740 as images/desktop/golden/label.ppm
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-client geometry=320,180,640x400 buffer=shm decoration=server
-  screen 3/25  pointer to 0.05,0.5
+  screen 3/30  pointer to 0.05,0.5
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-dmabuf geometry=400,230,480x300 buffer=dmabuf decoration=server
-  screen 4/25  seen
+  screen 4/30  seen
           | EQUANTICOS_WINDOW_MAPPED app_id=eqos-probe-gl geometry=480,280,320x200 buffer=shm decoration=server
-  screen 5/25  1280x800, 9 pixels as expected (...), 642x32 at 319,148 as images/desktop/golden/bar-inactive.ppm
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Wed 16 Dec 10:23"
-  screen 6/25  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
+  screen 5/30  1280x800, 9 pixels as expected (...), 642x32 at 319,148 as images/desktop/golden/bar-inactive.ppm
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Sat 19 Dec 19:09"
+  screen 6/30  1280x800, 1 pixels as expected (...), 240x28 at 0,0 as images/desktop/golden/top-bar.ppm, pointer to 0.05,0.55
           | EQUANTICOS_DOCK apps="Software Probe, DMA-BUF Probe, GL Probe"
-  screen 7/25  1280x800, 4 pixels as expected (...), 196x72 at 542,714 as images/desktop/golden/dock.ppm, pointer to 0.5,0.98
-  screen 8/25  196x110 at 542,672 as images/desktop/golden/dock-hover.ppm, left click
-          | EQUANTICOS_TOPBAR app="DMA-BUF Probe" clock="Wed 16 Dec 10:23"
-  screen 9/25  1280x800, 1 pixels as expected (...), pointer to 0.5484375,0.9375, left click
-          | EQUANTICOS_TOPBAR app="GL Probe" clock="Wed 16 Dec 10:23"
-  screen 10/25  1280x800, 1 pixels as expected (...), pointer to 0.05,0.5
-  screen 11/25  322x32 at 479,248 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.33, drag to 0.75,0.455
+  screen 7/30  1280x800, 4 pixels as expected (...), 196x72 at 542,714 as images/desktop/golden/dock.ppm, pointer to 0.5,0.98
+  screen 8/30  196x110 at 542,672 as images/desktop/golden/dock-hover.ppm, left click
+          | EQUANTICOS_TOPBAR app="DMA-BUF Probe" clock="Sat 19 Dec 19:09"
+  screen 9/30  1280x800, 1 pixels as expected (...), pointer to 0.5484375,0.9375, left click
+          | EQUANTICOS_TOPBAR app="GL Probe" clock="Sat 19 Dec 19:09"
+  screen 10/30  1280x800, 1 pixels as expected (...), pointer to 0.05,0.5
+  screen 11/30  322x32 at 479,248 as images/desktop/golden/bar-active.ppm, pointer to 0.6,0.33, drag to 0.75,0.455
           | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-gl geometry=672,380,320x200
-  screen 12/25  1280x800, 3 pixels as expected (...), pointer to 0.65,0.5875
-  screen 13/25  1280x800, 2 pixels as expected (...), left click
+  screen 12/30  1280x800, 3 pixels as expected (...), pointer to 0.65,0.5875
+  screen 13/30  1280x800, 2 pixels as expected (...), left click
           | EQUANTICOS_GL_SHOWN renderer=llvmpipe (LLVM 23.1.7, 256 bits) linux-dmabuf=yes alpha=0 visual=XR24 drawn=#1f6fd1ff
           | EQUANTICOS_GL_CLICK button=272 x=160 y=90
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-gl
-  screen 14/25  1280x800, 1 pixels as expected (...), pointer to 0.327,0.2675, left click
+  screen 14/30  1280x800, 1 pixels as expected (...), pointer to 0.327,0.2675, left click
           | EQUANTICOS_WINDOW_UNMAPPED app_id=eqos-probe-dmabuf
-  screen 15/25  1280x800, 2 pixels as expected (...), pointer to 0.753125,0.475
-  screen 16/25  1280x800, 3 pixels as expected (...), pointer to 0.753125,0.475, drag to 0.83125,0.475
+  screen 15/30  1280x800, 2 pixels as expected (...), pointer to 0.753125,0.475
+  screen 16/30  1280x800, 3 pixels as expected (...), pointer to 0.753125,0.475, drag to 0.83125,0.475
           | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,740x400
-  screen 17/25  1280x800, 2 pixels as expected (...), pointer to 0.83125,0.475, drag to 0.753125,0.475
+  screen 17/30  1280x800, 2 pixels as expected (...), pointer to 0.83125,0.475, drag to 0.753125,0.475
           | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,640x400
-  screen 18/25  pointer to 0.246875,0.18125, drag to 0.2078125,0.14375
+  screen 18/30  pointer to 0.246875,0.18125, drag to 0.2078125,0.14375
           | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=270,150,690x430
-  screen 19/25  1280x800, 2 pixels as expected (...), pointer to 0.2078125,0.14375, drag to 0.246875,0.18125
+  screen 19/30  1280x800, 2 pixels as expected (...), pointer to 0.2078125,0.14375, drag to 0.246875,0.18125
           | EQUANTICOS_WINDOW_RESIZED app_id=eqos-probe-client geometry=320,180,640x400
-  screen 20/25  pointer to 0.28359375,0.205, left click
+  screen 20/30  pointer to 0.5,0.205, drag to 0,0.4, held
+          | EQUANTICOS_SNAP_PREVIEW target=left geometry=0,28,640x672
+  screen 21/30  1280x800, 3 pixels as expected (...), release
+          | EQUANTICOS_WINDOW_MOVED app_id=eqos-probe-client geometry=-320,336,640x400
+          | EQUANTICOS_WINDOW_SNAPPED app_id=eqos-probe-client target=left geometry=0,60,640x640
+  screen 22/30  1280x800, 3 pixels as expected (...), pointer to 0.25,0.055, drag to 0.9999,0.075, held
+          | EQUANTICOS_SNAP_PREVIEW target=top-right geometry=640,28,640x336
+  screen 23/30  1280x800, 3 pixels as expected (...), release
+          | EQUANTICOS_WINDOW_UNSNAPPED app_id=eqos-probe-client geometry=959,76,640x400
+          | EQUANTICOS_WINDOW_SNAPPED app_id=eqos-probe-client target=top-right geometry=640,60,640x304
+  screen 24/30  1280x800, 2 pixels as expected (...), pointer to 0.75,0.055, drag to 0.5,0.205
+          | EQUANTICOS_WINDOW_UNSNAPPED app_id=eqos-probe-client geometry=320,180,640x400
+  screen 25/30  1280x800, 2 pixels as expected (...), pointer to 0.28359375,0.205, left click
           | EQUANTICOS_WINDOW_MINIMISED app_id=eqos-probe-client geometry=320,180,640x400
-  screen 21/25  1280x800, 2 pixels as expected (...), 72x72 at 604,714 as images/desktop/golden/dock-minimised.ppm, pointer to 0.5,0.9375, left click
+  screen 26/30  1280x800, 2 pixels as expected (...), 72x72 at 604,714 as images/desktop/golden/dock-minimised.ppm, pointer to 0.5,0.9375, left click
           | EQUANTICOS_WINDOW_UNMINIMISED app_id=eqos-probe-client geometry=320,180,640x400
-  screen 22/25  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.205, left click
+  screen 27/30  1280x800, 2 pixels as expected (...), pointer to 0.3023,0.205, left click
           | EQUANTICOS_WINDOW_MAXIMISED app_id=eqos-probe-client geometry=0,60,1280x640
-  screen 23/25  1280x800, 6 pixels as expected (...), pointer to 0.9999,0.5
-  screen 24/25  1280x800, 1 pixels as expected (...), pointer to 0.5,0.055, left double-click
+  screen 28/30  1280x800, 6 pixels as expected (...), pointer to 0.9999,0.5
+  screen 29/30  1280x800, 1 pixels as expected (...), pointer to 0.5,0.055, left double-click
           | EQUANTICOS_WINDOW_RESTORED app_id=eqos-probe-client geometry=320,180,640x400
-  screen 25/25  1280x800, 14 pixels as expected (...), 64x64 at 289,550 as images/desktop/golden/corner.ppm
+  screen 30/30  1280x800, 14 pixels as expected (...), 64x64 at 289,550 as images/desktop/golden/corner.ppm
           | ...
   step 1/1  EQUANTICOS_BOOT_OK ... seat=seat0 vt=1 type=wayland session-state=active userbus=answers clock=system desktop=click-received close=received maximise=restored gl=llvmpipe
   PASS
@@ -419,6 +462,12 @@ s'arrêtait 0,02 px avant l'endroit où serait la bande. Le premier glissement a
 compositeur : la fin de la saisie (grab) demandait au pointeur où il était depuis l'intérieur de la
 propre saisie du pointeur, et s'attendait elle-même.
 
+L'ancrage aussi. Avec l'aperçu en retrait de 8 px au lieu de 6, l'étape qui maintient le glissement
+au bord gauche s'arrête avec `(320,34) is #0f2540, expected #558fc8`, là où devrait être le bord de
+l'aperçu. Sa première exécution a calé après le quart : la fenêtre était signalée comme désancrée
+alors qu'elle s'affichait encore à la taille du quart, de sorte que l'étape qui l'attendait de retour
+en `320,180,640x400` ne s'est jamais exécutée.
+
 Le dock aussi. Avec le point d'exécution dessiné 1 px plus haut, l'étape du dock s'arrête avec
 `48 of 14112 pixels differ from images/desktop/golden/dock.ppm (the first at 576,779: #606572 where the reference has #232838)`.
 Sa première exécution s'est arrêtée à la fenêtre agrandie avec `(0,700) is #36485f, expected #0f2540` :
@@ -439,6 +488,9 @@ vérifie ; hors des tests, il n'affiche rien :
 | `EQUANTICOS_WINDOW_MAXIMISED app_id=<id> geometry=...` | une image montrant la fenêtre agrandie, à la taille que son client a dessinée, est à l'écran |
 | `EQUANTICOS_WINDOW_RESTORED app_id=<id> geometry=...` | la même chose, au retour de l'agrandissement |
 | `EQUANTICOS_WINDOW_RESIZED app_id=<id> geometry=...` | une image montrant la fenêtre à une autre taille, dans le même état, est à l'écran |
+| `EQUANTICOS_WINDOW_SNAPPED app_id=<id> target=<target> geometry=...` | une image montrant la fenêtre ancrée sur une moitié ou un quart (`left`, `right`, `top-left`, `top-right`, `bottom-left`, `bottom-right`), ou sur un autre, est à l'écran |
+| `EQUANTICOS_WINDOW_UNSNAPPED app_id=<id> geometry=...` | une image montrant la fenêtre de nouveau flottante est à l'écran |
+| `EQUANTICOS_SNAP_PREVIEW target=<target> geometry=<x>,<y>,<w>x<h>` | une image montrant l'aperçu d'une cible d'ancrage est à l'écran ; la géométrie est celle de la cible, celle de la fenêtre avec cadre, barre comprise |
 | `EQUANTICOS_WINDOW_MINIMISED app_id=<id> geometry=...` | une image sans la fenêtre réduite est à l'écran ; la géométrie est là où elle était, et où elle revient |
 | `EQUANTICOS_WINDOW_UNMINIMISED app_id=<id> geometry=...` | une image montrant la fenêtre revenue du dock est à l'écran |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | une image sans la fenêtre est à l'écran |

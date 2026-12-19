@@ -113,6 +113,8 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `click` | depois da verificação e do movimento, pressiona e solta `left`, `right` ou `middle` |
 | `clicks` | quantas vezes clicar, 1 por padrão: 2 é um clique duplo |
 | `drag_to` | depois do movimento, pressiona o botão esquerdo, move o ponteiro até este ponto (frações da tela) em dez passos e o solta; o arrasto começa em `pointer` |
+| `hold` | com `drag_to`, mantém o botão pressionado no fim do arrasto, para que os passos seguintes leiam a tela enquanto ele está pressionado |
+| `release` | depois da verificação e do movimento do passo, solta o botão que um `hold` manteve pressionado; um passo recusa um arrasto ou um clique enquanto ele está pressionado |
 
 Com passos, o QEMU dá boot com um vídeo virtio-gpu (e sem o VGA padrão, que de outro modo seria a
 tela lida), um teclado e um tablet virtio e um socket QMP. Os passos rodam em ordem, cada um na sua

@@ -6,6 +6,20 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8g: snapping nas bordas da tela
+
+*19 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Uma janela arrastada pela sua barra se encaixa nas bordas da tela, como o board 10 do canvas de design
+a desenha: a borda de cima a maximiza, um lado faz com que ela preencha essa metade da área útil, e um
+lado a até 72 px do topo ou da base da área útil, esse quarto. Quem decide é o ponteiro, e um alvo é
+armado depois de 150 ms, quando um contorno de vidro o mostra sob a janela. O cliente recebe o tamanho
+do alvo e os estados `tiled` dos lados que ele toca. Arrastada 3 px, uma janela encaixada ou
+maximizada sai de volta no seu próprio tamanho sob o ponteiro. Um passo de teste agora pode segurar um
+arrasto (`hold`, `release`), e o teste do desktop lê as duas prévias, encaixa a janela na metade
+esquerda e no quarto superior direito, e a arrasta de volta para fora. Veja
+[Gráficos](Graphics-pt-BR#snapping).
+
 ## Marco 8f: o dock
 
 *16 de dezembro de 2026* · [`ea9e729`](https://github.com/eQuantic/equantic-os/commit/ea9e729)

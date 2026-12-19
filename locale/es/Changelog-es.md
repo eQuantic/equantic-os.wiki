@@ -6,6 +6,20 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8g: snapping a los bordes de la pantalla
+
+*19 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Una ventana arrastrada por su barra se acopla a los bordes de la pantalla, como la dibuja el board 10
+del canvas de diseño: el borde superior la maximiza, un lado le hace ocupar esa mitad del área de
+trabajo, y un lado a menos de 72 px de la parte superior o inferior del área de trabajo, ese cuarto.
+Decide el puntero, y un objetivo se arma pasados 150 ms, cuando un contorno de cristal lo muestra bajo
+la ventana. El cliente recibe el tamaño del objetivo y los estados `tiled` de los lados que toca.
+Arrastrada 3 px, una ventana acoplada o maximizada vuelve a salir con su propio tamaño bajo el
+puntero. Un paso de prueba ahora puede mantener un arrastre (`hold`, `release`), y la prueba del
+escritorio lee las dos vistas previas, acopla la ventana a la mitad izquierda y al cuarto superior
+derecho, y la vuelve a sacar arrastrándola. Véase [Gráficos](Graphics-es#snapping).
+
 ## Hito 8f: el dock
 
 *16 de diciembre de 2026* · [`ea9e729`](https://github.com/eQuantic/equantic-os/commit/ea9e729)

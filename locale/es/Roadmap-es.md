@@ -11,7 +11,8 @@ trajo cada hito está en el [Changelog](Changelog-es).
   JetBrains Mono con el primer texto monoespaciado.
 - **El shell**: el resto del sistema de diseño eQuantic Glass en el compositor, después de los marcos
   de ventana, la barra superior, las esquinas y sombras de las ventanas, el redimensionado desde los
-  bordes y el dock: el cristal (desenfoque y tinte adaptativo), el snapping, el menú de ventana, el
+  bordes, el dock y el snapping a los bordes de la pantalla: el cristal (desenfoque y tinte
+  adaptativo), los bordes magnéticos, el snap assist y los bordes compartidos, el menú de ventana, el
   menú del sistema, los menús de las aplicaciones y los iconos de estado, las aplicaciones fijadas y
   los iconos de las aplicaciones en el dock, el launcher y las notificaciones.
 - **Onboarding**: la experiencia del primer boot en lugar de `systemd-firstboot`.

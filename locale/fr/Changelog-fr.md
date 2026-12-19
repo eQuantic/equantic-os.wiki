@@ -6,6 +6,20 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8g : l'ancrage aux bords de l'écran
+
+*19 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Une fenêtre glissée par sa barre s'ancre aux bords de l'écran, comme la planche 10 du canvas de design
+le dessine : le bord du haut l'agrandit, un côté lui fait remplir cette moitié de la zone de travail,
+et un côté à moins de 72 px du haut ou du bas de la zone de travail, ce quart. C'est le pointeur qui
+décide, et une cible s'arme après 150 ms, quand un contour de verre la montre sous la fenêtre. Le
+client reçoit la taille de la cible et les états `tiled` des côtés qu'elle touche. Glissée de 3 px,
+une fenêtre ancrée ou agrandie ressort à sa propre taille sous le pointeur. Une étape de test peut
+désormais maintenir un glissement (`hold`, `release`), et le test du bureau lit les deux aperçus,
+ancre la fenêtre sur la moitié gauche et le quart supérieur droit, puis l'en ressort par glissement.
+Voir [Graphismes](Graphics-fr#ancrage).
+
 ## Jalon 8f : le dock
 
 *16 décembre 2026* · [`ea9e729`](https://github.com/eQuantic/equantic-os/commit/ea9e729)

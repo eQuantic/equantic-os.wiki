@@ -6,6 +6,20 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8g: Einrasten an den Rändern des Bildschirms
+
+*19. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Ein an seiner Leiste gezogenes Fenster rastet an den Rändern des Bildschirms ein, so wie Board 10 des
+Design-Canvas es zeichnet: Der obere Rand maximiert es, eine Seite lässt es diese Hälfte des
+Arbeitsbereichs füllen, und eine Seite bis zu 72 px vom oberen oder unteren Ende des Arbeitsbereichs
+dieses Viertel. Der Zeiger entscheidet, und ein Ziel wird nach 150 ms scharf, wenn ein gläserner
+Umriss es unter dem Fenster zeigt. Der Client erhält die Größe des Ziels und die Zustände `tiled` der
+Seiten, die es berührt. Um 3 px gezogen, kommt ein eingerastetes oder maximiertes Fenster in seiner
+eigenen Größe unter dem Zeiger wieder heraus. Ein Testschritt kann jetzt ein Ziehen halten (`hold`,
+`release`), und der Desktop-Test liest beide Vorschauen, lässt das Fenster an der linken Hälfte und am
+oberen rechten Viertel einrasten und zieht es wieder heraus. Siehe [Grafik](Graphics-de#einrasten).
+
 ## Meilenstein 8f: das Dock
 
 *16. Dezember 2026* · [`ea9e729`](https://github.com/eQuantic/equantic-os/commit/ea9e729)
