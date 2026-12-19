@@ -6,6 +6,21 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8i: snap assist y bordes compartidos
+
+*19 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Después de que una ventana se acopla a una mitad, el snap assist oscurece la mitad que ha quedado
+libre y ofrece las demás ventanas en una tarjeta de cristal, como lo dibuja el board 10 del canvas de
+diseño: un clic en una de ellas ocupa esa mitad con ella, y "Not now", Escape o pulsar fuera cierran
+la tarjeta. Un lado que comparten dos ventanas redimensiona ambas, y la línea se detiene donde
+cualquiera de ellas llega a su tamaño mínimo. El probe dma-buf dibuja a cada tamaño que le pide el
+compositor, así que la prueba del escritorio pone dos ventanas lado a lado desde la tarjeta y
+arrastra su borde compartido. Los pasos de prueba ahora pulsan las teclas y las sueltan en pasos
+separados (`keys_down`, `keys_up`), y el compositor informa de los modificadores del teclado, así
+que la prueba espera a que se vea Alt antes de arrastrar. Véase
+[Gráficos](Graphics-es#snap-assist-y-bordes-compartidos).
+
 ## Hito 8h: bordes magnéticos, y Alt para arrastrar libremente
 
 *19 de diciembre de 2026* · [`4e09aa3`](https://github.com/eQuantic/equantic-os/commit/4e09aa3)

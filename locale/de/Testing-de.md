@@ -74,7 +74,7 @@ Overlay des Images in `/etc/equanticos/` ablegt:
 |---|---|
 | `expect-disk` | `/usr` ist erofs, aus einem usr-Slot eingehängt; `/` ist ext4; systemd-boot hat es gebootet (seine EFI-Variable `LoaderInfo`) |
 | `expect-network` | DHCP hat innerhalb von 30 Sekunden eine IPv4-Adresse vergeben |
-| `expect-desktop` | in einem Test-Boot läuft der Compositor in einer logind-Sitzung auf seat0 und VT 1, vom Typ `wayland` und aktiv, deren Benutzerbus antwortet; drei Probe-Clients haben ihre Fenster gezeigt, der GL-Client hat den Klick des Tests erhalten, die Uhr der oberen Leiste hat die Zeit des Systems gezeigt, der dma-buf-Client hat das Schließen erhalten, das sein Rahmen gesendet hat, und der Software-Client wurde maximiert und wiederhergestellt ([Grafik](Graphics-de#der-beweis)) |
+| `expect-desktop` | in einem Test-Boot läuft der Compositor in einer logind-Sitzung auf seat0 und VT 1, vom Typ `wayland` und aktiv, deren Benutzerbus antwortet; drei Probe-Clients haben ihre Fenster gezeigt, der GL-Client hat den Klick des Tests erhalten, die Uhr der oberen Leiste hat die Zeit des Systems gezeigt, der dma-buf-Client hat das Schließen erhalten, das sein Rahmen gesendet hat, und der Software-Client wurde maximiert und wiederhergestellt, wobei auf die letzten beiden jeweils bis zu drei Minuten gewartet wird, während die Bildschirmschritte laufen ([Grafik](Graphics-de#der-beweis)) |
 
 Eine neue Art von Fakt läuft genauso: eine Datei, die sagt, dass das Image sie erwartet, eine Prüfung
 in `boot-check` und ein Wort in `problems`, wenn sie scheitert.
@@ -116,7 +116,8 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `drag_to` | nach der Bewegung die linke Taste drücken, den Zeiger in zehn Schritten zu diesem Punkt bewegen (Bruchteile des Bildschirms) und sie loslassen; das Ziehen beginnt bei `pointer` |
 | `hold` | mit `drag_to` die Taste am Ende des Ziehens gedrückt halten, sodass spätere Schritte den Bildschirm lesen, während sie gedrückt ist |
 | `release` | nach der Prüfung und der Bewegung des Schritts die Taste loslassen, die ein `hold` gedrückt hielt; solange sie gedrückt ist, verweigert ein Schritt ein Ziehen oder einen Klick |
-| `keys` | QEMUs Namen von Tasten (`alt`, `shift`, `ctrl`), die während des Ziehens oder Klicks des Schritts gehalten werden: 600 ms davor gedrückt und 600 ms danach losgelassen, da ein Compositor, der Eingaben verspätet liest, die Ereignisse der Tastatur nach denen des Tablets nehmen kann; verweigert bei einem Schritt mit keinem von beiden oder bei einem gehaltenen Ziehen |
+| `keys_up` | nach der Prüfung, der Bewegung und einem Loslassen der Maustaste diese Tasten loslassen, QEMUs Namen (`alt`, `shift`, `ctrl`, `esc`), die ein früherer Schritt gedrückt hat; verweigert für eine Taste, die nicht gedrückt ist |
+| `keys_down` | dann diese Tasten drücken, vor dem Ziehen oder Klick des Schritts, und sie für das `keys_up` eines späteren Schritts gedrückt halten; verweigert für eine Taste, die schon gedrückt ist. Der nächste Schritt kann warten, bis der Gast sie meldet, bevor er zieht: Ein Compositor, der Eingaben verspätet liest, kann die Ereignisse der Tastatur nach denen des Tablets nehmen |
 
 Mit Schritten bootet QEMU mit einem virtio-gpu-Display (und ohne Standard-VGA, das sonst der gelesene
 Bildschirm wäre), einer virtio-Tastatur und einem virtio-Tablet und einem QMP-Socket. Die Schritte

@@ -74,7 +74,7 @@ que el overlay de la imagen pone en `/etc/equanticos/`:
 |---|---|
 | `expect-disk` | `/usr` es erofs, montado desde un slot usr; `/` es ext4; systemd-boot lo arrancó (su variable EFI `LoaderInfo`) |
 | `expect-network` | DHCP dio una dirección IPv4 en 30 segundos |
-| `expect-desktop` | en un boot de prueba, el compositor corre en una sesión de logind en seat0 y la VT 1, de tipo `wayland` y activa, cuyo bus de usuario responde; tres clientes de prueba mostraron sus ventanas, el GL recibió el clic de la prueba, el reloj de la barra superior mostró la hora del sistema, el dma-buf recibió el cierre que envió su marco, y el de software fue maximizado y restaurado ([Gráficos](Graphics-es#la-prueba)) |
+| `expect-desktop` | en un boot de prueba, el compositor corre en una sesión de logind en seat0 y la VT 1, de tipo `wayland` y activa, cuyo bus de usuario responde; tres clientes de prueba mostraron sus ventanas, el GL recibió el clic de la prueba, el reloj de la barra superior mostró la hora del sistema, el dma-buf recibió el cierre que envió su marco, y el de software fue maximizado y restaurado, estos dos últimos esperados hasta tres minutos cada uno mientras corren los pasos de pantalla ([Gráficos](Graphics-es#la-prueba)) |
 
 Un nuevo tipo de dato sigue el mismo camino: un archivo que dice que la imagen lo espera, una
 comprobación en `boot-check`, y una palabra en `problems` cuando falla.
@@ -116,7 +116,8 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `drag_to` | tras el movimiento, pulsa el botón izquierdo, mueve el puntero a este punto (fracciones de la pantalla) en diez pasos y lo suelta; el arrastre empieza en `pointer` |
 | `hold` | con `drag_to`, mantiene el botón pulsado al final del arrastre, para que los pasos siguientes lean la pantalla mientras sigue pulsado |
 | `release` | tras la comprobación y el movimiento del paso, suelta el botón que un `hold` mantuvo pulsado; un paso rechaza un arrastre o un clic mientras sigue pulsado |
-| `keys` | los nombres de teclas de QEMU (`alt`, `shift`, `ctrl`) que se mantienen pulsadas durante el arrastre o el clic del paso: se pulsan 600 ms antes y se sueltan 600 ms después, ya que un compositor que lee la entrada con retraso puede tomar los eventos del teclado después de los de la tableta; se rechaza en un paso sin ninguno de los dos, o en un arrastre mantenido |
+| `keys_up` | tras la comprobación, el movimiento y soltar el botón, suelta estas teclas, con los nombres de QEMU (`alt`, `shift`, `ctrl`, `esc`), que un paso anterior pulsó; se rechaza para una tecla que no está pulsada |
+| `keys_down` | después pulsa estas teclas, antes del arrastre o el clic del paso, y las mantiene pulsadas hasta el `keys_up` de un paso posterior; se rechaza para una tecla ya pulsada. El paso siguiente puede esperar a que el guest las informe antes de arrastrar: un compositor que lee la entrada con retraso puede tomar los eventos del teclado después de los de la tableta |
 
 Con pasos, QEMU arranca con una pantalla virtio-gpu (y sin VGA por defecto, que de otro modo sería la
 pantalla leída), un teclado y una tableta virtio, y un socket QMP. Los pasos se ejecutan en orden, cada

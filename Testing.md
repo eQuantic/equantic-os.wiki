@@ -72,7 +72,7 @@ missing fails. What else it checks depends on files the image's overlay puts in
 |---|---|
 | `expect-disk` | `/usr` is erofs, mounted from a usr slot; `/` is ext4; systemd-boot booted it (its `LoaderInfo` EFI variable) |
 | `expect-network` | DHCP gave an IPv4 address within 30 seconds |
-| `expect-desktop` | in a test boot, the compositor runs in a logind session on seat0 and VT 1, of type `wayland` and active, whose user bus answers; three probe clients showed their windows, the GL one received the test's click, the top bar's clock showed the system's time, the dma-buf one received the close its frame sent, and the software one was maximised and restored ([Graphics](Graphics#the-proof)) |
+| `expect-desktop` | in a test boot, the compositor runs in a logind session on seat0 and VT 1, of type `wayland` and active, whose user bus answers; three probe clients showed their windows, the GL one received the test's click, the top bar's clock showed the system's time, the dma-buf one received the close its frame sent, and the software one was maximised and restored, the last two waited for up to three minutes each while the screen steps run ([Graphics](Graphics#the-proof)) |
 
 A new kind of fact goes the same way: a file that says the image expects it, a check in
 `boot-check`, and a word in `problems` when it fails.
@@ -113,7 +113,8 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `drag_to` | after the move, press the left button, move the pointer to this point (fractions of the screen) in ten steps, and release it; the drag starts at `pointer` |
 | `hold` | with `drag_to`, keep the button down at the end of the drag, so that later steps read the screen while it is held |
 | `release` | after the step's check and move, release the button a `hold` kept down; a step refuses a drag or a click while it is held |
-| `keys` | QEMU's names of keys (`alt`, `shift`, `ctrl`) held through the step's drag or click: down 600 ms before it and up 600 ms after it, since a compositor that reads input late may take the keyboard's events after the tablet's; refused on a step with neither, or on a held drag |
+| `keys_up` | after the check, the move and a release, let go of these keys, QEMU's names (`alt`, `shift`, `ctrl`, `esc`), which an earlier step put down; refused for a key that is not down |
+| `keys_down` | then put these keys down, before the step's drag or click, and keep them down for a later step's `keys_up`; refused for a key already down. The step after can wait for the guest to report them before it drags: a compositor that reads input late may take the keyboard's events after the tablet's |
 
 With steps, QEMU boots with a virtio-gpu display (and no default VGA, which would otherwise be the
 screen read), a virtio keyboard and tablet, and a QMP socket. The steps run in order, each on its own

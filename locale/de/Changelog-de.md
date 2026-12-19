@@ -6,6 +6,21 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8i: Einrast-Assistent und gemeinsame Ränder
+
+*19. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Nachdem ein Fenster an einer Hälfte eingerastet ist, dunkelt der Einrast-Assistent die frei
+gebliebene Hälfte ab und bietet die anderen Fenster auf einer gläsernen Karte an, so wie Board 10
+des Design-Canvas es zeichnet: Ein Klick auf eines füllt diese Hälfte damit, und "Not now", Esc
+oder ein Drücken außerhalb schließen die Karte. Eine Seite, die sich zwei Fenster teilen, ändert die
+Größe beider, wobei die Linie dort anhält, wo eines von ihnen seine kleinste Größe erreicht. Der
+dma-buf-Probe-Client zeichnet bei jeder Größe, um die der Compositor bittet, sodass der Desktop-Test
+zwei Fenster über die Karte nebeneinanderlegt und ihren gemeinsamen Rand zieht. Testschritte drücken
+Tasten jetzt in einem Schritt und lassen sie in einem anderen los (`keys_down`, `keys_up`), und der
+Compositor meldet die Modifikatortasten der Tastatur, sodass der Test wartet, bis Alt gesehen wurde,
+bevor er zieht. Siehe [Grafik](Graphics-de#einrast-assistent-und-gemeinsame-ränder).
+
 ## Meilenstein 8h: magnetische Ränder und Alt zum freien Ziehen
 
 *19. Dezember 2026* · [`4e09aa3`](https://github.com/eQuantic/equantic-os/commit/4e09aa3)

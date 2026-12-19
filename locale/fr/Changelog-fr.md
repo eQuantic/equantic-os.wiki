@@ -6,6 +6,22 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8i : l'assistant d'ancrage et les bords partagés
+
+*19 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Après qu'une fenêtre a été ancrée sur une moitié, l'assistant d'ancrage (snap assist) assombrit la
+moitié restée libre et propose les autres fenêtres sur une carte de verre, comme la planche 10 du
+canvas de design le dessine : un clic sur l'une d'elles remplit cette moitié avec elle, et
+« Not now », Échap ou un appui à l'extérieur ferment la carte. Un côté que deux fenêtres partagent
+redimensionne les deux, la ligne s'arrêtant là où l'une ou l'autre atteint sa taille minimale. La
+sonde dma-buf dessine à chaque taille que le compositeur demande, de sorte que le test du bureau
+place deux fenêtres côte à côte depuis la carte et fait glisser leur bord partagé. Les étapes de
+test enfoncent et relâchent désormais les touches dans des étapes séparées (`keys_down`,
+`keys_up`), et le compositeur signale les modificateurs du clavier, de sorte que le test attend
+qu'Alt soit vu avant de faire glisser. Voir
+[Graphismes](Graphics-fr#assistant-dancrage-et-bords-partagés).
+
 ## Jalon 8h : les bords magnétiques, et Alt pour glisser librement
 
 *19 décembre 2026* · [`4e09aa3`](https://github.com/eQuantic/equantic-os/commit/4e09aa3)

@@ -6,6 +6,20 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8i: snap assist e bordas compartilhadas
+
+*19 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Depois que uma janela é encaixada em uma metade, o snap assist escurece a metade que ficou livre e
+oferece as outras janelas em um cartão de vidro, como desenha o board 10 do canvas de design: um
+clique em uma delas preenche essa metade com ela, e "Not now", o Esc ou pressionar o botão fora dele
+fecham o cartão. Um lado que duas janelas compartilham redimensiona as duas, e a linha para onde
+qualquer uma delas atinge o seu menor tamanho. O probe dma-buf desenha em cada tamanho que o
+compositor pede, então o teste do desktop coloca duas janelas lado a lado pelo cartão e arrasta a
+borda que elas compartilham. Os passos de teste agora pressionam e soltam teclas em passos separados
+(`keys_down`, `keys_up`), e o compositor informa os modificadores do teclado, então o teste espera o
+Alt ser visto antes de arrastar. Veja [Gráficos](Graphics-pt-BR#snap-assist-e-bordas-compartilhadas).
+
 ## Marco 8h: bordas magnéticas, e o Alt para arrastar livremente
 
 *19 de dezembro de 2026* · [`4e09aa3`](https://github.com/eQuantic/equantic-os/commit/4e09aa3)

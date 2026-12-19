@@ -191,7 +191,29 @@ winning. The line a side took shows as a guide while the drag lasts: 1 px of acc
 glow, on the side's own outermost pixel, across the work area, above every window and under the top
 bar and the dock. It is a pull, as KWin's and COSMIC's are, rather than GNOME's resistance, which
 stops a side only on its way past an edge; and none of them draws a guide. With Alt held, a drag
-neither pulls nor snaps. Snap assist and shared edges come next.
+neither pulls nor snaps.
+
+### Snap assist and shared edges
+
+Once a window dragged to a half shows there, the snap assist offers the other windows for the half
+left free, as board 10 draws it. The free half dims, #0b1020 at 35 %, and a glass card in its middle
+lists "Fill the other side", one pill per other window, front one first, with its app's name and the
+colour of its dock tile, and "Not now". Releasing on a pill snaps that window to the free half and
+brings it forward. A name is cut past 320 px, as the dock's label is, and the card offers only the
+front windows that fit in the half, 14 in the work area. "Not now", Escape, a press anywhere outside
+the card, a new drag or resize, or the snapped window leaving its half or closing all close it. With
+no other window, or with a window already snapped to the other half or one of its quarters, no card
+opens. Windows offers the free side the same way, and Ubuntu's Tiling Assistant opens an app
+switcher there; GNOME, KWin and COSMIC offer nothing. A quarter leaves an L of three quarters free,
+not one rectangle, so only a half opens the card.
+
+A side two windows share resizes both. When one side of a window is dragged and another window's
+opposite side meets it, within 2 px (the frames' 1 px edges) along more than 40 px, the other side
+follows the dragged one, and the line stops where either window reaches its smallest size, as
+Mutter's tile match and KWin's tiles keep it. It holds for any two windows whose sides meet, not only
+snapped ones: the magnetic edges line windows up, and a shared edge is what lining them up is for.
+Both windows float at their new sizes afterwards, as a resized snapped window does; Mutter, KWin and
+Windows keep the pair tiled at the new fraction.
 
 ## The top bar
 
@@ -279,7 +301,8 @@ the compositor the way a person would, and reads every result back from the scre
    - `probe-client`, in Rust, a 640x400 window in eQuantic green (`#80b85c`) in a wl_shm buffer;
    - `probe-dmabuf`, in C, a 480x300 window in eQuantic lime (`#acf27f`) in a dumb buffer it allocates
      on the display device and hands over through linux-dmabuf, so the dma-buf path is proved in QEMU
-     too;
+     too. It draws a new buffer at each size the compositor asks for
+     (`EQUANTICOS_DMABUF_RESIZED size=<w>x<h>`);
    - `probe-gl`, in C, a 320x200 window cleared to eQuantic blue (`#1f6fd1`) with OpenGL ES through
      EGL, which waits for a click.
 3. The compositor reports each window with the kind of buffer it got and `decoration=server`, and the
@@ -302,34 +325,44 @@ the compositor the way a person would, and reads every result back from the scre
    the move, finds the GL window in its new place and the window below where it was.
 7. It moves the pointer onto the GL window, checks the white arrow there, and clicks. The click must
    reach the GL client, which prints where it landed in its window and exits.
-8. It clicks the dma-buf window's close control. The client receives the close and exits, and the
-   software window shows where the dma-buf one was.
-9. It rests the pointer just out of the software window's right side: the side lights up in accent-300
-   and the pointer is ↔. It drags the side 100 px out, and the window is 740x400 with its left side
-   where it was, then back; then the top-left corner by (-50, -30), and the window is 690x430 at
-   270,150, its right and bottom sides where they were, then back.
-10. It drags the software window by its bar to the left edge and holds the button down there: after
+8. It drags the dma-buf window to the left edge, reads the preview and releases: the window fills the
+   left half, the right half dims, and the snap assist's card offers `Software Probe`, held to a
+   reference picture (`snap-assist.ppm`). Escape closes the card. Snapped again, the window opens it
+   again, and a click on the pill fills the right half with the software window. Dragged out and back
+   to the right edge, the software window snaps there again with no card, since the left half is
+   filled. The test drags the software window's left side, which the dma-buf window's right side
+   meets at x=640, 100 px right: the dma-buf window grows to 740 wide with it, read past x=640 under
+   the software window's shadow. Then the side goes back.
+9. It clicks the dma-buf window's close control. The client receives the close and exits. The
+   software window is brought back to 640x400 at `320,180` by its bottom side and its bar.
+10. It rests the pointer just out of the software window's right side: the side lights up in accent-300
+    and the pointer is ↔. It drags the side 100 px out, and the window is 740x400 with its left side
+    where it was, then back; then the top-left corner by (-50, -30), and the window is 690x430 at
+    270,150, its right and bottom sides where they were, then back.
+11. It drags the software window by its bar to the left edge and holds the button down there: after
     150 ms the left half's preview shows, and the test reads its rim, its fill and the other half
     plain. Released, the window fills the left half at `0,60,640x640`. Dragged out of the half to the
     right edge near the top, held, the top-right quarter's preview shows; released, the window fills
     the quarter at `640,60,640x304`. Dragged out from the middle of its bar to (640, 164), it comes
     back at its own size with the middle of its bar under the pointer, at `320,180`, where it was.
-11. It drags the window to 5 px from the work area's left side and holds it: its side is pulled onto
+12. It drags the window to 5 px from the work area's left side and holds it: its side is pulled onto
     the work area's, and the guide shows down the side, read below the window and below the top bar.
-    Released, the window is at `1,180`, against the side. Dragged 4 px back to the right with Alt
-    held, it stays at `5,180`, where the pointer left it; then it is dragged back to `320,180`.
-12. It clicks the software window's minimise control: the desktop is plain where the window was, and
+    Released, the window is at `1,180`, against the side. Alt goes down, and once the compositor
+    reports it (`EQUANTICOS_MODIFIERS alt=down`), the window is dragged 4 px back to the right: it
+    stays at `5,180`, where the pointer left it. Alt comes up, and the window is dragged back to
+    `320,180`.
+13. It clicks the software window's minimise control: the desktop is plain where the window was, and
     the dock keeps its app's tile, the only one (`dock-minimised.ppm`). A click on the tile brings the
     window back where it was.
-13. It clicks the window's maximise control: the client redraws at 1280x640, and the screen is green
+14. It clicks the window's maximise control: the client redraws at 1280x640, and the screen is green
     from below the top bar and the window's own bar down to 14 px above the dock, out to its square
     corners, with its edge under it. At its right edge the pointer stays the arrow: a maximised
     window has no grips. A double-click on the window's bar restores it to 640x400 in its place.
-14. Restored and alone, the window is active: the test reads its corners cut, top and bottom, the
+15. Restored and alone, the window is active: the test reads its corners cut, top and bottom, the
     content inside the curve, e2's shadow beside and under it and none under the bar, all at the
     model's values, and holds its bottom-left corner, edge and shadow included, to a reference picture
     (`corner.ppm`).
-15. `boot-check` reads the compositor's session back from logind (`seat=seat0 vt=1 type=wayland
+16. `boot-check` reads the compositor's session back from logind (`seat=seat0 vt=1 type=wayland
     session-state=active`), checks that the session's user bus answers and that the top bar's clock
     is the system's time (`clock=system`), and reports what the clients received, `close=received`
     and `maximise=restored` (once the compositor has also shown the window restored), and the boot
@@ -449,8 +482,17 @@ quarter's size, so the step waiting for it back at `320,180,640x400` never ran.
 So do the magnetic edges. With the pull at 3 px instead of 8, no guide shows and the test stops after
 the drag to 5 px from the side. The first runs of the Alt step stopped too: the compositor saw Alt
 pressed and released after the whole drag, though forge sent it first. The keyboard and the tablet
-are two devices, and a compositor that reads input late takes each one's queued events in turn; forge
-now holds a step's keys 600 ms ahead of its drag and after it.
+are two devices, and a compositor that reads input late takes each one's queued events in turn. A
+600 ms lead held for a while and raced again when the test grew, so the test now waits for the
+compositor's own report that Alt is down before it drags.
+
+So do snap assist and the shared edge. With the pairing turned off, the step after the shared edge's
+drag stops with `(700,400) is #0d2139, expected #99d771`: the desktop, where the dma-buf window should
+have grown. With the card opening over a filled half, the step that snaps the software window again
+stops with `(320,400) is #29353c, expected #acf27f`: the card, over the dma-buf window. The first run
+stalled after the drag: each window is reported unsnapped, at its half, before it is reported resized,
+and the step waited for the wrong line. A later one stopped with the dma-buf window 650 wide: a size
+asked for while the probe was drawing the one before waited for the next event to be drawn.
 
 So does the dock. With the running dot drawn 1 px higher, the dock's step stops with `48 of 14112
 pixels differ from images/desktop/golden/dock.ppm (the first at 576,779: #606572 where the reference
@@ -476,6 +518,9 @@ tests it prints nothing:
 | `EQUANTICOS_WINDOW_UNSNAPPED app_id=<id> geometry=...` | a frame showing the window floating again is on the screen |
 | `EQUANTICOS_GUIDES x=<x\|none> y=<y\|none>` | a frame showing the guides of a dragged window's pulled sides is on the screen; each is the column or row the guide is drawn on |
 | `EQUANTICOS_SNAP_PREVIEW target=<target> geometry=<x>,<y>,<w>x<h>` | a frame showing a snap target's preview is on the screen; the geometry is the target's, the framed window's with its bar |
+| `EQUANTICOS_SNAP_ASSIST side=<left\|right> apps="<name>, <name>, ..."` | a frame showing the snap assist's card for that half, offering those windows, is on the screen |
+| `EQUANTICOS_SNAP_ASSIST closed` | a frame without the card is on the screen |
+| `EQUANTICOS_MODIFIERS alt=<down\|up> ctrl=<down\|up> shift=<down\|up> logo=<down\|up>` | the keyboard's modifiers changed; it is printed when the compositor reads the key, not at a vblank |
 | `EQUANTICOS_WINDOW_MINIMISED app_id=<id> geometry=...` | a frame without the minimised window is on the screen; the geometry is where it was, and comes back to |
 | `EQUANTICOS_WINDOW_UNMINIMISED app_id=<id> geometry=...` | a frame showing the window back from the dock is on the screen |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | a frame without the window is on the screen |

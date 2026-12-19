@@ -216,8 +216,34 @@ breiten Schein, auf dem äußersten Pixel der Seite selbst, quer über den Arbei
 Fenster und unter der oberen Leiste und dem Dock. Es ist eine Anziehung, wie die von KWin und
 COSMIC, statt eines Widerstands wie bei GNOME, der eine Seite nur aufhält, während sie über einen
 Rand hinausgeht; und keiner von ihnen zeichnet eine Hilfslinie. Bei gedrückter Alt-Taste wird das
-gezogene Fenster weder angezogen noch eingerastet. Der Einrast-Assistent und gemeinsame Ränder
-kommen als Nächstes.
+gezogene Fenster weder angezogen noch eingerastet.
+
+### Einrast-Assistent und gemeinsame Ränder
+
+Sobald ein an eine Hälfte gezogenes Fenster dort erscheint, bietet der Einrast-Assistent die anderen
+Fenster für die frei gebliebene Hälfte an, so wie Board 10 es zeichnet. Die freie Hälfte wird
+abgedunkelt, #0b1020 mit 35 %, und eine gläserne Karte in ihrer Mitte zeigt "Fill the other side",
+eine Pille pro anderem Fenster, das vorderste zuerst, mit dem Namen seiner App und der Farbe seiner
+Kachel im Dock, und "Not now". Loslassen auf einer Pille lässt dieses Fenster in der freien Hälfte
+einrasten und holt es nach vorn. Ein Name wird nach 320 px abgeschnitten, wie das Label des Docks,
+und die Karte bietet nur die vordersten Fenster an, die in die Hälfte passen, 14 im Arbeitsbereich.
+"Not now", Esc, ein Drücken irgendwo außerhalb der Karte, ein neues Ziehen oder eine neue
+Größenänderung, oder wenn das eingerastete Fenster seine Hälfte verlässt oder geschlossen wird: All
+das schließt sie. Ohne ein anderes Fenster, oder wenn schon ein Fenster in der anderen Hälfte oder
+einem ihrer Viertel eingerastet ist, öffnet sich keine Karte. Windows bietet die freie Seite genauso
+an, und der Tiling Assistant von Ubuntu öffnet dort einen App-Umschalter; GNOME, KWin und COSMIC
+bieten nichts an. Ein Viertel lässt ein L aus drei Vierteln frei, nicht ein einziges Rechteck,
+deshalb öffnet nur eine Hälfte die Karte.
+
+Eine Seite, die sich zwei Fenster teilen, ändert die Größe beider. Wird eine Seite eines Fensters
+gezogen und trifft die gegenüberliegende Seite eines anderen Fensters auf sie, bis auf 2 px (die
+1 px breiten Ränder der Rahmen) auf mehr als 40 px Länge, folgt die andere Seite der gezogenen, und
+die Linie hält dort an, wo eines der beiden Fenster seine kleinste Größe erreicht, so wie Mutters
+Tile-Match und die Tiles von KWin es halten. Das gilt für zwei beliebige Fenster, deren Seiten
+aufeinandertreffen, nicht nur für eingerastete: Die magnetischen Ränder richten Fenster aneinander
+aus, und ein gemeinsamer Rand ist das, wofür man sie ausrichtet. Beide Fenster schweben danach frei
+in ihren neuen Größen, wie es ein eingerastetes Fenster nach einer Größenänderung tut; Mutter, KWin
+und Windows halten das Paar im neuen Verhältnis gekachelt.
 
 ## Die obere Leiste
 
@@ -316,7 +342,8 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
    - `probe-client`, in Rust, ein 640x400-Fenster in eQuantic-Grün (`#80b85c`) in einem wl_shm-Puffer;
    - `probe-dmabuf`, in C, ein 480x300-Fenster in eQuantic-Limette (`#acf27f`) in einem Dumb-Buffer, den
      er auf dem Display-Gerät allokiert und über linux-dmabuf übergibt, sodass der dma-buf-Weg auch in
-     QEMU bewiesen wird;
+     QEMU bewiesen wird. Er zeichnet bei jeder Größe, um die der Compositor bittet, einen neuen Puffer
+     (`EQUANTICOS_DMABUF_RESIZED size=<w>x<h>`);
    - `probe-gl`, in C, ein 320x200-Fenster, mit OpenGL ES über EGL in eQuantic-Blau (`#1f6fd1`)
      geleert, das auf einen Klick wartet.
 3. Der Compositor meldet jedes Fenster mit der Art Puffer, die er erhalten hat, und `decoration=server`,
@@ -342,14 +369,24 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
    dort, wo es war.
 7. Es bewegt den Zeiger auf das GL-Fenster, prüft dort den weißen Pfeil und klickt. Der Klick muss den
    GL-Client erreichen, der ausgibt, wo er in seinem Fenster gelandet ist, und sich beendet.
-8. Es klickt auf die Schließen-Schaltfläche des dma-buf-Fensters. Der Client erhält das Schließen und
-   beendet sich, und wo das dma-buf-Fenster war, zeigt sich das Software-Fenster.
-9. Es lässt den Zeiger knapp außerhalb der rechten Seite des Software-Fensters ruhen: Die Seite
-   leuchtet in accent-300 auf, und der Zeiger ist ↔. Es zieht die Seite 100 px hinaus, und das Fenster
-   ist 740x400, seine linke Seite dort, wo sie war, dann zurück; dann die obere linke Ecke um
-   (-50, -30), und das Fenster ist 690x430 bei 270,150, seine rechte und seine untere Seite dort, wo sie
-   waren, dann zurück.
-10. Es zieht das Software-Fenster an seiner Leiste an den linken Rand und hält die Taste dort
+8. Es zieht das dma-buf-Fenster an den linken Rand, liest die Vorschau und lässt los: Das Fenster
+   füllt die linke Hälfte, die rechte Hälfte wird abgedunkelt, und die Karte des Einrast-Assistenten
+   bietet `Software Probe` an, gegen ein Referenzbild gehalten (`snap-assist.ppm`). Esc schließt die
+   Karte. Erneut eingerastet, öffnet das Fenster sie erneut, und ein Klick auf die Pille füllt die
+   rechte Hälfte mit dem Software-Fenster. Herausgezogen und zurück an den rechten Rand gezogen,
+   rastet das Software-Fenster dort erneut ein, ohne Karte, da die linke Hälfte belegt ist. Der Test
+   zieht die linke Seite des Software-Fensters, auf die die rechte Seite des dma-buf-Fensters bei
+   x=640 trifft, 100 px nach rechts: Das dma-buf-Fenster wächst mit ihr auf eine Breite von 740,
+   gelesen jenseits von x=640 unter dem Schatten des Software-Fensters. Dann geht die Seite zurück.
+9. Es klickt auf die Schließen-Schaltfläche des dma-buf-Fensters. Der Client erhält das Schließen und
+   beendet sich. Das Software-Fenster wird an seiner unteren Seite und seiner Leiste auf 640x400 bei
+   `320,180` zurückgebracht.
+10. Es lässt den Zeiger knapp außerhalb der rechten Seite des Software-Fensters ruhen: Die Seite
+    leuchtet in accent-300 auf, und der Zeiger ist ↔. Es zieht die Seite 100 px hinaus, und das
+    Fenster ist 740x400, seine linke Seite dort, wo sie war, dann zurück; dann die obere linke Ecke
+    um (-50, -30), und das Fenster ist 690x430 bei 270,150, seine rechte und seine untere Seite dort,
+    wo sie waren, dann zurück.
+11. Es zieht das Software-Fenster an seiner Leiste an den linken Rand und hält die Taste dort
     gedrückt: Nach 150 ms erscheint die Vorschau der linken Hälfte, und der Test liest ihren Rand,
     ihre Füllung und die andere Hälfte einfarbig. Losgelassen füllt das Fenster die linke Hälfte bei
     `0,60,640x640`. Zieht es das Fenster aus der Hälfte an den rechten Rand nahe dem oberen Ende und
@@ -357,25 +394,26 @@ zurück ([Tests](Testing-de#den-bildschirm-prüfen)):
     das Viertel bei `640,60,640x304`. Von der Mitte seiner Leiste aus nach (640, 164) herausgezogen,
     kommt es in seiner eigenen Größe zurück, die Mitte seiner Leiste unter dem Zeiger, bei `320,180`,
     wo es war.
-11. Es zieht das Fenster bis auf 5 px an die linke Seite des Arbeitsbereichs heran und hält es dort:
+12. Es zieht das Fenster bis auf 5 px an die linke Seite des Arbeitsbereichs heran und hält es dort:
     Seine Seite wird an die des Arbeitsbereichs angezogen, und die Hilfslinie erscheint entlang der
     Seite, wo der Test sie unterhalb des Fensters und unterhalb der oberen Leiste liest. Losgelassen
-    liegt das Fenster bei `1,180`, an der Seite. Bei gedrückter Alt-Taste 4 px zurück nach rechts
-    gezogen, bleibt es bei `5,180`, wo der Zeiger es gelassen hat; dann wird es zurück nach
-    `320,180` gezogen.
-12. Es klickt auf die Minimieren-Schaltfläche des Software-Fensters: Der Desktop ist dort, wo das
+    liegt das Fenster bei `1,180`, an der Seite. Alt wird gedrückt, und sobald der Compositor es
+    meldet (`EQUANTICOS_MODIFIERS alt=down`), wird das Fenster 4 px zurück nach rechts gezogen: Es
+    bleibt bei `5,180`, wo der Zeiger es gelassen hat. Alt wird losgelassen, und das Fenster wird
+    zurück nach `320,180` gezogen.
+13. Es klickt auf die Minimieren-Schaltfläche des Software-Fensters: Der Desktop ist dort, wo das
     Fenster war, einfarbig, und das Dock behält die Kachel seiner App, die einzige
     (`dock-minimised.ppm`). Ein Klick auf die Kachel holt das Fenster an seinen Platz zurück.
-13. Es klickt auf die Maximieren-Schaltfläche des Fensters: Der Client zeichnet sich in 1280x640 neu,
+14. Es klickt auf die Maximieren-Schaltfläche des Fensters: Der Client zeichnet sich in 1280x640 neu,
     und der Bildschirm ist von unterhalb der oberen Leiste und der eigenen Leiste des Fensters bis 14 px
     über dem Dock grün, bis in seine ungerundeten Ecken, mit seinem Rand darunter. An seinem rechten
     Rand bleibt der Zeiger der Pfeil: Ein maximiertes Fenster hat keine Griffe. Ein Doppelklick auf die
     Leiste des Fensters stellt es in 640x400 an seinem Platz wieder her.
-14. Wiederhergestellt und allein ist das Fenster aktiv: Der Test findet seine Ecken oben und unten
+15. Wiederhergestellt und allein ist das Fenster aktiv: Der Test findet seine Ecken oben und unten
     zugeschnitten, den Inhalt innerhalb der Kurve, den Schatten e2 neben und unter ihm und keinen unter
     der Leiste, alles bei den Werten des Modells, und hält seine untere linke Ecke, Rand und Schatten
     eingeschlossen, gegen ein Referenzbild (`corner.ppm`).
-15. `boot-check` liest die Sitzung des Compositors von logind zurück
+16. `boot-check` liest die Sitzung des Compositors von logind zurück
     (`seat=seat0 vt=1 type=wayland session-state=active`), prüft, dass der Benutzerbus der Sitzung
     antwortet und dass die Uhr der oberen Leiste die Zeit des Systems zeigt (`clock=system`), und
     meldet, was die Clients erhalten haben, `close=received` und `maximise=restored`
@@ -500,8 +538,20 @@ Ebenso die magnetischen Ränder. Mit der Anziehung bei 3 px statt 8 erscheint ke
 der Test bricht nach dem Ziehen bis auf 5 px an die Seite ab. Die ersten Läufe des Alt-Schritts
 brachen ebenfalls ab: Der Compositor sah Alt erst nach dem ganzen Ziehen gedrückt und losgelassen,
 obwohl forge es zuerst schickte. Tastatur und Tablet sind zwei Geräte, und ein Compositor, der
-Eingaben verspätet liest, nimmt die wartenden Ereignisse des einen und dann die des anderen; forge
-hält die Tasten eines Schritts jetzt schon 600 ms vor seinem Ziehen gedrückt und noch 600 ms danach.
+Eingaben verspätet liest, nimmt die wartenden Ereignisse des einen und dann die des anderen. Ein
+Vorlauf von 600 ms hielt eine Weile und verlor das Rennen wieder, als der Test wuchs, deshalb wartet
+der Test jetzt auf die eigene Meldung des Compositors, dass Alt gedrückt ist, bevor er zieht.
+
+Ebenso der Einrast-Assistent und der gemeinsame Rand. Mit abgeschalteter Paarbildung bricht der
+Schritt nach dem Ziehen des gemeinsamen Rands ab, mit `(700,400) is #0d2139, expected #99d771`: der
+Desktop, wo das dma-buf-Fenster hätte wachsen sollen. Öffnet sich die Karte über einer belegten
+Hälfte, bricht der Schritt, der das Software-Fenster erneut einrasten lässt, ab, mit
+`(320,400) is #29353c, expected #acf27f`: die Karte, über dem dma-buf-Fenster. Der erste Lauf blieb
+nach dem Ziehen hängen: Jedes Fenster wird an seiner Hälfte als nicht mehr eingerastet gemeldet,
+bevor es als in der Größe geändert gemeldet wird, und der Schritt wartete auf die falsche Zeile. Ein
+späterer brach mit dem dma-buf-Fenster bei einer Breite von 650 ab: Eine Größe, um die gebeten
+wurde, während der Probe-Client die vorige zeichnete, wartete mit dem Zeichnen auf das nächste
+Ereignis.
 
 Ebenso das Dock. Wird der Punkt für laufende Apps 1 px höher gezeichnet, bricht der Schritt des Docks
 ab, mit
@@ -528,6 +578,9 @@ prüft; außerhalb von Tests gibt er nichts aus:
 | `EQUANTICOS_WINDOW_UNSNAPPED app_id=<id> geometry=...` | ein Bild mit dem Fenster, wieder frei schwebend, ist auf dem Bildschirm |
 | `EQUANTICOS_GUIDES x=<x\|none> y=<y\|none>` | ein Bild mit den Hilfslinien der angezogenen Seiten eines gezogenen Fensters ist auf dem Bildschirm; jeder Wert ist die Spalte oder Zeile, auf der die Hilfslinie gezeichnet wird |
 | `EQUANTICOS_SNAP_PREVIEW target=<target> geometry=<x>,<y>,<w>x<h>` | ein Bild mit der Vorschau eines Einrastziels ist auf dem Bildschirm; die Geometrie ist die des Ziels, die des gerahmten Fensters mit seiner Leiste |
+| `EQUANTICOS_SNAP_ASSIST side=<left\|right> apps="<name>, <name>, ..."` | ein Bild mit der Karte des Einrast-Assistenten für diese Hälfte, die diese Fenster anbietet, ist auf dem Bildschirm |
+| `EQUANTICOS_SNAP_ASSIST closed` | ein Bild ohne die Karte ist auf dem Bildschirm |
+| `EQUANTICOS_MODIFIERS alt=<down\|up> ctrl=<down\|up> shift=<down\|up> logo=<down\|up>` | die Modifikatortasten der Tastatur haben sich geändert; die Zeile wird ausgegeben, wenn der Compositor die Taste liest, nicht bei einem Vblank |
 | `EQUANTICOS_WINDOW_MINIMISED app_id=<id> geometry=...` | ein Bild ohne das minimierte Fenster ist auf dem Bildschirm; die Geometrie ist, wo es war und wohin es zurückkehrt |
 | `EQUANTICOS_WINDOW_UNMINIMISED app_id=<id> geometry=...` | ein Bild mit dem Fenster, aus dem Dock zurück, ist auf dem Bildschirm |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | ein Bild ohne das Fenster ist auf dem Bildschirm |

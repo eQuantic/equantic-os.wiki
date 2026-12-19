@@ -209,8 +209,32 @@ el arrastre: 1 px de accent-300 con un resplandor de 6 px, sobre el propio píxe
 lado, de un extremo a otro del área de trabajo, por encima de todas las ventanas y por debajo de la
 barra superior y del dock. Es una atracción, como las de KWin y COSMIC, y no una resistencia como la
 de GNOME, que solo detiene un lado en el momento en que sobrepasa un borde; y ninguno de ellos
-dibuja una guía. Con Alt pulsado, la ventana arrastrada ni se ve atraída ni se acopla. El snap
-assist y los bordes compartidos vienen después.
+dibuja una guía. Con Alt pulsado, la ventana arrastrada ni se ve atraída ni se acopla.
+
+### Snap assist y bordes compartidos
+
+Una vez que una ventana arrastrada a una mitad se ve allí, el snap assist ofrece las demás ventanas
+para la mitad que ha quedado libre, como lo dibuja el board 10. La mitad libre se oscurece, #0b1020
+al 35 %, y una tarjeta de cristal en su centro muestra "Fill the other side", una píldora por cada
+otra ventana, la de delante primero, con el nombre de su aplicación y el color de su mosaico en el
+dock, y "Not now". Soltar sobre una píldora acopla esa ventana a la mitad libre y la pasa al frente.
+Un nombre se corta pasados 320 px, como la etiqueta del dock, y la tarjeta ofrece solo las ventanas
+de delante que caben en la mitad, 14 en el área de trabajo. "Not now", Escape, pulsar en cualquier
+lugar fuera de la tarjeta, un nuevo arrastre o redimensionado, o que la ventana acoplada salga de su
+mitad o se cierre: cualquiera de ellos la cierra. Sin otra ventana, o con una ventana ya acoplada a
+la otra mitad o a uno de sus cuartos, no se abre ninguna tarjeta. Windows ofrece el lado libre de la
+misma manera, y el Tiling Assistant de Ubuntu abre allí un selector de aplicaciones; GNOME, KWin y
+COSMIC no ofrecen nada. Un cuarto deja libre una L de tres cuartos, no un solo rectángulo, así que
+solo una mitad abre la tarjeta.
+
+Un lado que comparten dos ventanas redimensiona ambas. Cuando se arrastra un lado de una ventana y
+el lado opuesto de otra ventana coincide con él, a menos de 2 px (los bordes de 1 px de los marcos)
+a lo largo de más de 40 px, el otro lado sigue al arrastrado, y la línea se detiene donde cualquiera
+de las dos ventanas llega a su tamaño mínimo, como lo mantienen el tile match de Mutter y los tiles
+de KWin. Vale para cualquier par de ventanas cuyos lados coinciden, no solo para las acopladas: los
+bordes magnéticos alinean las ventanas, y un borde compartido es para lo que sirve alinearlas.
+Después, ambas ventanas quedan flotando con sus nuevos tamaños, como una ventana acoplada que se
+redimensiona; Mutter, KWin y Windows mantienen la pareja acoplada en la nueva proporción.
 
 ## La barra superior
 
@@ -310,7 +334,8 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
    - `probe-client`, en Rust, una ventana de 640x400 en verde eQuantic (`#80b85c`) en un buffer wl_shm;
    - `probe-dmabuf`, en C, una ventana de 480x300 en lima eQuantic (`#acf27f`) en un dumb buffer que
      reserva en el dispositivo de pantalla y entrega mediante linux-dmabuf, de modo que el camino
-     dma-buf también se demuestra en QEMU;
+     dma-buf también se demuestra en QEMU. Dibuja un buffer nuevo a cada tamaño que le pide el
+     compositor (`EQUANTICOS_DMABUF_RESIZED size=<w>x<h>`);
    - `probe-gl`, en C, una ventana de 320x200 borrada a azul eQuantic (`#1f6fd1`) con OpenGL ES
      mediante EGL, que espera un clic.
 3. El compositor informa de cada ventana con el tipo de buffer que recibió y `decoration=server`, y la
@@ -336,38 +361,50 @@ compositor como lo haría una persona, y lee cada resultado de vuelta desde la p
    estaba.
 7. Mueve el puntero sobre la ventana GL, comprueba allí la flecha blanca y hace clic. El clic debe
    llegar al cliente GL, que imprime dónde cayó en su ventana y termina.
-8. Hace clic en el control de cerrar de la ventana dma-buf. El cliente recibe el cierre y termina, y la
-   ventana de software se ve donde estaba la dma-buf.
-9. Deja el puntero justo fuera del lado derecho de la ventana de software: el lado se ilumina en
-   accent-300 y el puntero es ↔. Arrastra el lado 100 px hacia fuera, y la ventana mide 740x400 con su
-   lado izquierdo donde estaba, y luego de vuelta; después, la esquina superior izquierda en (-50, -30),
-   y la ventana mide 690x430 en 270,150, con sus lados derecho e inferior donde estaban, y luego de
-   vuelta.
-10. Arrastra la ventana de software por su barra hasta el borde izquierdo y mantiene el botón pulsado
+8. Arrastra la ventana dma-buf hasta el borde izquierdo, lee la vista previa y suelta: la ventana
+   ocupa la mitad izquierda, la mitad derecha se oscurece, y la tarjeta del snap assist ofrece
+   `Software Probe`, comparada con una imagen de referencia (`snap-assist.ppm`). Escape cierra la
+   tarjeta. Acoplada de nuevo, la ventana la vuelve a abrir, y un clic en la píldora ocupa la mitad
+   derecha con la ventana de software. Arrastrada hacia fuera y de vuelta al borde derecho, la
+   ventana de software se acopla allí de nuevo sin tarjeta, ya que la mitad izquierda está ocupada.
+   La prueba arrastra el lado izquierdo de la ventana de software, con el que coincide el lado
+   derecho de la ventana dma-buf en x=640, 100 px hacia la derecha: la ventana dma-buf crece con él
+   hasta 740 de ancho, lo que se lee más allá de x=640 bajo la sombra de la ventana de software.
+   Después, el lado vuelve.
+9. Hace clic en el control de cerrar de la ventana dma-buf. El cliente recibe el cierre y termina. La
+   ventana de software vuelve a 640x400 en `320,180` mediante su lado inferior y su barra.
+10. Deja el puntero justo fuera del lado derecho de la ventana de software: el lado se ilumina en
+    accent-300 y el puntero es ↔. Arrastra el lado 100 px hacia fuera, y la ventana mide 740x400 con
+    su lado izquierdo donde estaba, y luego de vuelta; después, la esquina superior izquierda en
+    (-50, -30), y la ventana mide 690x430 en 270,150, con sus lados derecho e inferior donde estaban,
+    y luego de vuelta.
+11. Arrastra la ventana de software por su barra hasta el borde izquierdo y mantiene el botón pulsado
     allí: pasados 150 ms aparece la vista previa de la mitad izquierda, y la prueba lee su borde, su
     relleno y la otra mitad lisa. Al soltar, la ventana ocupa la mitad izquierda en `0,60,640x640`.
     Cuando la arrastra fuera de la mitad hasta el borde derecho cerca de la parte superior y la
     mantiene allí, aparece la vista previa del cuarto superior derecho; al soltar, la ventana ocupa el
     cuarto en `640,60,640x304`. Arrastrada hacia fuera desde el centro de su barra hasta (640, 164),
     vuelve con su propio tamaño y el centro de su barra bajo el puntero, en `320,180`, donde estaba.
-11. Arrastra la ventana hasta 5 px del lado izquierdo del área de trabajo y la mantiene allí: su
+12. Arrastra la ventana hasta 5 px del lado izquierdo del área de trabajo y la mantiene allí: su
     lado se ve atraído hacia el del área de trabajo, y la guía aparece a lo largo del lado, donde la
     prueba la lee por debajo de la ventana y por debajo de la barra superior. Al soltar, la ventana
-    queda en `1,180`, pegada al lado. Arrastrada 4 px de vuelta hacia la derecha con Alt pulsado, se
-    queda en `5,180`, donde la dejó el puntero; luego se arrastra de vuelta a `320,180`.
-12. Hace clic en el control de minimizar de la ventana de software: el escritorio queda liso donde
+    queda en `1,180`, pegada al lado. Se pulsa Alt y, una vez que el compositor lo informa
+    (`EQUANTICOS_MODIFIERS alt=down`), la ventana se arrastra 4 px de vuelta hacia la derecha: se
+    queda en `5,180`, donde la dejó el puntero. Se suelta Alt, y la ventana se arrastra de vuelta a
+    `320,180`.
+13. Hace clic en el control de minimizar de la ventana de software: el escritorio queda liso donde
     estaba la ventana, y el dock conserva el mosaico de su aplicación, el único (`dock-minimised.ppm`).
     Un clic en el mosaico devuelve la ventana a donde estaba.
-13. Hace clic en el control de maximizar de la ventana: el cliente vuelve a dibujar a 1280x640, y la
+14. Hace clic en el control de maximizar de la ventana: el cliente vuelve a dibujar a 1280x640, y la
     pantalla es verde desde debajo de la barra superior y la barra propia de la ventana hasta 14 px por
     encima del dock, hasta sus esquinas rectas, con su borde debajo. En su borde derecho el puntero
     sigue siendo la flecha: una ventana maximizada no tiene asas. Un doble clic en la barra de la
     ventana la restaura a 640x400 en su lugar.
-14. Restaurada y sola, la ventana está activa: la prueba lee sus esquinas recortadas, arriba y abajo,
+15. Restaurada y sola, la ventana está activa: la prueba lee sus esquinas recortadas, arriba y abajo,
     el contenido dentro de la curva, la sombra de e2 a su lado y debajo de ella y ninguna bajo la
     barra, todo con los valores del modelo, y compara su esquina inferior izquierda, con el borde y la
     sombra, con una imagen de referencia (`corner.ppm`).
-15. `boot-check` lee la sesión del compositor de vuelta desde logind (`seat=seat0 vt=1 type=wayland
+16. `boot-check` lee la sesión del compositor de vuelta desde logind (`seat=seat0 vt=1 type=wayland
     session-state=active`), comprueba que el bus de usuario de la sesión responde y que el reloj de la
     barra superior marca la hora del sistema (`clock=system`), e informa de lo que recibieron los
     clientes, `close=received` y `maximise=restored` (una vez que el compositor también mostró la
@@ -492,8 +529,19 @@ Y también los bordes magnéticos. Con la atracción a 3 px en lugar de 8, no ap
 prueba se detiene tras el arrastre a 5 px del lado. Las primeras ejecuciones del paso de Alt también
 se detuvieron: el compositor veía Alt pulsado y soltado después de todo el arrastre, aunque forge lo
 enviaba primero. El teclado y la tableta son dos dispositivos, y un compositor que lee la entrada
-con retraso toma por turnos los eventos en cola de uno y de otro; ahora forge mantiene las teclas de
-un paso pulsadas desde 600 ms antes de su arrastre hasta 600 ms después.
+con retraso toma por turnos los eventos en cola de uno y de otro. Una ventaja de 600 ms aguantó un
+tiempo y volvió a perder la carrera cuando la prueba creció, así que ahora la prueba espera el propio
+aviso del compositor de que Alt está pulsado antes de arrastrar.
+
+Y también el snap assist y el borde compartido. Con el emparejamiento desactivado, el paso posterior
+al arrastre del borde compartido se detiene con `(700,400) is #0d2139, expected #99d771`: el
+escritorio, donde la ventana dma-buf debería haber crecido. Con la tarjeta abriéndose sobre una
+mitad ocupada, el paso que vuelve a acoplar la ventana de software se detiene con
+`(320,400) is #29353c, expected #acf27f`: la tarjeta, sobre la ventana dma-buf. La primera ejecución
+se atascó después del arrastre: cada ventana se informa como desacoplada, en su mitad, antes de
+informarse como redimensionada, y el paso esperaba la línea equivocada. Una posterior se detuvo con
+la ventana dma-buf de 650 de ancho: un tamaño pedido mientras el probe dibujaba el anterior esperaba
+al siguiente evento para dibujarse.
 
 Y también el dock. Con el punto de ejecución dibujado 1 px más arriba, el paso del dock se detiene con
 `48 of 14112 pixels differ from images/desktop/golden/dock.ppm (the first at 576,779: #606572 where the reference has #232838)`.
@@ -519,6 +567,9 @@ comprueba; fuera de las pruebas no imprime nada:
 | `EQUANTICOS_WINDOW_UNSNAPPED app_id=<id> geometry=...` | un frame que muestra la ventana flotante de nuevo está en la pantalla |
 | `EQUANTICOS_GUIDES x=<x\|none> y=<y\|none>` | un frame que muestra las guías de los lados atraídos de una ventana arrastrada está en la pantalla; cada valor es la columna o la fila en la que se dibuja la guía |
 | `EQUANTICOS_SNAP_PREVIEW target=<target> geometry=<x>,<y>,<w>x<h>` | un frame que muestra la vista previa de un objetivo de snapping está en la pantalla; la geometría es la del objetivo, la de la ventana con marco con su barra |
+| `EQUANTICOS_SNAP_ASSIST side=<left\|right> apps="<name>, <name>, ..."` | un frame que muestra la tarjeta del snap assist para esa mitad, que ofrece esas ventanas, está en la pantalla |
+| `EQUANTICOS_SNAP_ASSIST closed` | un frame sin la tarjeta está en la pantalla |
+| `EQUANTICOS_MODIFIERS alt=<down\|up> ctrl=<down\|up> shift=<down\|up> logo=<down\|up>` | los modificadores del teclado cambiaron; se imprime cuando el compositor lee la tecla, no en un vblank |
 | `EQUANTICOS_WINDOW_MINIMISED app_id=<id> geometry=...` | un frame sin la ventana minimizada está en la pantalla; la geometría es donde estaba, y adonde vuelve |
 | `EQUANTICOS_WINDOW_UNMINIMISED app_id=<id> geometry=...` | un frame que muestra la ventana de vuelta del dock está en la pantalla |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | un frame sin la ventana está en la pantalla |

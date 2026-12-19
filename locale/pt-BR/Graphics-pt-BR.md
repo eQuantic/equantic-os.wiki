@@ -204,7 +204,31 @@ dois lados de uma janela. A linha que um lado tomou aparece como uma guia enquan
 ponta da área útil, acima de todas as janelas e abaixo da barra superior e do dock. É uma atração,
 como as do KWin e do COSMIC, e não uma resistência como a do GNOME, que só detém um lado no momento
 em que ele ultrapassa uma borda; e nenhum deles desenha uma guia. Com o Alt pressionado, a janela
-arrastada não é puxada nem encaixada. O snap assist e as bordas compartilhadas vêm a seguir.
+arrastada não é puxada nem encaixada.
+
+### Snap assist e bordas compartilhadas
+
+Quando uma janela arrastada até uma metade aparece ali, o snap assist oferece as outras janelas para
+a metade que ficou livre, como o board 10 o desenha. A metade livre escurece, #0b1020 a 35 %, e um
+cartão de vidro no meio dela lista "Fill the other side", uma pílula por outra janela, a da frente
+primeiro, com o nome do seu app e a cor do seu bloco no dock, e "Not now". Soltar o botão sobre uma
+pílula encaixa essa janela na metade livre e a traz para a frente. Um nome é cortado depois de
+320 px, como o rótulo do dock, e o cartão oferece só as janelas da frente que cabem na metade, 14 na
+área útil. "Not now", o Esc, pressionar o botão em qualquer lugar fora do cartão, um novo arrasto ou
+redimensionamento, ou a janela encaixada sair da sua metade ou ser fechada: qualquer um deles fecha
+o cartão. Sem outra janela, ou com uma janela já encaixada na outra metade ou em um dos seus
+quartos, nenhum cartão se abre. O Windows oferece o lado livre da mesma forma, e o Tiling Assistant
+do Ubuntu abre ali um seletor de apps; o GNOME, o KWin e o COSMIC não oferecem nada. Um quarto deixa
+livre um L de três quartos, não um único retângulo, então só uma metade abre o cartão.
+
+Um lado que duas janelas compartilham redimensiona as duas. Quando um lado de uma janela é arrastado
+e o lado oposto de outra janela o encontra, a até 2 px (as bordas de 1 px das molduras) ao longo de
+mais de 40 px, o outro lado acompanha o arrastado, e a linha para onde qualquer uma das duas janelas
+atinge o seu menor tamanho, como fazem o tile match do Mutter e os tiles do KWin. Isso vale para
+quaisquer duas janelas cujos lados se encontram, não só para as encaixadas: as bordas magnéticas
+alinham as janelas, e uma borda compartilhada é a razão de alinhá-las. Depois, as duas janelas
+flutuam nos seus novos tamanhos, como faz uma janela encaixada redimensionada; o Mutter, o KWin e o
+Windows mantêm o par encaixado na nova proporção.
 
 ## A barra superior
 
@@ -299,7 +323,8 @@ Depois conduz o compositor do jeito que uma pessoa faria, e lê cada resultado d
    - `probe-client`, em Rust, uma janela de 640x400 em verde eQuantic (`#80b85c`) em um buffer wl_shm;
    - `probe-dmabuf`, em C, uma janela de 480x300 em lima eQuantic (`#acf27f`) em um dumb buffer que ele
      aloca no dispositivo de vídeo e entrega pelo linux-dmabuf, então o caminho dma-buf também é provado
-     no QEMU;
+     no QEMU. Ele desenha um novo buffer em cada tamanho que o compositor pede
+     (`EQUANTICOS_DMABUF_RESIZED size=<w>x<h>`);
    - `probe-gl`, em C, uma janela de 320x200 limpa com azul eQuantic (`#1f6fd1`) com OpenGL ES pelo
      EGL, que espera por um clique.
 3. O compositor informa cada janela com o tipo de buffer que recebeu e `decoration=server`, e o teste
@@ -322,37 +347,48 @@ Depois conduz o compositor do jeito que uma pessoa faria, e lê cada resultado d
    informa o movimento, encontra a janela GL no seu novo lugar e a janela de baixo onde ela estava.
 7. Ele move o ponteiro para cima da janela GL, verifica a seta branca ali, e clica. O clique precisa
    chegar ao cliente GL, que imprime onde ele caiu na sua janela e sai.
-8. Ele clica no controle de fechar da janela dma-buf. O cliente recebe o pedido de fechar e sai, e a
-   janela de software aparece onde estava a dma-buf.
-9. Ele pousa o ponteiro logo fora do lado direito da janela de software: o lado se acende em
-   accent-300 e o ponteiro é ↔. Ele arrasta o lado 100 px para fora, e a janela fica com 740x400 com o
-   seu lado esquerdo onde estava, e depois de volta; depois o canto superior esquerdo por (-50, -30), e
-   a janela fica com 690x430 em 270,150, com os seus lados direito e inferior onde estavam, e depois de
-   volta.
-10. Ele arrasta a janela de software pela sua barra até a borda esquerda e mantém o botão pressionado
+8. Ele arrasta a janela dma-buf até a borda esquerda, lê a prévia e solta: a janela preenche a metade
+   esquerda, a metade direita escurece, e o cartão do snap assist oferece `Software Probe`, comparado
+   com uma imagem de referência (`snap-assist.ppm`). O Esc fecha o cartão. Encaixada de novo, a
+   janela o abre de novo, e um clique na pílula preenche a metade direita com a janela de software.
+   Arrastada para fora e de volta até a borda direita, a janela de software se encaixa ali de novo sem
+   cartão, já que a metade esquerda está ocupada. O teste arrasta o lado esquerdo da janela de
+   software, que o lado direito da janela dma-buf encontra em x=640, 100 px para a direita: a janela
+   dma-buf cresce com ele até 740 de largura, o que o teste lê depois de x=640, sob a sombra da janela
+   de software. Depois o lado volta.
+9. Ele clica no controle de fechar da janela dma-buf. O cliente recebe o pedido de fechar e sai. A
+   janela de software é trazida de volta a 640x400 em `320,180` pelo seu lado inferior e pela sua
+   barra.
+10. Ele pousa o ponteiro logo fora do lado direito da janela de software: o lado se acende em
+    accent-300 e o ponteiro é ↔. Ele arrasta o lado 100 px para fora, e a janela fica com 740x400
+    com o seu lado esquerdo onde estava, e depois de volta; depois o canto superior esquerdo por
+    (-50, -30), e a janela fica com 690x430 em 270,150, com os seus lados direito e inferior onde
+    estavam, e depois de volta.
+11. Ele arrasta a janela de software pela sua barra até a borda esquerda e mantém o botão pressionado
     ali: depois de 150 ms aparece a prévia da metade esquerda, e o teste lê a sua borda, o seu
     preenchimento e a outra metade lisa. Ao soltar, a janela preenche a metade esquerda em
     `0,60,640x640`. Quando ele a arrasta para fora da metade até a borda direita perto do topo e segura
     ali, aparece a prévia do quarto superior direito; ao soltar, a janela preenche o quarto em
     `640,60,640x304`. Arrastada para fora a partir do meio da sua barra até (640, 164), ela volta no
     seu próprio tamanho com o meio da sua barra sob o ponteiro, em `320,180`, onde estava.
-11. Ele arrasta a janela até 5 px do lado esquerdo da área útil e a segura ali: o seu lado é puxado
+12. Ele arrasta a janela até 5 px do lado esquerdo da área útil e a segura ali: o seu lado é puxado
     para o da área útil, e a guia aparece ao longo do lado, onde o teste a lê abaixo da janela e
-    abaixo da barra superior. Ao soltar, a janela fica em `1,180`, encostada no lado. Arrastada 4 px
-    de volta para a direita com o Alt pressionado, ela fica em `5,180`, onde o ponteiro a deixou;
-    depois é arrastada de volta para `320,180`.
-12. Ele clica no controle de minimizar da janela de software: o desktop fica liso onde a janela estava,
+    abaixo da barra superior. Ao soltar, a janela fica em `1,180`, encostada no lado. O Alt é
+    pressionado e, quando o compositor o informa (`EQUANTICOS_MODIFIERS alt=down`), a janela é
+    arrastada 4 px de volta para a direita: ela fica em `5,180`, onde o ponteiro a deixou. O Alt é
+    solto, e a janela é arrastada de volta para `320,180`.
+13. Ele clica no controle de minimizar da janela de software: o desktop fica liso onde a janela estava,
     e o dock mantém o bloco do seu app, o único (`dock-minimised.ppm`). Um clique no bloco traz a
     janela de volta para onde estava.
-13. Ele clica no controle de maximizar da janela: o cliente redesenha em 1280x640, e a tela fica verde
+14. Ele clica no controle de maximizar da janela: o cliente redesenha em 1280x640, e a tela fica verde
     de baixo da barra superior e da barra da própria janela até 14 px acima do dock, até os seus cantos
     retos, com a sua borda embaixo. Na sua borda direita, o ponteiro continua sendo a seta: uma janela
     maximizada não tem alças. Um clique duplo na barra da janela a restaura para 640x400 no seu lugar.
-14. Restaurada e sozinha, a janela está ativa: o teste lê os seus cantos cortados, em cima e embaixo,
+15. Restaurada e sozinha, a janela está ativa: o teste lê os seus cantos cortados, em cima e embaixo,
     o conteúdo dentro da curva, a sombra de e2 ao lado e abaixo dela e nenhuma sombra sob a barra,
     tudo nos valores do modelo, e compara o seu canto inferior esquerdo, com a borda e a sombra, com
     uma imagem de referência (`corner.ppm`).
-15. O `boot-check` lê a sessão do compositor de volta a partir do logind (`seat=seat0 vt=1 type=wayland
+16. O `boot-check` lê a sessão do compositor de volta a partir do logind (`seat=seat0 vt=1 type=wayland
     session-state=active`), verifica que o barramento de usuário da sessão responde e que o relógio da
     barra superior mostra a hora do sistema (`clock=system`), e informa o que os clientes receberam,
     `close=received` e `maximise=restored` (depois que o compositor também mostrou a janela
@@ -474,8 +510,18 @@ As bordas magnéticas também. Com a atração em 3 px em vez de 8, nenhuma guia
 depois do arrasto até 5 px do lado. As primeiras execuções do passo do Alt também pararam: o
 compositor via o Alt pressionado e solto depois do arrasto inteiro, embora o forge o tivesse enviado
 antes. O teclado e o tablet são dois dispositivos, e um compositor que lê a entrada com atraso
-processa os eventos enfileirados de um dispositivo e depois os do outro; agora o forge segura as
-teclas de um passo por 600 ms antes do seu arrasto e por 600 ms depois dele.
+processa os eventos enfileirados de um dispositivo e depois os do outro. Uma antecedência de 600 ms
+funcionou por um tempo e voltou a perder a corrida quando o teste cresceu, então agora o teste
+espera o próprio compositor informar que o Alt está pressionado antes de arrastar.
+
+O snap assist e a borda compartilhada também. Com o pareamento desligado, o passo depois do arrasto
+da borda compartilhada para com `(700,400) is #0d2139, expected #99d771`: o desktop, onde a janela
+dma-buf deveria ter crescido. Com o cartão se abrindo sobre uma metade ocupada, o passo que encaixa
+de novo a janela de software para com `(320,400) is #29353c, expected #acf27f`: o cartão, sobre a
+janela dma-buf. A primeira execução empacou depois do arrasto: cada janela é informada como
+desencaixada, na sua metade, antes de ser informada como redimensionada, e o passo esperava a linha
+errada. Uma execução posterior parou com a janela dma-buf com 650 de largura: um tamanho pedido
+enquanto o probe desenhava o anterior esperava o próximo evento para ser desenhado.
 
 O dock também. Com o ponto de execução desenhado 1 px mais alto, o passo do dock para com
 `48 of 14112 pixels differ from images/desktop/golden/dock.ppm (the first at 576,779: #606572 where the reference has #232838)`.
@@ -501,6 +547,9 @@ verifica; fora dos testes, não imprime nada:
 | `EQUANTICOS_WINDOW_UNSNAPPED app_id=<id> geometry=...` | um quadro que mostra a janela flutuando de novo está na tela |
 | `EQUANTICOS_GUIDES x=<x\|none> y=<y\|none>` | um quadro que mostra as guias dos lados puxados de uma janela arrastada está na tela; cada valor é a coluna ou a linha em que a guia é desenhada |
 | `EQUANTICOS_SNAP_PREVIEW target=<target> geometry=<x>,<y>,<w>x<h>` | um quadro que mostra a prévia de um alvo de snapping está na tela; a geometria é a do alvo, a da janela com moldura, com a sua barra |
+| `EQUANTICOS_SNAP_ASSIST side=<left\|right> apps="<name>, <name>, ..."` | um quadro que mostra o cartão do snap assist para essa metade, oferecendo essas janelas, está na tela |
+| `EQUANTICOS_SNAP_ASSIST closed` | um quadro sem o cartão está na tela |
+| `EQUANTICOS_MODIFIERS alt=<down\|up> ctrl=<down\|up> shift=<down\|up> logo=<down\|up>` | os modificadores do teclado mudaram; é impressa quando o compositor lê a tecla, não em um vblank |
 | `EQUANTICOS_WINDOW_MINIMISED app_id=<id> geometry=...` | um quadro sem a janela minimizada está na tela; a geometria é onde ela estava, e para onde volta |
 | `EQUANTICOS_WINDOW_UNMINIMISED app_id=<id> geometry=...` | um quadro que mostra a janela de volta do dock está na tela |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | um quadro sem a janela está na tela |

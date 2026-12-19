@@ -6,6 +6,19 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8i: snap assist and shared edges
+
+*December 19, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+After a window is snapped to a half, the snap assist dims the half left free and offers the other
+windows on a glass card, as the design canvas's board 10 draws it: a click on one fills that half
+with it, and "Not now", Escape or a press outside closes the card. A side two windows share resizes
+both, the line stopping where either reaches its smallest size. The dma-buf probe draws at each size
+the compositor asks for, so the desktop test puts two windows side by side from the card and drags
+their shared edge. Test steps now put keys down and let them go in separate steps (`keys_down`,
+`keys_up`), and the compositor reports the keyboard's modifiers, so the test waits for Alt to be seen
+before it drags. See [Graphics](Graphics#snap-assist-and-shared-edges).
+
 ## Milestone 8h: magnetic edges, and Alt to drag freely
 
 *December 19, 2026* · [`4e09aa3`](https://github.com/eQuantic/equantic-os/commit/4e09aa3)

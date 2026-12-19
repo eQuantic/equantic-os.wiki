@@ -212,7 +212,32 @@ côté lui-même, d'un bout à l'autre de la zone de travail, au-dessus de toute
 la barre supérieure et le dock. C'est une attraction, comme celles de KWin et de COSMIC, plutôt
 qu'une résistance comme celle de GNOME, qui n'arrête un côté qu'au moment où il dépasse un bord ; et
 aucun d'eux ne dessine de repère. Avec Alt maintenu, la fenêtre glissée n'est ni attirée ni ancrée.
-L'assistant d'ancrage (snap assist) et les bords partagés viennent ensuite.
+
+### Assistant d'ancrage et bords partagés
+
+Une fois qu'une fenêtre glissée sur une moitié s'y affiche, l'assistant d'ancrage (snap assist)
+propose les autres fenêtres pour la moitié restée libre, comme la planche 10 le dessine. La moitié
+libre s'assombrit, #0b1020 à 35 %, et une carte de verre en son milieu affiche « Fill the other
+side », une pastille par autre fenêtre, celle du premier plan d'abord, avec le nom de son
+application et la couleur de sa tuile dans le dock, et « Not now ». Relâcher sur une pastille ancre
+cette fenêtre sur la moitié libre et la fait passer devant. Un nom est coupé au-delà de 320 px,
+comme l'étiquette du dock, et la carte ne propose que les fenêtres du premier plan qui tiennent dans
+la moitié, 14 dans la zone de travail. « Not now », Échap, un appui n'importe où hors de la carte,
+un nouveau glissement ou redimensionnement, ou la fenêtre ancrée qui quitte sa moitié ou se ferme :
+chacun d'eux ferme la carte. Sans autre fenêtre, ou avec une fenêtre déjà ancrée sur l'autre moitié
+ou sur l'un de ses quarts, aucune carte ne s'ouvre. Windows propose le côté libre de la même façon,
+et le Tiling Assistant d'Ubuntu y ouvre un sélecteur d'applications ; GNOME, KWin et COSMIC ne
+proposent rien. Un quart laisse libre un L de trois quarts, pas un seul rectangle, donc seule une
+moitié ouvre la carte.
+
+Un côté que deux fenêtres partagent redimensionne les deux. Quand un côté d'une fenêtre est glissé
+et que le côté opposé d'une autre fenêtre le rejoint, à 2 px près (les bords de 1 px des cadres) sur
+plus de 40 px, l'autre côté suit celui qui est glissé, et la ligne s'arrête là où l'une ou l'autre
+fenêtre atteint sa taille minimale, comme le font le tile match de Mutter et les tiles de KWin. Cela
+vaut pour deux fenêtres quelconques dont les côtés se rejoignent, pas seulement pour des fenêtres
+ancrées : les bords magnétiques alignent les fenêtres, et un bord partagé est ce à quoi sert de les
+aligner. Les deux fenêtres flottent ensuite à leurs nouvelles tailles, comme le fait une fenêtre
+ancrée redimensionnée ; Mutter, KWin et Windows gardent la paire ancrée à la nouvelle proportion.
 
 ## La barre supérieure
 
@@ -312,7 +337,8 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
    - `probe-client`, en Rust, une fenêtre de 640x400 en vert eQuantic (`#80b85c`) dans un buffer wl_shm ;
    - `probe-dmabuf`, en C, une fenêtre de 480x300 en citron vert eQuantic (`#acf27f`) dans un dumb
      buffer qu'il alloue sur le périphérique d'affichage et remet via linux-dmabuf, de sorte que le
-     chemin dma-buf est prouvé dans QEMU aussi ;
+     chemin dma-buf est prouvé dans QEMU aussi. Il dessine un nouveau buffer à chaque taille que le
+     compositeur demande (`EQUANTICOS_DMABUF_RESIZED size=<w>x<h>`) ;
    - `probe-gl`, en C, une fenêtre de 320x200 effacée en bleu eQuantic (`#1f6fd1`) avec OpenGL ES via
      EGL, qui attend un clic.
 3. Le compositeur signale chaque fenêtre avec le type de buffer reçu et `decoration=server`, et le
@@ -338,14 +364,24 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
    elle était.
 7. Il déplace le pointeur sur la fenêtre GL, y vérifie la flèche blanche, et clique. Le clic doit
    atteindre le client GL, qui affiche où il est tombé dans sa fenêtre et se termine.
-8. Il clique sur le contrôle de fermeture de la fenêtre dma-buf. Le client reçoit la fermeture et se
-   termine, et la fenêtre logicielle apparaît là où était celle en dma-buf.
-9. Il pose le pointeur juste hors du côté droit de la fenêtre logicielle : le côté s'allume en
-   accent-300 et le pointeur est ↔. Il fait glisser le côté de 100 px vers l'extérieur, et la fenêtre
-   fait 740x400 avec son côté gauche là où il était, puis le ramène ; puis le coin supérieur gauche de
-   (-50, -30), et la fenêtre fait 690x430 en 270,150, ses côtés droit et bas là où ils étaient, puis le
-   ramène.
-10. Il fait glisser la fenêtre logicielle par sa barre jusqu'au bord gauche et y garde le bouton
+8. Il fait glisser la fenêtre dma-buf jusqu'au bord gauche, lit l'aperçu et relâche : la fenêtre
+   remplit la moitié gauche, la moitié droite s'assombrit, et la carte de l'assistant d'ancrage
+   propose `Software Probe`, comparée à une image de référence (`snap-assist.ppm`). Échap ferme la
+   carte. Ancrée de nouveau, la fenêtre l'ouvre de nouveau, et un clic sur la pastille remplit la
+   moitié droite avec la fenêtre logicielle. Ressortie par glissement puis ramenée au bord droit, la
+   fenêtre logicielle s'y ancre de nouveau sans carte, puisque la moitié gauche est occupée. Le test
+   fait glisser le côté gauche de la fenêtre logicielle, que le côté droit de la fenêtre dma-buf
+   rejoint en x=640, de 100 px vers la droite : la fenêtre dma-buf s'élargit avec lui jusqu'à 740 de
+   large, ce que le test lit au-delà de x=640 sous l'ombre de la fenêtre logicielle. Puis le côté
+   revient.
+9. Il clique sur le contrôle de fermeture de la fenêtre dma-buf. Le client reçoit la fermeture et se
+   termine. La fenêtre logicielle est ramenée à 640x400 en `320,180` par son côté bas et sa barre.
+10. Il pose le pointeur juste hors du côté droit de la fenêtre logicielle : le côté s'allume en
+    accent-300 et le pointeur est ↔. Il fait glisser le côté de 100 px vers l'extérieur, et la
+    fenêtre fait 740x400 avec son côté gauche là où il était, puis le ramène ; puis le coin
+    supérieur gauche de (-50, -30), et la fenêtre fait 690x430 en 270,150, ses côtés droit et bas là
+    où ils étaient, puis le ramène.
+11. Il fait glisser la fenêtre logicielle par sa barre jusqu'au bord gauche et y garde le bouton
     appuyé : après 150 ms, l'aperçu de la moitié gauche s'affiche, et le test lit son bord, son
     remplissage et l'autre moitié unie. Au relâchement, la fenêtre remplit la moitié gauche en
     `0,60,640x640`. Quand il la fait glisser hors de la moitié jusqu'au bord droit près du haut et l'y
@@ -353,25 +389,26 @@ dernière ligne du démarrage (`gl=llvmpipe`), et le test l'exige là. Puis il p
     quart en `640,60,640x304`. Glissée hors du quart depuis le milieu de sa barre jusqu'à (640, 164),
     elle revient à sa propre taille, le milieu de sa barre sous le pointeur, en `320,180`, là où elle
     était.
-11. Il fait glisser la fenêtre à 5 px du côté gauche de la zone de travail et l'y maintient : son
+12. Il fait glisser la fenêtre à 5 px du côté gauche de la zone de travail et l'y maintient : son
     côté est attiré sur celui de la zone de travail, et le repère s'affiche le long du côté, où le
     test le lit sous la fenêtre et sous la barre supérieure. Au relâchement, la fenêtre est en
-    `1,180`, contre le côté. Ramenée de 4 px vers la droite par glissement avec Alt maintenu, elle
-    reste en `5,180`, là où le pointeur l'a laissée ; puis elle est replacée par glissement en
-    `320,180`.
-12. Il clique sur le contrôle de réduction de la fenêtre logicielle : le bureau est uni là où était la
+    `1,180`, contre le côté. Alt est enfoncé, et une fois que le compositeur le signale
+    (`EQUANTICOS_MODIFIERS alt=down`), la fenêtre est ramenée de 4 px vers la droite par
+    glissement : elle reste en `5,180`, là où le pointeur l'a laissée. Alt est relâché, et la
+    fenêtre est replacée par glissement en `320,180`.
+13. Il clique sur le contrôle de réduction de la fenêtre logicielle : le bureau est uni là où était la
     fenêtre, et le dock garde la tuile de son application, la seule (`dock-minimised.ppm`). Un clic sur
     la tuile ramène la fenêtre là où elle était.
-13. Il clique sur le contrôle d'agrandissement de la fenêtre : le client se redessine en 1280x640, et
+14. Il clique sur le contrôle d'agrandissement de la fenêtre : le client se redessine en 1280x640, et
     l'écran est vert depuis le dessous de la barre supérieure et de celle de la fenêtre jusqu'à 14 px
     au-dessus du dock, jusqu'à ses coins carrés, avec son bord en dessous. À son bord droit, le
     pointeur reste la flèche : une fenêtre agrandie n'a pas de poignées. Un double-clic sur la barre de
     la fenêtre la restaure en 640x400 à sa place.
-14. Restaurée et seule, la fenêtre est active : le test lit ses coins découpés, en haut et en bas, le
+15. Restaurée et seule, la fenêtre est active : le test lit ses coins découpés, en haut et en bas, le
     contenu à l'intérieur de la courbe, l'ombre e2 à côté et en dessous d'elle et aucune sous la
     barre, le tout aux valeurs du modèle, et compare son coin inférieur gauche, bord et ombre compris,
     à une image de référence (`corner.ppm`).
-15. `boot-check` relit la session du compositeur depuis logind
+16. `boot-check` relit la session du compositeur depuis logind
     (`seat=seat0 vt=1 type=wayland session-state=active`), vérifie que le bus utilisateur de la
     session répond et que l'horloge de la barre supérieure est à l'heure du système
     (`clock=system`), et signale ce que les clients ont reçu, `close=received` et
@@ -498,8 +535,20 @@ Les bords magnétiques aussi. Avec l'attraction à 3 px au lieu de 8, aucun rep�
 test s'arrête après le glissement à 5 px du côté. Les premières exécutions de l'étape d'Alt se sont
 arrêtées aussi : le compositeur voyait Alt appuyé puis relâché après tout le glissement, alors que
 forge l'envoyait d'abord. Le clavier et la tablette sont deux périphériques, et un compositeur qui
-lit l'entrée en retard prend tour à tour les événements en attente de l'un puis de l'autre ; forge
-maintient désormais les touches d'une étape 600 ms avant son glissement et 600 ms après.
+lit l'entrée en retard prend tour à tour les événements en attente de l'un puis de l'autre. Une
+avance de 600 ms a tenu un temps puis a de nouveau perdu la course quand le test a grandi, de sorte
+que le test attend désormais que le compositeur signale lui-même qu'Alt est enfoncé avant de faire
+glisser.
+
+L'assistant d'ancrage et le bord partagé aussi. Avec l'appariement désactivé, l'étape qui suit le
+glissement du bord partagé s'arrête avec `(700,400) is #0d2139, expected #99d771` : le bureau, là où
+la fenêtre dma-buf aurait dû s'élargir. Avec la carte qui s'ouvre sur une moitié occupée, l'étape
+qui ancre de nouveau la fenêtre logicielle s'arrête avec `(320,400) is #29353c, expected #acf27f` :
+la carte, au-dessus de la fenêtre dma-buf. La première exécution a calé après le glissement : chaque
+fenêtre est signalée comme désancrée, sur sa moitié, avant d'être signalée comme redimensionnée, et
+l'étape attendait la mauvaise ligne. Une exécution ultérieure s'est arrêtée avec la fenêtre dma-buf
+large de 650 : une taille demandée pendant que la sonde dessinait la précédente attendait
+l'événement suivant pour être dessinée.
 
 Le dock aussi. Avec le point d'exécution dessiné 1 px plus haut, l'étape du dock s'arrête avec
 `48 of 14112 pixels differ from images/desktop/golden/dock.ppm (the first at 576,779: #606572 where the reference has #232838)`.
@@ -525,6 +574,9 @@ vérifie ; hors des tests, il n'affiche rien :
 | `EQUANTICOS_WINDOW_UNSNAPPED app_id=<id> geometry=...` | une image montrant la fenêtre de nouveau flottante est à l'écran |
 | `EQUANTICOS_GUIDES x=<x\|none> y=<y\|none>` | une image montrant les repères des côtés attirés d'une fenêtre glissée est à l'écran ; chaque valeur est la colonne ou la rangée sur laquelle le repère est dessiné |
 | `EQUANTICOS_SNAP_PREVIEW target=<target> geometry=<x>,<y>,<w>x<h>` | une image montrant l'aperçu d'une cible d'ancrage est à l'écran ; la géométrie est celle de la cible, celle de la fenêtre avec cadre, barre comprise |
+| `EQUANTICOS_SNAP_ASSIST side=<left\|right> apps="<name>, <name>, ..."` | une image montrant la carte de l'assistant d'ancrage pour cette moitié, qui propose ces fenêtres, est à l'écran |
+| `EQUANTICOS_SNAP_ASSIST closed` | une image sans la carte est à l'écran |
+| `EQUANTICOS_MODIFIERS alt=<down\|up> ctrl=<down\|up> shift=<down\|up> logo=<down\|up>` | les modificateurs du clavier ont changé ; elle est affichée quand le compositeur lit la touche, et non à un vblank |
 | `EQUANTICOS_WINDOW_MINIMISED app_id=<id> geometry=...` | une image sans la fenêtre réduite est à l'écran ; la géométrie est là où elle était, et où elle revient |
 | `EQUANTICOS_WINDOW_UNMINIMISED app_id=<id> geometry=...` | une image montrant la fenêtre revenue du dock est à l'écran |
 | `EQUANTICOS_WINDOW_UNMAPPED app_id=<id>` | une image sans la fenêtre est à l'écran |

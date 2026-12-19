@@ -73,7 +73,7 @@ o overlay da imagem coloca em `/etc/equanticos/`:
 |---|---|
 | `expect-disk` | `/usr` é erofs, montado a partir de um slot usr; `/` é ext4; o systemd-boot deu boot nele (a sua variável EFI `LoaderInfo`) |
 | `expect-network` | o DHCP deu um endereço IPv4 em até 30 segundos |
-| `expect-desktop` | em um boot de teste, o compositor roda em uma sessão do logind no seat0 e no VT 1, do tipo `wayland` e ativa, cujo barramento de usuário responde; três clientes de teste mostraram as suas janelas, o cliente GL recebeu o clique do teste, o relógio da barra superior mostrou a hora do sistema, o cliente dma-buf recebeu o pedido de fechar que a sua moldura enviou, e o de software foi maximizado e restaurado ([Gráficos](Graphics-pt-BR#a-prova)) |
+| `expect-desktop` | em um boot de teste, o compositor roda em uma sessão do logind no seat0 e no VT 1, do tipo `wayland` e ativa, cujo barramento de usuário responde; três clientes de teste mostraram as suas janelas, o cliente GL recebeu o clique do teste, o relógio da barra superior mostrou a hora do sistema, o cliente dma-buf recebeu o pedido de fechar que a sua moldura enviou, e o de software foi maximizado e restaurado, os dois últimos esperados por até três minutos cada enquanto os passos de tela rodam ([Gráficos](Graphics-pt-BR#a-prova)) |
 
 Um novo tipo de fato segue o mesmo caminho: um arquivo que diz que a imagem o espera, uma verificação
 no `boot-check` e uma palavra em `problems` quando falha.
@@ -115,7 +115,8 @@ wait = "EQUANTICOS_CLIENT_CLICK button=272"
 | `drag_to` | depois do movimento, pressiona o botão esquerdo, move o ponteiro até este ponto (frações da tela) em dez passos e o solta; o arrasto começa em `pointer` |
 | `hold` | com `drag_to`, mantém o botão pressionado no fim do arrasto, para que os passos seguintes leiam a tela enquanto ele está pressionado |
 | `release` | depois da verificação e do movimento do passo, solta o botão que um `hold` manteve pressionado; um passo recusa um arrasto ou um clique enquanto ele está pressionado |
-| `keys` | os nomes de teclas do QEMU (`alt`, `shift`, `ctrl`) mantidas pressionadas durante o arrasto ou o clique do passo: pressionadas 600 ms antes dele e soltas 600 ms depois, já que um compositor que lê a entrada com atraso pode pegar os eventos do teclado depois dos do tablet; recusado em um passo sem nenhum dos dois, ou em um arrasto mantido pressionado |
+| `keys_up` | depois da verificação, do movimento e de soltar o botão, solta estas teclas, pelos nomes do QEMU (`alt`, `shift`, `ctrl`, `esc`), que um passo anterior pressionou; recusado para uma tecla que não está pressionada |
+| `keys_down` | em seguida, pressiona estas teclas, antes do arrasto ou do clique do passo, e as mantém pressionadas até o `keys_up` de um passo posterior; recusado para uma tecla já pressionada. O passo seguinte pode esperar que o guest as informe antes de arrastar: um compositor que lê a entrada com atraso pode pegar os eventos do teclado depois dos do tablet |
 
 Com passos, o QEMU dá boot com um vídeo virtio-gpu (e sem o VGA padrão, que de outro modo seria a
 tela lida), um teclado e um tablet virtio e um socket QMP. Os passos rodam em ordem, cada um na sua
