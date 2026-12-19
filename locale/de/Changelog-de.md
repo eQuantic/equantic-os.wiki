@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8h: magnetische Ränder und Alt zum freien Ziehen
 
-*19. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19. Dezember 2026* · [`4e09aa3`](https://github.com/eQuantic/equantic-os/commit/4e09aa3)
 
 Solange kein Einrastziel unter dem Zeiger liegt, werden die Seiten eines gezogenen Fensters von den
 Linien in ihrer Nähe angezogen, so wie Board 10 des Design-Canvas es zeichnet: bis zu 8 px von den

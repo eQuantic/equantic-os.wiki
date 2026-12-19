@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8h: magnetic edges, and Alt to drag freely
 
-*December 19, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*December 19, 2026* · [`4e09aa3`](https://github.com/eQuantic/equantic-os/commit/4e09aa3)
 
 While no snap target is under the pointer, a dragged window's sides are pulled onto the lines near
 them, as the design canvas's board 10 draws it: within 8 px of the work area's sides or of the sides

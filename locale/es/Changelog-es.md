@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8h: bordes magnéticos, y Alt para arrastrar libremente
 
-*19 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19 de diciembre de 2026* · [`4e09aa3`](https://github.com/eQuantic/equantic-os/commit/4e09aa3)
 
 Mientras no hay ningún objetivo de snapping bajo el puntero, los lados de una ventana arrastrada se
 ven atraídos hacia las líneas cercanas, como lo dibuja el board 10 del canvas de diseño: a menos de

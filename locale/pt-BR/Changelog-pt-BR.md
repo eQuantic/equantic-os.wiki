@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8h: bordas magnéticas, e o Alt para arrastar livremente
 
-*19 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19 de dezembro de 2026* · [`4e09aa3`](https://github.com/eQuantic/equantic-os/commit/4e09aa3)
 
 Enquanto nenhum alvo de snapping está sob o ponteiro, os lados de uma janela arrastada são puxados
 para as linhas próximas deles, como desenha o board 10 do canvas de design: a até 8 px dos lados da

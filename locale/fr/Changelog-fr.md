@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8h : les bords magnétiques, et Alt pour glisser librement
 
-*19 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19 décembre 2026* · [`4e09aa3`](https://github.com/eQuantic/equantic-os/commit/4e09aa3)
 
 Tant qu'aucune cible d'ancrage n'est sous le pointeur, les côtés d'une fenêtre glissée sont attirés
 sur les lignes proches d'eux, comme la planche 10 du canvas de design le dessine : à moins de 8 px
