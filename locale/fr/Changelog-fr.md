@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8k : la teinte adaptative du verre
 
-*20 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20 décembre 2026* · [`6dc5ecc`](https://github.com/eQuantic/equantic-os/commit/6dc5ecc)
 
 La teinte des barres suit ce qu'il y a derrière elles, comme Apple adapte le verre des barres
 d'outils et comme la planche 07 la dessine : au plus quatre fois par seconde, le compositeur relit

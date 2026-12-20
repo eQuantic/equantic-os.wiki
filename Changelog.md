@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8k: the glass's adaptive tint
 
-*December 20, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*December 20, 2026* · [`6dc5ecc`](https://github.com/eQuantic/equantic-os/commit/6dc5ecc)
 
 The bars' tint follows what is behind them, as Apple adapts the glass of toolbars and as board 07
 draws it: at most four times a second, the compositor reads back the blurred backdrop under the top

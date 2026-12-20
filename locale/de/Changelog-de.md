@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8k: die adaptive Tönung des Glases
 
-*20. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20. Dezember 2026* · [`6dc5ecc`](https://github.com/eQuantic/equantic-os/commit/6dc5ecc)
 
 Die Tönung der Leisten folgt dem, was hinter ihnen liegt, so wie Apple das Glas von Symbolleisten
 anpasst und wie Board 07 es zeichnet: Höchstens viermal pro Sekunde liest der Compositor den

@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8k: el tinte adaptativo del cristal
 
-*20 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20 de diciembre de 2026* · [`6dc5ecc`](https://github.com/eQuantic/equantic-os/commit/6dc5ecc)
 
 El tinte de las barras sigue a lo que hay detrás de ellas, como Apple adapta el cristal de las barras
 de herramientas y como lo dibuja el board 07: como mucho cuatro veces por segundo, el compositor lee

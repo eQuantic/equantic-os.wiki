@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8k: o tom adaptativo do vidro
 
-*20 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20 de dezembro de 2026* · [`6dc5ecc`](https://github.com/eQuantic/equantic-os/commit/6dc5ecc)
 
 O tom das barras acompanha o que está atrás delas, como a Apple adapta o vidro das barras de
 ferramentas e como o board 07 o desenha: no máximo quatro vezes por segundo, o compositor lê de volta
