@@ -163,6 +163,37 @@ C'est l'invité qui dit quand regarder. Le compositeur affiche ses marqueurs au 
 montre ce qu'ils disent ([Graphismes](Graphics-fr#les-marqueurs-du-compositeur)), de sorte que la
 capture prise sur la ligne le montre.
 
+## Essayer le bureau via VNC
+
+`./eqos run desktop --display` ([Commandes](Commands-fr#run)) est la façon dont une personne essaie le
+bureau, et `scripts/check-desktop-over-vnc.py` le démarre de la même manière et le vérifie depuis
+l'hôte. Il lance cette commande dans son propre terminal et lit l'adresse et le mot de passe
+qu'affiche forge, puis, en tant que client VNC sur l'hôte :
+
+1. exige que le serveur refuse un mauvais mot de passe et ne propose aucune autre authentification, que
+   le port soit fermé sur l'adresse extérieure de l'hôte, et que `./eqos screen --url` donne l'adresse
+   et le mot de passe affichés par forge ;
+2. attend que l'écran montre la session telle qu'elle se lance hors démarrage de test : le verre de la
+   barre supérieure, la fenêtre du probe logiciel, la fenêtre du probe dma-buf par-dessus, et un point
+   d'exécution sous chacune des deux tuiles du dock ;
+3. fait glisser la fenêtre dma-buf par sa barre jusqu'au bord gauche et l'y maintient jusqu'à ce que
+   l'aperçu de la moitié gauche apparaisse, comme une personne l'attend, puis relâche : la fenêtre
+   remplit la moitié gauche et l'assistant d'ancrage assombrit la moitié droite ;
+4. appuie sur Échap : la moitié droite n'est plus assombrie.
+
+Puis il tape `systemctl poweroff` sur la console et exige que `./eqos` se termine avec le statut 0. Un
+contrôle qui ne correspond jamais échoue avec la couleur qu'il a lue à chaque point faux et la capture
+d'écran. Chaque capture d'écran et le log de la console restent dans `out/images/desktop/vnc/`.
+
+```bash
+scripts/check-desktop-over-vnc.py
+```
+
+Il a besoin de Docker, de Python 3 et d'`openssl` : l'authentification par mot de passe de VNC chiffre
+le défi du serveur avec DES, dont Python est dépourvu. La CI n'exécute que son `--self-test`, qui
+vérifie ce chiffrement sur l'exemple de FIPS 81 ; c'est à l'auteur de lancer le démarrage quand `run`,
+`./eqos` ou la session du bureau changent.
+
 ## Scénarios
 
 Une image disque peut aussi avoir des `[[scenario]]` : plusieurs démarrages dans une même exécution de

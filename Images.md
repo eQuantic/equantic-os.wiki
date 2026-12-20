@@ -79,6 +79,21 @@ What `base/overlay` holds:
 | `usr/lib/systemd/network/89-equanticos-ethernet.network` | DHCP on wired networks ([Network and Trust](NetworkAndTrust)) |
 | `etc/nsswitch.conf` | name lookups through systemd-resolved |
 
+What `desktop/overlay` adds:
+
+| File | Why |
+|---|---|
+| `etc/equanticos/expect-desktop` | `boot-check`'s desktop facts, in a test boot ([Testing](Testing#boot-check)) |
+| `multi-user.target.wants/eqos-compositor.service` | the compositor starts on every boot |
+| `equanticos-session.service` | outside a test boot, once the compositor is ready, hands its Wayland socket to the session's user manager and starts `equanticos-session.target` there |
+| `etc/systemd/user/equanticos-session.target` | the session's own target: it binds `graphical-session.target` and wants `xdg-desktop-autostart.target` |
+| `etc/xdg/autostart/eqos-probe-client.desktop`, `eqos-probe-dmabuf.desktop` | the windows an interactive boot opens, made into user units by systemd's XDG autostart generator: the software probe's, then the dma-buf probe's |
+| `etc/systemd/user/app-eqos\x2dprobe\x2ddmabuf@autostart.service.d/` | opens the dma-buf window once the software one is drawn, so it lands on top of the larger one |
+
+So `./eqos run desktop --display` ([Commands](Commands#run)) shows the top bar, the dock with two
+apps and their two windows. A test boot starts none of them: its own clients, started by
+`boot-check`, are the only windows, in the order the test drives them.
+
 ### Presets
 
 systemd enables units on first boot from presets, and it ships no closing `disable *`: without

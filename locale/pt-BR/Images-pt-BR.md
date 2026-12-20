@@ -79,6 +79,21 @@ O que `base/overlay` contém:
 | `usr/lib/systemd/network/89-equanticos-ethernet.network` | DHCP em redes cabeadas ([Rede e confiança](NetworkAndTrust-pt-BR)) |
 | `etc/nsswitch.conf` | consultas de nomes pelo systemd-resolved |
 
+O que `desktop/overlay` adiciona:
+
+| Arquivo | Por quê |
+|---|---|
+| `etc/equanticos/expect-desktop` | os fatos de desktop do `boot-check`, em um boot de teste ([Testes](Testing-pt-BR#boot-check)) |
+| `multi-user.target.wants/eqos-compositor.service` | o compositor inicia em todo boot |
+| `equanticos-session.service` | fora de um boot de teste, assim que o compositor está pronto, entrega o socket Wayland dele ao gerenciador de usuário da sessão e inicia ali o `equanticos-session.target` |
+| `etc/systemd/user/equanticos-session.target` | o target próprio da sessão: ele se vincula ao `graphical-session.target` e quer o `xdg-desktop-autostart.target` |
+| `etc/xdg/autostart/eqos-probe-client.desktop`, `eqos-probe-dmabuf.desktop` | as janelas que um boot interativo abre, transformadas em units de usuário pelo gerador de autostart XDG do systemd: a do probe de software e depois a do probe dma-buf |
+| `etc/systemd/user/app-eqos\x2dprobe\x2ddmabuf@autostart.service.d/` | abre a janela dma-buf depois que a de software é desenhada, para que ela fique por cima da maior |
+
+Assim, `./eqos run desktop --display` ([Comandos](Commands-pt-BR#run)) mostra a barra superior, o dock
+com dois apps e as suas duas janelas. Um boot de teste não inicia nenhum deles: os seus próprios
+clientes, iniciados pelo `boot-check`, são as únicas janelas, na ordem em que o teste os conduz.
+
 ### Presets
 
 O systemd habilita units no primeiro boot a partir de presets, e não traz um `disable *` final: sem

@@ -156,6 +156,37 @@ The guest says when to look. The compositor prints its markers at the vblank of 
 what they say ([Graphics](Graphics#the-compositors-markers)), so the screenshot taken on the line
 shows it.
 
+## Trying the desktop over VNC
+
+`./eqos run desktop --display` ([Commands](Commands#run)) is how a person tries the desktop, and
+`scripts/check-desktop-over-vnc.py` boots it the same way and checks it from the host. It runs that
+command in a terminal of its own and reads the address and the password forge prints, then, as a VNC
+client on the host:
+
+1. requires the server to refuse a wrong password and to offer no other authentication, the port to
+   be closed on the host's outward address, and `./eqos screen --url` to give the address and the
+   password forge printed;
+2. waits until the screen shows the session as it starts outside a test boot: the top bar's glass,
+   the software probe's window, the dma-buf probe's window on top of it, and a running dot under each
+   of the dock's two tiles;
+3. drags the dma-buf window by its bar to the left edge and holds it there until the left half's
+   preview shows, as a person waits for it, then lets go: the window fills the left half and the snap
+   assist dims the right one;
+4. presses Escape: the right half is no longer dimmed.
+
+Then it types `systemctl poweroff` on the console and requires `./eqos` to exit with status 0. A
+check that never matches fails with the colour it read at each wrong point and the screenshot. Every
+screenshot and the console's log stay in `out/images/desktop/vnc/`.
+
+```bash
+scripts/check-desktop-over-vnc.py
+```
+
+It needs Docker, Python 3 and `openssl`: VNC's password authentication encrypts the server's
+challenge with DES, which Python lacks. CI runs only its `--self-test`, which checks that encryption
+against FIPS 81's example; the boot is the author's to run when `run`, `./eqos` or the desktop's
+session changes.
+
 ## Scenarios
 
 A disk image can also have `[[scenario]]`s: several boots in one QEMU run, the guest rebooting

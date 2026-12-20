@@ -163,6 +163,37 @@ Der Gast sagt, wann man hinschauen soll. Der Compositor gibt seine Marker beim V
 das zeigt, was sie sagen ([Grafik](Graphics-de#die-marker-des-compositors)), sodass der Screenshot auf
 der Zeile es zeigt.
 
+## Den Desktop über VNC ausprobieren
+
+Mit `./eqos run desktop --display` ([Befehle](Commands-de#run)) probiert eine Person den Desktop aus,
+und `scripts/check-desktop-over-vnc.py` bootet ihn auf dieselbe Weise und prüft ihn vom Host aus. Es
+führt diesen Befehl in einem eigenen Terminal aus und liest die Adresse und das Passwort, die forge
+ausgibt. Dann, als VNC-Client auf dem Host:
+
+1. verlangt es, dass der Server ein falsches Passwort ablehnt und keine andere Authentifizierung
+   anbietet, dass der Port auf der nach außen gerichteten Adresse des Hosts geschlossen ist und dass
+   `./eqos screen --url` die Adresse und das Passwort liefert, die forge ausgegeben hat;
+2. wartet es, bis der Bildschirm die Sitzung so zeigt, wie sie außerhalb eines Test-Boots startet: das
+   Glas der oberen Leiste, das Fenster des Software-Probes, das Fenster des dma-buf-Probes darüber und
+   einen Punkt für laufende Apps unter jeder der zwei Kacheln des Docks;
+3. zieht es das dma-buf-Fenster an seiner Leiste an den linken Rand und hält es dort, bis die Vorschau
+   der linken Hälfte erscheint, wie ein Mensch darauf wartet, und lässt dann los: Das Fenster füllt die
+   linke Hälfte, und der Einrast-Assistent dunkelt die rechte ab;
+4. drückt es Esc: Die rechte Hälfte ist nicht mehr abgedunkelt.
+
+Danach tippt es `systemctl poweroff` auf der Konsole und verlangt, dass `./eqos` mit Status 0 endet.
+Eine Prüfung, die nie zutrifft, scheitert mit der Farbe, die sie an jedem falschen Punkt gelesen hat,
+und dem Screenshot. Jeder Screenshot und das Log der Konsole bleiben in `out/images/desktop/vnc/`.
+
+```bash
+scripts/check-desktop-over-vnc.py
+```
+
+Es braucht Docker, Python 3 und `openssl`: Die Passwort-Authentifizierung von VNC verschlüsselt die
+Challenge des Servers mit DES, das Python fehlt. CI führt nur seinen `--self-test` aus, der diese
+Verschlüsselung gegen das Beispiel aus FIPS 81 prüft; den Boot auszuführen ist Sache des Autors, wenn
+sich `run`, `./eqos` oder die Sitzung des Desktops ändern.
+
 ## Szenarien
 
 Ein Disk-Image kann auch `[[scenario]]` haben: mehrere Boots in einem QEMU-Lauf, wobei der Gast sich

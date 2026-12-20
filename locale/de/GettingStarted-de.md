@@ -78,6 +78,23 @@ Die serielle Konsole kommt in Ihr Terminal. Außerhalb eines Test-Boots gibt es 
 `./eqos run disk` bootet das Disk-Image wirklich: Anders als bei einem Test-Boot bleibt, was sich auf
 der Disk ändert.
 
+### Den Desktop ausprobieren
+
+```bash
+./eqos run desktop --display
+```
+
+Vor dem Boot gibt der Befehl die Adresse des Bildschirms und ein für diesen Boot erzeugtes Passwort
+aus. Führen Sie auf einem Mac die Zeile `open` aus, die er ausgibt: Die Bildschirmfreigabe öffnet den
+Bildschirm. Anderswo genügt jeder VNC-Viewer. Hat das Log des Boots diese Zeilen aus dem Blick
+gescrollt, öffnet `./eqos screen` in einem anderen Terminal den Bildschirm erneut.
+
+Der Desktop zeigt seine obere Leiste, sein Dock und zwei Fenster zum Ausprobieren: Ziehen Sie eines an
+seiner Leiste, lassen Sie es an einer Seite oder in einer Ecke einrasten, ändern Sie seine Größe an
+einem Rand, minimieren Sie es ins Dock und holen Sie es zurück. Ein Fenster zu schließen beendet seine
+App bis zum nächsten Boot. Die Konsole bleibt im Terminal, mit ihrer Root-Shell, und `Ctrl-A X`
+beendet QEMU.
+
 ## Wo die Dinge landen
 
 Alles, was forge erzeugt, liegt in `out/`, das nie committet wird:

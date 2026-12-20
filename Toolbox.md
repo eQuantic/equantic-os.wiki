@@ -44,7 +44,11 @@ versions part.
    worktree, `out/` is the main checkout's, mounted in its place, so a worktree reuses every package
    already built. Its forge is its own, under `out/cargo-target-worktrees/<name>`: every tree
    mounts at `/eqos`, and one shared build would let cargo take one tree's forge for another's.
-4. It runs `cargo build --release` for forge, then forge with the arguments given to `eqos`.
+4. For `run --display` alone, it publishes the toolbox's VNC port, 5900, on the host's `127.0.0.1`,
+   never its other addresses, at `EQOS_VNC_PORT`: 5901 by default, since the Mac's own Screen
+   Sharing listens on 5900. No other command publishes a port, so two tests, or a test and a run,
+   never compete for one.
+5. It runs `cargo build --release` for forge, then forge with the arguments given to `eqos`.
 
 ## Cross-compiling
 

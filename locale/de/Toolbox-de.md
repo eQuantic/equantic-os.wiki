@@ -43,7 +43,11 @@ scheitert, wenn die beiden Versionen auseinanderlaufen.
 3. Cargos Home und Target liegen unter `out/`, sodass forge einmal kompiliert und kompiliert bleibt. In einem Git-Worktree ist `out/` das des Haupt-Checkouts, an seiner Stelle
    eingehängt, sodass ein Worktree jedes bereits gebaute Paket wiederverwendet. Sein forge gehört ihm allein, unter `out/cargo-target-worktrees/<Name>`: Jeder Baum wird unter
    `/eqos` eingehängt, und ein gemeinsamer Build ließe cargo das forge eines Baums für das eines anderen halten.
-4. Es führt `cargo build --release` für forge aus, dann forge mit den Argumenten, die `eqos` erhielt.
+4. Nur für `run --display` veröffentlicht es den VNC-Port der Toolbox, 5900, auf dem `127.0.0.1` des
+   Hosts, nie auf seinen anderen Adressen, unter `EQOS_VNC_PORT`: standardmäßig 5901, da die
+   Mac-eigene Bildschirmfreigabe auf 5900 lauscht. Kein anderer Befehl veröffentlicht einen Port,
+   sodass zwei Tests, oder ein Test und ein Run, nie um einen konkurrieren.
+5. Es führt `cargo build --release` für forge aus, dann forge mit den Argumenten, die `eqos` erhielt.
 
 ## Cross-Kompilierung
 

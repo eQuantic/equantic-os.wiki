@@ -46,7 +46,11 @@ sha256. La recette `wayland` échoue si les deux versions divergent.
    worktree, `out/` est celui du checkout principal, monté à sa place, de sorte qu'un worktree réutilise
    tous les paquets déjà construits. Son forge lui est propre, sous `out/cargo-target-worktrees/<nom>` : chaque arbre est monté sur
    `/eqos`, et un build partagé laisserait cargo prendre le forge d'un arbre pour celui d'un autre.
-4. Il exécute `cargo build --release` pour forge, puis forge avec les arguments donnés à `eqos`.
+4. Pour `run --display` seulement, il publie le port VNC de la toolbox, 5900, sur le `127.0.0.1` de
+   l'hôte, jamais sur ses autres adresses, en `EQOS_VNC_PORT` : 5901 par défaut, puisque le Partage
+   d'écran du Mac lui-même écoute sur 5900. Aucune autre commande ne publie de port, de sorte que deux
+   tests, ou un test et un run, ne se disputent jamais un port.
+5. Il exécute `cargo build --release` pour forge, puis forge avec les arguments donnés à `eqos`.
 
 ## Compilation croisée
 

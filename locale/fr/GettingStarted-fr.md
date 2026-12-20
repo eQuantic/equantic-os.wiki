@@ -78,6 +78,22 @@ dessus. `Ctrl-A X` quitte QEMU.
 `./eqos run disk` démarre l'image disque pour de bon : contrairement à un démarrage de test, ce qui
 change sur le disque reste.
 
+### Essayer le bureau
+
+```bash
+./eqos run desktop --display
+```
+
+Avant le démarrage, la commande affiche l'adresse de l'écran et un mot de passe créé pour ce
+démarrage. Sur un Mac, lancez la ligne `open` qu'elle affiche : l'écran s'ouvre dans Partage d'écran.
+Ailleurs, n'importe quelle visionneuse VNC fait l'affaire. Une fois que le journal du démarrage a fait
+défiler ces lignes hors de vue, `./eqos screen` dans un autre terminal rouvre l'écran.
+
+Le bureau montre sa barre supérieure, son dock et deux fenêtres à essayer : faites-en glisser une par
+sa barre, ancrez-la sur un côté ou dans un coin, redimensionnez-la depuis un bord, réduisez-la dans le
+dock et ramenez-la. Fermer une fenêtre met fin à son application jusqu'au prochain démarrage. La
+console reste dans le terminal, avec son shell root, et `Ctrl-A X` quitte QEMU.
+
 ## Où les choses atterrissent
 
 Tout ce que fait forge va dans `out/`, qui n'est jamais commité :

@@ -160,6 +160,37 @@ Quem diz quando olhar é o guest. O compositor imprime os seus marcadores no vbl
 o que eles dizem ([Gráficos](Graphics-pt-BR#os-marcadores-do-compositor)), então a captura tirada na
 linha o mostra.
 
+## Experimentando o desktop por VNC
+
+`./eqos run desktop --display` ([Comandos](Commands-pt-BR#run)) é como uma pessoa experimenta o
+desktop, e `scripts/check-desktop-over-vnc.py` dá boot nele do mesmo jeito e o verifica a partir do
+host. Ele executa esse comando em um terminal próprio e lê o endereço e a senha que o forge imprime;
+depois, como um cliente VNC no host:
+
+1. exige que o servidor recuse uma senha errada e não ofereça nenhuma outra autenticação, que a porta
+   esteja fechada no endereço externo do host, e que `./eqos screen --url` dê o endereço e a senha que
+   o forge imprimiu;
+2. espera até que a tela mostre a sessão como ela começa fora de um boot de teste: o vidro da barra
+   superior, a janela do probe de software, a janela do probe dma-buf por cima dela e um ponto de
+   execução sob cada um dos dois blocos do dock;
+3. arrasta a janela dma-buf pela sua barra até a borda esquerda e a mantém ali até aparecer a prévia
+   da metade esquerda, como uma pessoa espera por ela, e então a solta: a janela preenche a metade
+   esquerda e o snap assist escurece a direita;
+4. pressiona Esc: a metade direita deixa de estar escurecida.
+
+Depois, ele digita `systemctl poweroff` no console e exige que o `./eqos` saia com status 0. Uma
+verificação que nunca é satisfeita falha com a cor que leu em cada ponto errado e com a captura de
+tela. Todas as capturas de tela e o log do console ficam em `out/images/desktop/vnc/`.
+
+```bash
+scripts/check-desktop-over-vnc.py
+```
+
+Ele precisa de Docker, Python 3 e `openssl`: a autenticação por senha do VNC cifra o desafio do
+servidor com DES, que o Python não tem. O CI roda só o seu `--self-test`, que verifica essa cifragem
+contra o exemplo da FIPS 81; rodar o boot cabe ao autor quando `run`, `./eqos` ou a sessão do desktop
+mudam.
+
 ## Cenários
 
 Uma imagem de disco também pode ter `[[scenario]]`s: vários boots em uma execução do QEMU, com o guest

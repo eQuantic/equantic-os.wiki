@@ -75,6 +75,21 @@ X` quits QEMU.
 
 `./eqos run disk` boots the disk image for real: unlike a test boot, what changes on the disk stays.
 
+### Try the desktop
+
+```bash
+./eqos run desktop --display
+```
+
+Before the boot, it prints the screen's address and a password made for this boot. On a Mac, run the
+`open` line it prints: Screen Sharing opens the screen. Any VNC viewer will do elsewhere. Once the
+boot's log has scrolled those lines away, `./eqos screen` from another terminal opens it again.
+
+The desktop shows its top bar, its dock and two windows to try: drag one by its bar, snap it to a
+side or a corner, resize it from an edge, minimise it to the dock and bring it back. Closing a window
+ends its app until the next boot. The console stays in the terminal, with its root shell, and `Ctrl-A
+X` quits.
+
 ## Where things land
 
 Everything forge makes goes in `out/`, which is never committed:

@@ -44,7 +44,11 @@ duas versões divergirem.
    um git worktree, o `out/` é o do checkout principal, montado no seu lugar, então um worktree
    reaproveita todo pacote já construído. O forge é dele, em `out/cargo-target-worktrees/<nome>`: toda árvore é montada em `/eqos`, e um
    build compartilhado deixaria o cargo tomar o forge de uma árvore pelo de outra.
-4. Ele executa `cargo build --release` para o forge e depois o forge com os argumentos dados ao `eqos`.
+4. Só para `run --display`, ele publica a porta VNC da toolbox, 5900, no `127.0.0.1` do host, nunca
+   nos seus outros endereços, em `EQOS_VNC_PORT`: 5901 por padrão, já que o próprio Compartilhamento
+   de Tela do Mac escuta na 5900. Nenhum outro comando publica uma porta, então dois testes, ou um
+   teste e um run, nunca disputam uma.
+5. Ele executa `cargo build --release` para o forge e depois o forge com os argumentos dados ao `eqos`.
 
 ## Compilação cruzada
 

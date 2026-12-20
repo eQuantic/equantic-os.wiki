@@ -78,6 +78,22 @@ X` cierra QEMU.
 `./eqos run disk` arranca la imagen de disco de verdad: a diferencia de un boot de prueba, lo que
 cambia en el disco se queda.
 
+### Probar el escritorio
+
+```bash
+./eqos run desktop --display
+```
+
+Antes del boot, el comando imprime la dirección de la pantalla y una contraseña creada para este boot.
+En un Mac, ejecuta la línea `open` que imprime: la pantalla se abre en Compartir pantalla. En otros
+sistemas sirve cualquier visor VNC. Cuando el log del boot ya haya desplazado esas líneas fuera de la
+vista, `./eqos screen` en otra terminal la vuelve a abrir.
+
+El escritorio muestra su barra superior, su dock y dos ventanas para probar: arrastra una por su
+barra, acóplala a un lado o a una esquina, redimensiónala desde un borde, minimízala al dock y tráela
+de vuelta. Cerrar una ventana termina su aplicación hasta el siguiente boot. La consola se queda en el
+terminal, con su shell de root, y `Ctrl-A X` cierra QEMU.
+
 ## Dónde queda cada cosa
 
 Todo lo que forge produce va a `out/`, que nunca se commitea:

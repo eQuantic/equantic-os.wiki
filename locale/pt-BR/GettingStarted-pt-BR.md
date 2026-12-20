@@ -78,6 +78,22 @@ X` encerra o QEMU.
 `./eqos run disk` dá boot de verdade na imagem de disco: ao contrário de um boot de teste, o que muda
 no disco permanece.
 
+### Experimente o desktop
+
+```bash
+./eqos run desktop --display
+```
+
+Antes do boot, o comando imprime o endereço da tela e uma senha criada para este boot. Em um Mac,
+execute a linha `open` que ele imprime: o Compartilhamento de Tela abre a tela. Em outros sistemas,
+qualquer visualizador VNC serve. Quando o log do boot já tiver feito essas linhas rolarem para fora de
+vista, `./eqos screen` em outro terminal abre a tela de novo.
+
+O desktop mostra a sua barra superior, o seu dock e duas janelas para experimentar: arraste uma pela
+sua barra, encaixe-a em um lado ou em um canto, redimensione-a por uma borda, minimize-a para o dock e
+traga-a de volta. Fechar uma janela encerra o seu app até o próximo boot. O console continua no
+terminal, com o seu shell root, e `Ctrl-A X` encerra o QEMU.
+
 ## Onde as coisas ficam
 
 Tudo o que o forge produz vai para `out/`, que nunca é commitado:

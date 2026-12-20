@@ -162,6 +162,38 @@ El guest dice cuándo mirar. El compositor imprime sus marcadores en el vblank d
 que dicen ([Gráficos](Graphics-es#los-marcadores-del-compositor)), así que la captura tomada en esa
 línea lo muestra.
 
+## Probar el escritorio por VNC
+
+`./eqos run desktop --display` ([Comandos](Commands-es#run)) es como una persona prueba el escritorio,
+y `scripts/check-desktop-over-vnc.py` lo arranca del mismo modo y lo comprueba desde el host. Ejecuta
+ese comando en un terminal propio y lee la dirección y la contraseña que imprime forge; después, como
+cliente VNC en el host:
+
+1. exige que el servidor rechace una contraseña incorrecta y no ofrezca ninguna otra autenticación, que
+   el puerto esté cerrado en la dirección exterior del host, y que `./eqos screen --url` dé la
+   dirección y la contraseña que imprimió forge;
+2. espera a que la pantalla muestre la sesión tal como arranca fuera de un boot de prueba: el cristal
+   de la barra superior, la ventana del probe de software, la ventana del probe dma-buf encima de ella
+   y un punto de ejecución bajo cada uno de los dos mosaicos del dock;
+3. arrastra la ventana dma-buf por su barra hasta el borde izquierdo y la mantiene allí hasta que
+   aparece la vista previa de la mitad izquierda, como la espera una persona, y entonces la suelta: la
+   ventana ocupa la mitad izquierda y el snap assist oscurece la derecha;
+4. pulsa Escape: la mitad derecha deja de estar oscurecida.
+
+Después escribe `systemctl poweroff` en la consola y exige que `./eqos` termine con estado 0. Una
+comprobación que nunca se cumple falla con el color que leyó en cada punto incorrecto y la captura de
+pantalla. Todas las capturas de pantalla y el log de la consola se quedan en
+`out/images/desktop/vnc/`.
+
+```bash
+scripts/check-desktop-over-vnc.py
+```
+
+Necesita Docker, Python 3 y `openssl`: la autenticación por contraseña de VNC cifra el desafío del
+servidor con DES, del que Python carece. CI ejecuta solo su `--self-test`, que comprueba ese cifrado
+contra el ejemplo de FIPS 81; ejecutar el boot le corresponde al autor cuando cambian `run`, `./eqos` o
+la sesión del escritorio.
+
 ## Escenarios
 
 Una imagen de disco también puede tener `[[scenario]]`: varios boots en una sola ejecución de QEMU,

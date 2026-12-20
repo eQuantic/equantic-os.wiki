@@ -38,9 +38,45 @@ Baut jedes Paket, das das Image braucht, und setzt es in `out/images/<image>/` z
 ./eqos run <image>
 ```
 
+```bash
+./eqos run <image> --display
+```
+
 Setzt das Image zusammen und bootet es mit der seriellen Konsole in Ihrem Terminal. Außerhalb eines
 Test-Boots geben die systemd-Images dort eine Root-Shell. `Ctrl-A X` beendet QEMU. Ein Disk-Image
 bootet wirklich: Was sich auf der Disk und in den Variablen der Firmware ändert, bleibt.
+
+Mit `--display` bekommt das Image außerdem einen Bildschirm, eine Tastatur und ein Tablet
+(virtio-gpu, eine virtio-Tastatur und ein virtio-Tablet), und QEMU stellt den Bildschirm über VNC
+bereit. Vor dem Boot gibt forge die Adresse und ein für diesen Boot erzeugtes Passwort aus:
+
+```text
+  screen  vnc://localhost:5901  password k7mq2xae
+          macOS: open 'vnc://:k7mq2xae@localhost:5901'
+          later, from another terminal: ./eqos screen
+```
+
+Auf einem Mac öffnet die Zeile `open` den Bildschirm in der Bildschirmfreigabe; jeder VNC-Viewer
+genügt. `./eqos` veröffentlicht den Port nur auf dem `127.0.0.1` des Hosts und auch nur für
+`run --display` ([Toolbox](Toolbox-de#wie-eqos-sie-ausführt)). Die Konsole bleibt im Terminal, und
+`Ctrl-A X` beendet QEMU weiterhin.
+
+## screen
+
+```bash
+./eqos screen
+```
+
+```bash
+./eqos screen --url
+```
+
+Öffnet den Bildschirm des Boots, den `run --display` bereitstellt, von einem anderen Terminal aus,
+sobald das Log des Boots die von forge ausgegebene Adresse aus dem Blick gescrollt hat. Der Befehl
+läuft nur auf dem Host: Er findet den Container der Toolbox, der `EQOS_VNC_PORT` veröffentlicht,
+liest dort das Passwort des Boots und öffnet `vnc://:<password>@localhost:<port>` in der
+Bildschirmfreigabe. Mit `--url`, oder auf einem Host ohne das `open` von macOS, gibt er stattdessen
+die Adresse aus. Läuft kein solcher Boot, sagt er das und endet mit Status 1.
 
 ## test
 
@@ -62,6 +98,7 @@ sich ausschaltet; führt dann jedes seiner Szenarien aus. `--only boot` führt d
 | Variable | Standard | Bedeutung |
 |---|---|---|
 | `EQOS_WORK_SIZE` | `12g` | die Größe des Build-tmpfs |
+| `EQOS_VNC_PORT` | `5901` | der Port des Hosts für den Bildschirm von `run --display`, auf `127.0.0.1` |
 | `FORGE_UPDATE_GOLDENS` | nicht gesetzt | `1` schreibt das Referenzbild jedes Screen-Schritts vom Bildschirm, statt zu vergleichen ([Tests](Testing-de#den-bildschirm-prüfen)) |
 
 In einem Git-Worktree baut `./eqos` in das `out/` des Haupt-Checkouts: die Downloads, die Schlüssel und
