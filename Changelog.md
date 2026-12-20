@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8i: snap assist and shared edges
 
-*December 19, 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)
+*December 20, 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)
 
 After a window is snapped to a half, the snap assist dims the half left free and offers the other
 windows on a glass card, as the design canvas's board 10 draws it: a click on one fills that half
