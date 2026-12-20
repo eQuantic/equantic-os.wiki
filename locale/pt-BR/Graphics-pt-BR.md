@@ -217,18 +217,20 @@ pílula encaixa essa janela na metade livre e a traz para a frente. Um nome é c
 área útil. "Not now", o Esc, pressionar o botão em qualquer lugar fora do cartão, um novo arrasto ou
 redimensionamento, ou a janela encaixada sair da sua metade ou ser fechada: qualquer um deles fecha
 o cartão. Sem outra janela, ou com uma janela já encaixada na outra metade ou em um dos seus
-quartos, nenhum cartão se abre. O Windows oferece o lado livre da mesma forma, e o Tiling Assistant
-do Ubuntu abre ali um seletor de apps; o GNOME, o KWin e o COSMIC não oferecem nada. Um quarto deixa
-livre um L de três quartos, não um único retângulo, então só uma metade abre o cartão.
+quartos, nenhum cartão se abre. O macOS oferece o lado livre da mesma forma no Split View, em tela
+cheia, e o Windows e o Tiling Assistant do Ubuntu fazem o mesmo no desktop, este com um seletor de
+apps; o GNOME, o KWin e o COSMIC não oferecem nada. Um quarto deixa livre um L de três quartos, não
+um único retângulo, então só uma metade abre o cartão.
 
-Um lado que duas janelas compartilham redimensiona as duas. Quando um lado de uma janela é arrastado
-e o lado oposto de outra janela o encontra, a até 2 px (as bordas de 1 px das molduras) ao longo de
-mais de 40 px, o outro lado acompanha o arrastado, e a linha para onde qualquer uma das duas janelas
-atinge o seu menor tamanho, como fazem o tile match do Mutter e os tiles do KWin. Isso vale para
-quaisquer duas janelas cujos lados se encontram, não só para as encaixadas: as bordas magnéticas
-alinham as janelas, e uma borda compartilhada é a razão de alinhá-las. Depois, as duas janelas
-flutuam nos seus novos tamanhos, como faz uma janela encaixada redimensionada; o Mutter, o KWin e o
-Windows mantêm o par encaixado na nova proporção.
+Um lado que duas janelas compartilham redimensiona as duas, como faz o divisor do Split View do
+macOS. Quando um lado de uma janela é arrastado e o lado oposto de outra janela o encontra, a até
+2 px (as bordas de 1 px das molduras) ao longo de mais de 40 px, o outro lado acompanha o arrastado,
+e a linha para onde qualquer uma das duas janelas atinge o seu menor tamanho, como fazem o tile
+match do Mutter e os tiles do KWin. Isso vale para quaisquer duas janelas cujos lados se encontram,
+não só para as encaixadas: as bordas magnéticas alinham as janelas, e uma borda compartilhada é a
+razão de alinhá-las. Depois, as duas janelas flutuam nos seus novos tamanhos, como faz uma janela
+encaixada redimensionada; o Split View, o Mutter, o KWin e o Windows mantêm o par junto na nova
+proporção.
 
 ## A barra superior
 

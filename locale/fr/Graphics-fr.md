@@ -225,19 +225,20 @@ comme l'étiquette du dock, et la carte ne propose que les fenêtres du premier 
 la moitié, 14 dans la zone de travail. « Not now », Échap, un appui n'importe où hors de la carte,
 un nouveau glissement ou redimensionnement, ou la fenêtre ancrée qui quitte sa moitié ou se ferme :
 chacun d'eux ferme la carte. Sans autre fenêtre, ou avec une fenêtre déjà ancrée sur l'autre moitié
-ou sur l'un de ses quarts, aucune carte ne s'ouvre. Windows propose le côté libre de la même façon,
-et le Tiling Assistant d'Ubuntu y ouvre un sélecteur d'applications ; GNOME, KWin et COSMIC ne
-proposent rien. Un quart laisse libre un L de trois quarts, pas un seul rectangle, donc seule une
-moitié ouvre la carte.
+ou sur l'un de ses quarts, aucune carte ne s'ouvre. macOS propose le côté libre de la même façon
+dans Split View, en plein écran, et Windows et le Tiling Assistant d'Ubuntu le font sur le bureau,
+ce dernier avec un sélecteur d'applications ; GNOME, KWin et COSMIC ne proposent rien. Un quart
+laisse libre un L de trois quarts, pas un seul rectangle, donc seule une moitié ouvre la carte.
 
-Un côté que deux fenêtres partagent redimensionne les deux. Quand un côté d'une fenêtre est glissé
-et que le côté opposé d'une autre fenêtre le rejoint, à 2 px près (les bords de 1 px des cadres) sur
-plus de 40 px, l'autre côté suit celui qui est glissé, et la ligne s'arrête là où l'une ou l'autre
-fenêtre atteint sa taille minimale, comme le font le tile match de Mutter et les tiles de KWin. Cela
-vaut pour deux fenêtres quelconques dont les côtés se rejoignent, pas seulement pour des fenêtres
-ancrées : les bords magnétiques alignent les fenêtres, et un bord partagé est ce à quoi sert de les
-aligner. Les deux fenêtres flottent ensuite à leurs nouvelles tailles, comme le fait une fenêtre
-ancrée redimensionnée ; Mutter, KWin et Windows gardent la paire ancrée à la nouvelle proportion.
+Un côté que deux fenêtres partagent redimensionne les deux, comme le fait le séparateur de Split
+View sous macOS. Quand un côté d'une fenêtre est glissé et que le côté opposé d'une autre fenêtre le
+rejoint, à 2 px près (les bords de 1 px des cadres) sur plus de 40 px, l'autre côté suit celui qui
+est glissé, et la ligne s'arrête là où l'une ou l'autre fenêtre atteint sa taille minimale, comme le
+font le tile match de Mutter et les tiles de KWin. Cela vaut pour deux fenêtres quelconques dont les
+côtés se rejoignent, pas seulement pour des fenêtres ancrées : les bords magnétiques alignent les
+fenêtres, et un bord partagé est ce à quoi sert de les aligner. Les deux fenêtres flottent ensuite à
+leurs nouvelles tailles, comme le fait une fenêtre ancrée redimensionnée ; Split View, Mutter, KWin
+et Windows gardent la paire ensemble à la nouvelle proportion.
 
 ## La barre supérieure
 

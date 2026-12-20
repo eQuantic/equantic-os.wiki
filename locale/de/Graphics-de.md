@@ -230,20 +230,22 @@ und die Karte bietet nur die vordersten Fenster an, die in die Hälfte passen, 1
 "Not now", Esc, ein Drücken irgendwo außerhalb der Karte, ein neues Ziehen oder eine neue
 Größenänderung, oder wenn das eingerastete Fenster seine Hälfte verlässt oder geschlossen wird: All
 das schließt sie. Ohne ein anderes Fenster, oder wenn schon ein Fenster in der anderen Hälfte oder
-einem ihrer Viertel eingerastet ist, öffnet sich keine Karte. Windows bietet die freie Seite genauso
-an, und der Tiling Assistant von Ubuntu öffnet dort einen App-Umschalter; GNOME, KWin und COSMIC
-bieten nichts an. Ein Viertel lässt ein L aus drei Vierteln frei, nicht ein einziges Rechteck,
-deshalb öffnet nur eine Hälfte die Karte.
+einem ihrer Viertel eingerastet ist, öffnet sich keine Karte. macOS bietet die freie Seite in Split
+View genauso an, im Vollbild, und Windows und der Tiling Assistant von Ubuntu tun es auf dem
+Desktop, Letzterer mit einem App-Umschalter; GNOME, KWin und COSMIC bieten nichts an. Ein
+Viertel lässt ein L aus drei Vierteln frei, nicht ein einziges Rechteck, deshalb öffnet nur eine
+Hälfte die Karte.
 
-Eine Seite, die sich zwei Fenster teilen, ändert die Größe beider. Wird eine Seite eines Fensters
-gezogen und trifft die gegenüberliegende Seite eines anderen Fensters auf sie, bis auf 2 px (die
-1 px breiten Ränder der Rahmen) auf mehr als 40 px Länge, folgt die andere Seite der gezogenen, und
-die Linie hält dort an, wo eines der beiden Fenster seine kleinste Größe erreicht, so wie Mutters
-Tile-Match und die Tiles von KWin es halten. Das gilt für zwei beliebige Fenster, deren Seiten
-aufeinandertreffen, nicht nur für eingerastete: Die magnetischen Ränder richten Fenster aneinander
-aus, und ein gemeinsamer Rand ist das, wofür man sie ausrichtet. Beide Fenster schweben danach frei
-in ihren neuen Größen, wie es ein eingerastetes Fenster nach einer Größenänderung tut; Mutter, KWin
-und Windows halten das Paar im neuen Verhältnis gekachelt.
+Eine Seite, die sich zwei Fenster teilen, ändert die Größe beider, wie es der Trenner von Split View
+unter macOS tut. Wird eine Seite eines Fensters gezogen und trifft die gegenüberliegende Seite eines
+anderen Fensters auf sie, bis auf 2 px (die 1 px breiten Ränder der Rahmen) auf mehr als 40 px
+Länge, folgt die andere Seite der gezogenen, und die Linie hält dort an, wo eines der beiden Fenster
+seine kleinste Größe erreicht, so wie Mutters Tile-Match und die Tiles von KWin es halten. Das gilt
+für zwei beliebige Fenster, deren Seiten aufeinandertreffen, nicht nur für eingerastete: Die
+magnetischen Ränder richten Fenster aneinander aus, und ein gemeinsamer Rand ist das, wofür man sie
+ausrichtet. Beide Fenster schweben danach frei in ihren neuen Größen, wie es ein eingerastetes
+Fenster nach einer Größenänderung tut; Split View, Mutter, KWin und Windows halten das Paar im neuen
+Verhältnis zusammen.
 
 ## Die obere Leiste
 

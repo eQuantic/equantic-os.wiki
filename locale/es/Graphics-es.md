@@ -222,19 +222,21 @@ Un nombre se corta pasados 320 px, como la etiqueta del dock, y la tarjeta ofrec
 de delante que caben en la mitad, 14 en el área de trabajo. "Not now", Escape, pulsar en cualquier
 lugar fuera de la tarjeta, un nuevo arrastre o redimensionado, o que la ventana acoplada salga de su
 mitad o se cierre: cualquiera de ellos la cierra. Sin otra ventana, o con una ventana ya acoplada a
-la otra mitad o a uno de sus cuartos, no se abre ninguna tarjeta. Windows ofrece el lado libre de la
-misma manera, y el Tiling Assistant de Ubuntu abre allí un selector de aplicaciones; GNOME, KWin y
-COSMIC no ofrecen nada. Un cuarto deja libre una L de tres cuartos, no un solo rectángulo, así que
-solo una mitad abre la tarjeta.
+la otra mitad o a uno de sus cuartos, no se abre ninguna tarjeta. macOS ofrece el lado libre de la
+misma manera en Split View, a pantalla completa, y Windows y el Tiling Assistant de Ubuntu lo hacen
+en el escritorio, este con un selector de aplicaciones; GNOME, KWin y COSMIC no ofrecen nada. Un
+cuarto deja libre una L de tres cuartos, no un solo rectángulo, así que solo una mitad abre la
+tarjeta.
 
-Un lado que comparten dos ventanas redimensiona ambas. Cuando se arrastra un lado de una ventana y
-el lado opuesto de otra ventana coincide con él, a menos de 2 px (los bordes de 1 px de los marcos)
-a lo largo de más de 40 px, el otro lado sigue al arrastrado, y la línea se detiene donde cualquiera
-de las dos ventanas llega a su tamaño mínimo, como lo mantienen el tile match de Mutter y los tiles
-de KWin. Vale para cualquier par de ventanas cuyos lados coinciden, no solo para las acopladas: los
-bordes magnéticos alinean las ventanas, y un borde compartido es para lo que sirve alinearlas.
-Después, ambas ventanas quedan flotando con sus nuevos tamaños, como una ventana acoplada que se
-redimensiona; Mutter, KWin y Windows mantienen la pareja acoplada en la nueva proporción.
+Un lado que comparten dos ventanas redimensiona ambas, como lo hace el separador de Split View en
+macOS. Cuando se arrastra un lado de una ventana y el lado opuesto de otra ventana coincide con él,
+a menos de 2 px (los bordes de 1 px de los marcos) a lo largo de más de 40 px, el otro lado sigue al
+arrastrado, y la línea se detiene donde cualquiera de las dos ventanas llega a su tamaño mínimo,
+como lo mantienen el tile match de Mutter y los tiles de KWin. Vale para cualquier par de ventanas
+cuyos lados coinciden, no solo para las acopladas: los bordes magnéticos alinean las ventanas, y un
+borde compartido es para lo que sirve alinearlas. Después, ambas ventanas quedan flotando con sus
+nuevos tamaños, como una ventana acoplada que se redimensiona; Split View, Mutter, KWin y Windows
+mantienen la pareja junta en la nueva proporción.
 
 ## La barra superior
 

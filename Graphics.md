@@ -203,17 +203,19 @@ brings it forward. A name is cut past 320 px, as the dock's label is, and the ca
 front windows that fit in the half, 14 in the work area. "Not now", Escape, a press anywhere outside
 the card, a new drag or resize, or the snapped window leaving its half or closing all close it. With
 no other window, or with a window already snapped to the other half or one of its quarters, no card
-opens. Windows offers the free side the same way, and Ubuntu's Tiling Assistant opens an app
-switcher there; GNOME, KWin and COSMIC offer nothing. A quarter leaves an L of three quarters free,
-not one rectangle, so only a half opens the card.
+opens. macOS offers the free side the same way in Split View, in full screen, and Windows and
+Ubuntu's Tiling Assistant do on the desktop, the latter with an app switcher; GNOME, KWin and COSMIC
+offer nothing. A quarter leaves an L of three quarters free, not one rectangle, so only a half opens
+the card.
 
-A side two windows share resizes both. When one side of a window is dragged and another window's
-opposite side meets it, within 2 px (the frames' 1 px edges) along more than 40 px, the other side
-follows the dragged one, and the line stops where either window reaches its smallest size, as
-Mutter's tile match and KWin's tiles keep it. It holds for any two windows whose sides meet, not only
-snapped ones: the magnetic edges line windows up, and a shared edge is what lining them up is for.
-Both windows float at their new sizes afterwards, as a resized snapped window does; Mutter, KWin and
-Windows keep the pair tiled at the new fraction.
+A side two windows share resizes both, as the separator of macOS's Split View does. When one side of
+a window is dragged and another window's opposite side meets it, within 2 px (the frames' 1 px
+edges) along more than 40 px, the other side follows the dragged one, and the line stops where
+either window reaches its smallest size, as Mutter's tile match and KWin's tiles keep it. It holds
+for any two windows whose sides meet, not only snapped ones: the magnetic edges line windows up, and
+a shared edge is what lining them up is for. Both windows float at their new sizes afterwards, as a
+resized snapped window does; Split View, Mutter, KWin and Windows keep the pair together at the new
+fraction.
 
 ## The top bar
 
