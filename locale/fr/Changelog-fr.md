@@ -6,6 +6,21 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8k : la teinte adaptative du verre
+
+*20 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+La teinte des barres suit ce qu'il y a derrière elles, comme Apple adapte le verre des barres
+d'outils et comme la planche 07 la dessine : au plus quatre fois par seconde, le compositeur relit
+l'arrière-plan flouté sous la barre supérieure, le dock et son étiquette, et leur encre devient
+sombre sur un contenu clair et claire sur un contenu sombre, avec une hystérésis de 0,1 pour qu'elle
+ne scintille jamais. Le remplissage en dessous est le moindre qui garde l'encre à 4,5 : 1 sur le pire
+pixel, et le symbole de la barre supérieure passe en couleur sous une encre sombre. Le test du bureau
+fait glisser une fenêtre sous le dock et lit le dock passer à l'encre sombre. En chemin, deux défauts
+ont été corrigés : l'arrière-plan du verre découpait les fenêtres avec cadre au mauvais endroit, et
+un redimensionnement pouvait oublier son ancre quand le client acquittait un configure en retard.
+Voir [Graphismes](Graphics-fr#teinte-adaptative).
+
 ## Jalon 8j : le verre
 
 *20 décembre 2026* · [`819dd8f`](https://github.com/eQuantic/equantic-os/commit/819dd8f)

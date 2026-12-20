@@ -6,6 +6,19 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8k: the glass's adaptive tint
+
+*December 20, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+The bars' tint follows what is behind them, as Apple adapts the glass of toolbars and as board 07
+draws it: at most four times a second, the compositor reads back the blurred backdrop under the top
+bar, the dock and its label, and their ink turns dark over light content and light over dark, with a
+hysteresis of 0.1 so that it never flickers. The fill under it is the least that keeps the ink at
+4.5 : 1 on the worst pixel, and the top bar's symbol turns to colour under dark ink. The desktop
+test drags a window under the dock and reads it turn dark. On the way, two defects were fixed: the
+glass's backdrop cut framed windows in the wrong place, and a resize could forget its anchor when
+the client acked a configure late. See [Graphics](Graphics#adaptive-tint).
+
 ## Milestone 8j: the glass
 
 *December 20, 2026* · [`819dd8f`](https://github.com/eQuantic/equantic-os/commit/819dd8f)

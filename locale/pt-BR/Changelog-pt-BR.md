@@ -6,6 +6,21 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8k: o tom adaptativo do vidro
+
+*20 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+O tom das barras acompanha o que está atrás delas, como a Apple adapta o vidro das barras de
+ferramentas e como o board 07 o desenha: no máximo quatro vezes por segundo, o compositor lê de volta
+o fundo borrado embaixo da barra superior, do dock e do seu rótulo, e a tinta deles fica escura sobre
+conteúdo claro e clara sobre conteúdo escuro, com uma histerese de 0,1 para que ela nunca pisque. O
+preenchimento embaixo dela é o mínimo que mantém a tinta a 4,5 : 1 no pior pixel, e o símbolo da
+barra superior fica colorido sob tinta escura. O teste do desktop arrasta uma janela para baixo do
+dock e lê o dock passar para a tinta escura. No caminho, dois defeitos foram corrigidos: o fundo do
+vidro cortava as janelas com moldura no lugar errado, e um redimensionamento podia esquecer a sua
+âncora quando o cliente dava o ack de um configure com atraso. Veja
+[Gráficos](Graphics-pt-BR#tom-adaptativo).
+
 ## Marco 8j: o vidro
 
 *20 de dezembro de 2026* · [`819dd8f`](https://github.com/eQuantic/equantic-os/commit/819dd8f)

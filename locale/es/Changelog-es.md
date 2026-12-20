@@ -6,6 +6,21 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8k: el tinte adaptativo del cristal
+
+*20 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+El tinte de las barras sigue a lo que hay detrás de ellas, como Apple adapta el cristal de las barras
+de herramientas y como lo dibuja el board 07: como mucho cuatro veces por segundo, el compositor lee
+de vuelta el fondo desenfocado bajo la barra superior, el dock y su etiqueta, y su tinta pasa a
+oscura sobre contenido claro y a clara sobre contenido oscuro, con una histéresis de 0.1 para que
+nunca parpadee. El relleno que hay debajo es el mínimo que mantiene la tinta a 4.5 : 1 en el peor
+píxel, y el símbolo de la barra superior pasa a color bajo tinta oscura. La prueba del escritorio
+arrastra una ventana bajo el dock y lee cómo el dock pasa a tinta oscura. Por el camino se
+corrigieron dos defectos: el fondo del cristal recortaba las ventanas con marco en el lugar
+equivocado, y un redimensionado podía olvidar su anclaje cuando el cliente daba tarde el ack de un
+configure. Véase [Gráficos](Graphics-es#tinte-adaptativo).
+
 ## Hito 8j: el cristal
 
 *20 de diciembre de 2026* · [`819dd8f`](https://github.com/eQuantic/equantic-os/commit/819dd8f)

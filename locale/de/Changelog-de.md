@@ -6,6 +6,21 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8k: die adaptive Tönung des Glases
+
+*20. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Die Tönung der Leisten folgt dem, was hinter ihnen liegt, so wie Apple das Glas von Symbolleisten
+anpasst und wie Board 07 es zeichnet: Höchstens viermal pro Sekunde liest der Compositor den
+weichgezeichneten Hintergrund unter der oberen Leiste, dem Dock und seinem Label zurück, und ihre
+Tinte wird über hellen Inhalten dunkel und über dunklen hell, mit einer Hysterese von 0,1, damit sie
+nie flackert. Die Füllung darunter ist die geringste, die die Tinte auf dem ungünstigsten Pixel bei
+4,5 : 1 hält, und das Symbol der oberen Leiste wird unter dunkler Tinte farbig. Der Desktop-Test
+zieht ein Fenster unter das Dock und liest, wie das Dock zu dunkler Tinte wechselt. Unterwegs wurden
+zwei Fehler behoben: Der Hintergrund des Glases schnitt gerahmte Fenster an der falschen Stelle zu,
+und eine Größenänderung konnte ihren Anker vergessen, wenn der Client ein Configure verspätet
+bestätigte. Siehe [Grafik](Graphics-de#adaptive-tönung).
+
 ## Meilenstein 8j: das Glas
 
 *20. Dezember 2026* · [`819dd8f`](https://github.com/eQuantic/equantic-os/commit/819dd8f)
