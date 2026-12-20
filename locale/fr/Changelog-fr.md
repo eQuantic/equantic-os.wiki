@@ -6,6 +6,21 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8j : le verre
+
+*20 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Les contrôles du shell reposent sur du verre : la barre supérieure, le dock et son étiquette, et la
+carte de l'assistant d'ancrage floutent et saturent ce qu'il y a derrière eux, sous leur remplissage
+et un liseré de 1 px, dans les matériaux du design system, Thin pour le dock et Regular pour la barre
+supérieure. Smithay 0.7 ne laisse aucun élément lire ce qu'il y a derrière lui, donc chaque
+arrière-plan est redessiné hors écran par un damage tracker qui lui est propre, et de nouveau flouté
+seulement quand quelque chose derrière lui a changé : divisé par deux trois fois et flouté par une
+gaussienne au huitième de sa taille. Là où les shaders du flou ne compilent pas, les surfaces gardent
+la couleur de repli unie du design. Le test du bureau lit le verre de la barre supérieure sur le
+bureau à la couleur de son modèle, et le dock qui floute le bord d'une fenêtre agrandie. Voir
+[Graphismes](Graphics-fr#le-verre).
+
 ## Jalon 8i : l'assistant d'ancrage et les bords partagés
 
 *20 décembre 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)

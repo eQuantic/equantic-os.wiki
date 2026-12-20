@@ -6,6 +6,21 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8j: das Glas
+
+*20. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Die Bedienelemente der Shell stehen auf Glas: Die obere Leiste, das Dock und sein Label und die Karte
+des Einrast-Assistenten zeichnen das, was hinter ihnen liegt, weich und sättigen es, unter ihrer
+Füllung und einem 1 px breiten Saum, in den Materialien des Designsystems, Thin für das Dock und
+Regular für die obere Leiste. Smithay 0.7 lässt kein Element lesen, was hinter ihm liegt, daher wird
+jeder Hintergrund von einem eigenen Damage-Tracker offscreen neu gezeichnet und nur dann erneut
+weichgezeichnet, wenn sich etwas hinter ihm geändert hat: dreimal halbiert und von einem Gauß bei
+einem Achtel seiner Größe weichgezeichnet. Wo die Shader der Unschärfe nicht kompilieren, bleiben die
+Surfaces bei der deckenden Ausweichfarbe des Designs. Der Desktop-Test liest das Glas der oberen
+Leiste über dem Desktop in der Farbe seines Modells und das Dock, das den Rand eines maximierten
+Fensters weichzeichnet. Siehe [Grafik](Graphics-de#das-glas).
+
 ## Meilenstein 8i: Einrast-Assistent und gemeinsame Ränder
 
 *20. Dezember 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)

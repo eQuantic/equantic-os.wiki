@@ -6,6 +6,19 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8j: the glass
+
+*December 20, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+The shell's controls stand on glass: the top bar, the dock and its label, and the snap assist's card
+blur and saturate what is behind them, under their fill and a 1 px rim, in the design system's
+materials, Thin for the dock and Regular for the top bar. Smithay 0.7 lets no element read what is
+behind it, so each backdrop is drawn again offscreen by a damage tracker of its own, and blurred
+again only when something behind it changed: halved three times and blurred by a Gaussian at an
+eighth of its size. Where the blur's shaders do not compile, the surfaces stay the design's solid
+fallback. The desktop test reads the top bar's glass over the desktop at its model's colour, and the
+dock blurring a maximised window's edge. See [Graphics](Graphics#the-glass).
+
 ## Milestone 8i: snap assist and shared edges
 
 *December 20, 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)

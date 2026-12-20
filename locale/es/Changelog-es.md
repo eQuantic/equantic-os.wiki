@@ -6,6 +6,21 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8j: el cristal
+
+*20 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Los controles del shell se apoyan sobre cristal: la barra superior, el dock y su etiqueta, y la
+tarjeta del snap assist desenfocan y saturan lo que hay detrás de ellos, bajo su relleno y un ribete
+de 1 px, en los materiales del sistema de diseño, Thin para el dock y Regular para la barra superior.
+Smithay 0.7 no deja que ningún elemento lea lo que hay detrás de él, así que cada fondo se vuelve a
+dibujar fuera de pantalla con un damage tracker propio, y se vuelve a desenfocar solo cuando algo
+detrás de él ha cambiado: reducido a la mitad tres veces y desenfocado por una gaussiana a un octavo
+de su tamaño. Donde los shaders del desenfoque no compilan, las superficies se quedan en la
+alternativa sólida del diseño. La prueba del escritorio lee el cristal de la barra superior sobre el
+escritorio con el color de su modelo, y el dock desenfocando el borde de una ventana maximizada.
+Véase [Gráficos](Graphics-es#el-cristal).
+
 ## Hito 8i: snap assist y bordes compartidos
 
 *20 de diciembre de 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)

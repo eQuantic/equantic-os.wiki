@@ -11,9 +11,9 @@ milestone brought is in the [Changelog](Changelog).
   JetBrains Mono with the first monospaced text.
 - **The shell**: the rest of the eQuantic Glass design system in the compositor, after the window
   frames, the top bar, the windows' corners and shadows, resizing from the edges, the dock, and
-  snapping to the screen's edges with magnetic edges, snap assist and shared edges: the glass (blur
-  and adaptive tint), the window menu, the system menu, app menus and status icons, pinned apps and
-  app icons in the dock, the launcher and notifications.
+  snapping to the screen's edges with magnetic edges, snap assist and shared edges, and the glass's
+  blur: the glass's adaptive tint and its other effects, the window menu, the system menu, app menus
+  and status icons, pinned apps and app icons in the dock, the launcher and notifications.
 - **Onboarding**: the first-boot experience in place of `systemd-firstboot`.
 - **A login**: `agetty` and a real login, in place of the development shell on the console.
 

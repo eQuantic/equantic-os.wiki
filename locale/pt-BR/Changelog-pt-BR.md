@@ -6,6 +6,20 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8j: o vidro
+
+*20 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Os controles do shell ficam sobre vidro: a barra superior, o dock e o seu rótulo, e o cartão do snap
+assist borram e saturam o que está atrás deles, sob o seu preenchimento e um friso de 1 px, nos
+materiais do design system, Thin para o dock e Regular para a barra superior. O Smithay 0.7 não deixa
+nenhum elemento ler o que está atrás dele, então cada fundo é desenhado de novo fora da tela por um
+damage tracker só seu, e borrado de novo só quando algo atrás dele mudou: reduzido à metade três
+vezes e borrado por uma gaussiana a um oitavo do seu tamanho. Onde os shaders do blur não compilam,
+as superfícies continuam no fallback sólido do design. O teste do desktop lê o vidro da barra
+superior sobre o desktop na cor do seu modelo, e o dock borrando a borda de uma janela maximizada.
+Veja [Gráficos](Graphics-pt-BR#o-vidro).
+
 ## Marco 8i: snap assist e bordas compartilhadas
 
 *20 de dezembro de 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)
