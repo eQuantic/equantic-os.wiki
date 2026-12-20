@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8i: snap assist e bordas compartilhadas
 
-*19 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19 de dezembro de 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)
 
 Depois que uma janela é encaixada em uma metade, o snap assist escurece a metade que ficou livre e
 oferece as outras janelas em um cartão de vidro, como desenha o board 10 do canvas de design: um

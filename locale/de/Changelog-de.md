@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8i: Einrast-Assistent und gemeinsame Ränder
 
-*19. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19. Dezember 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)
 
 Nachdem ein Fenster an einer Hälfte eingerastet ist, dunkelt der Einrast-Assistent die frei
 gebliebene Hälfte ab und bietet die anderen Fenster auf einer gläsernen Karte an, so wie Board 10

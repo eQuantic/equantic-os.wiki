@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8i : l'assistant d'ancrage et les bords partagés
 
-*19 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19 décembre 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)
 
 Après qu'une fenêtre a été ancrée sur une moitié, l'assistant d'ancrage (snap assist) assombrit la
 moitié restée libre et propose les autres fenêtres sur une carte de verre, comme la planche 10 du

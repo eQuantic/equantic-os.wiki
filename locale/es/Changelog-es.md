@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8i: snap assist y bordes compartidos
 
-*19 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*19 de diciembre de 2026* · [`c572e26`](https://github.com/eQuantic/equantic-os/commit/c572e26)
 
 Después de que una ventana se acopla a una mitad, el snap assist oscurece la mitad que ha quedado
 libre y ofrece las demás ventanas en una tarjeta de cristal, como lo dibuja el board 10 del canvas de
