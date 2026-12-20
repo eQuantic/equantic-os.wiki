@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8j : le verre
 
-*20 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20 décembre 2026* · [`819dd8f`](https://github.com/eQuantic/equantic-os/commit/819dd8f)
 
 Les contrôles du shell reposent sur du verre : la barre supérieure, le dock et son étiquette, et la
 carte de l'assistant d'ancrage floutent et saturent ce qu'il y a derrière eux, sous leur remplissage

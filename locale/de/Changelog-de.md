@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8j: das Glas
 
-*20. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20. Dezember 2026* · [`819dd8f`](https://github.com/eQuantic/equantic-os/commit/819dd8f)
 
 Die Bedienelemente der Shell stehen auf Glas: Die obere Leiste, das Dock und sein Label und die Karte
 des Einrast-Assistenten zeichnen das, was hinter ihnen liegt, weich und sättigen es, unter ihrer

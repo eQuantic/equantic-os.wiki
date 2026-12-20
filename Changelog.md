@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8j: the glass
 
-*December 20, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*December 20, 2026* · [`819dd8f`](https://github.com/eQuantic/equantic-os/commit/819dd8f)
 
 The shell's controls stand on glass: the top bar, the dock and its label, and the snap assist's card
 blur and saturate what is behind them, under their fill and a 1 px rim, in the design system's

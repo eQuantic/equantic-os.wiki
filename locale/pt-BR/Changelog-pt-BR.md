@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8j: o vidro
 
-*20 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20 de dezembro de 2026* · [`819dd8f`](https://github.com/eQuantic/equantic-os/commit/819dd8f)
 
 Os controles do shell ficam sobre vidro: a barra superior, o dock e o seu rótulo, e o cartão do snap
 assist borram e saturam o que está atrás deles, sob o seu preenchimento e um friso de 1 px, nos

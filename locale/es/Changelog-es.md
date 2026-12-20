@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8j: el cristal
 
-*20 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20 de diciembre de 2026* · [`819dd8f`](https://github.com/eQuantic/equantic-os/commit/819dd8f)
 
 Los controles del shell se apoyan sobre cristal: la barra superior, el dock y su etiqueta, y la
 tarjeta del snap assist desenfocan y saturan lo que hay detrás de ellos, bajo su relleno y un ribete
