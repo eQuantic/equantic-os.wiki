@@ -12,10 +12,10 @@ trajo cada hito está en el [Changelog](Changelog-es).
 - **El shell**: el resto del sistema de diseño eQuantic Glass en el compositor, después de los
   marcos de ventana, la barra superior, las esquinas y sombras de las ventanas, el redimensionado
   desde los bordes, el dock, y el snapping a los bordes de la pantalla con bordes magnéticos, snap
-  assist y bordes compartidos, y el cristal con su tinte adaptativo: los demás efectos del cristal,
-  HiDPI (escalas 2x y fraccionarias), el menú de ventana, el menú del sistema, los menús de las
-  aplicaciones y los iconos de estado, las aplicaciones fijadas y los iconos de las aplicaciones en
-  el dock, el launcher y las notificaciones.
+  assist y bordes compartidos, el cristal con su tinte adaptativo, y el menú de ventana: los demás
+  efectos del cristal, HiDPI (escalas 2x y fraccionarias), la pantalla completa y el teclado del menú
+  de ventana, el menú del sistema, los menús de las aplicaciones y los iconos de estado, las
+  aplicaciones fijadas y los iconos de las aplicaciones en el dock, el launcher y las notificaciones.
 - **Onboarding**: la experiencia del primer boot en lugar de `systemd-firstboot`.
 - **Un login**: `agetty` y un login real, en lugar del shell de desarrollo en la consola.
 

@@ -6,6 +6,22 @@ Chaque jalon d'eQuanticOS, du plus récent au plus ancien : ce qu'il a apporté,
 n'y a pas encore de releases numérotées ; chaque jalon est un commit sur `main`, et son test est ce qui
 le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
+## Jalon 8l : le menu de la fenêtre
+
+*20 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Poser le pointeur sur le contrôle d'agrandissement d'une fenêtre ouvre le menu de la fenêtre, comme
+macOS le fait depuis le même bouton et comme la planche 20 le dessine : sur du verre Thick,
+« Return to previous size » une fois la fenêtre placée, les quatre moitiés, puis remplir, côte à
+côte, trois et quatre, qui placent les fenêtres juste derrière elle dans leur ordre d'empilement,
+puis « Move to display » et « Centre ». Sur un choix, chaque fenêtre qu'il place est entourée d'un
+contour là où elle arrivera, et le pied nomme ses touches, qui fonctionnent aussi sans le menu :
+Super avec les flèches, Alt pour les moitiés du haut et du bas, Alt et un chiffre pour les
+dispositions, C pour centrer et Z pour le menu. Un clic sur le contrôle agrandit toujours. Le test
+du bureau ouvre le menu, le compare à une image de référence, ancre la fenêtre à gauche depuis le
+menu et la ramène, puis fait de même avec Super ← et Super ↓. Voir
+[Graphismes](Graphics-fr#le-menu-de-la-fenêtre).
+
 ## Jalon 8k : la teinte adaptative du verre
 
 *20 décembre 2026* · [`6dc5ecc`](https://github.com/eQuantic/equantic-os/commit/6dc5ecc)

@@ -6,6 +6,20 @@ Every milestone of eQuanticOS, newest first: what it brought, and where to read 
 no numbered releases yet; each milestone is a commit on `main`, and its test is what proves it. What
 comes next is in the [Roadmap](Roadmap).
 
+## Milestone 8l: the window menu
+
+*December 20, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Resting the pointer on a window's maximise control opens the window menu, as macOS does from the
+same button and as board 20 draws it: on Thick glass, Return to previous size once the window is
+placed, the four halves, then fill, side by side, three and four, which place the windows right
+behind it in their stacking order, then Move to display and Centre. Over a choice, every window it
+places is outlined where it lands, and the foot names its keys: Super with the arrows, Alt for the
+top and bottom halves, Alt and a digit for the arrangements, C to centre and Z for the menu, which
+work without it too. A click on the control still maximises. The desktop test opens the menu, holds
+it to a reference picture, snaps the window left from it and returns it, then does the same with
+Super ← and Super ↓. See [Graphics](Graphics#the-window-menu).
+
 ## Milestone 8k: the glass's adaptive tint
 
 *December 20, 2026* · [`6dc5ecc`](https://github.com/eQuantic/equantic-os/commit/6dc5ecc)

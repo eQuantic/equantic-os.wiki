@@ -6,6 +6,22 @@ Jeder Meilenstein von eQuanticOS, der neueste zuerst: was er gebracht hat und wo
 gibt noch keine nummerierten Releases; jeder Meilenstein ist ein Commit auf `main`, und sein Test
 beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
+## Meilenstein 8l: das Fenstermenü
+
+*20. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Lässt man den Zeiger auf der Maximieren-Schaltfläche eines Fensters ruhen, öffnet sich das
+Fenstermenü, so wie macOS es von derselben Schaltfläche aus tut und wie Board 20 es zeichnet: auf
+Thick-Glas "Return to previous size", sobald das Fenster platziert ist, die vier Hälften, dann
+Füllen, nebeneinander, drei und vier, die die Fenster direkt dahinter in ihrer Stapelreihenfolge
+platzieren, dann "Move to display" und "Centre". Über einer Auswahl wird jedes Fenster, das sie
+platziert, dort umrandet, wo es landet, und die Fußzeile nennt ihre Tasten, die auch ohne das Menü
+funktionieren: Super mit den Pfeiltasten, Alt für die obere und die untere Hälfte, Alt und eine
+Ziffer für die Anordnungen, C zum Zentrieren und Z für das Menü. Ein Klick auf die Schaltfläche
+maximiert weiterhin. Der Desktop-Test öffnet das Menü, hält es gegen ein Referenzbild, lässt das
+Fenster von dort aus links einrasten und holt es zurück und tut dann dasselbe mit Super ← und
+Super ↓. Siehe [Grafik](Graphics-de#das-fenstermenü).
+
 ## Meilenstein 8k: die adaptive Tönung des Glases
 
 *20. Dezember 2026* · [`6dc5ecc`](https://github.com/eQuantic/equantic-os/commit/6dc5ecc)

@@ -12,10 +12,11 @@ qu'a apporté chaque jalon est dans le [Changelog](Changelog-fr).
 - **Le shell** : le reste du design system eQuantic Glass dans le compositeur, après les cadres de
   fenêtre, la barre supérieure, les coins et les ombres des fenêtres, le redimensionnement par les
   bords, le dock, et l'ancrage aux bords de l'écran avec les bords magnétiques, l'assistant d'ancrage
-  (snap assist) et les bords partagés, et le verre avec sa teinte adaptative : les autres effets du
-  verre, le HiDPI (échelles 2x et fractionnaires), le menu de la fenêtre, le menu système, les menus
-  des applications et les icônes d'état, les applications épinglées et les icônes des applications
-  dans le dock, le lanceur et les notifications.
+  (snap assist) et les bords partagés, le verre avec sa teinte adaptative, et le menu de la fenêtre :
+  les autres effets du verre, le HiDPI (échelles 2x et fractionnaires), le plein écran et le clavier
+  du menu de la fenêtre, le menu système, les menus des applications et les icônes d'état, les
+  applications épinglées et les icônes des applications dans le dock, le lanceur et les
+  notifications.
 - **Onboarding** : l'expérience du premier démarrage à la place de `systemd-firstboot`.
 - **Une connexion** : `agetty` et un vrai login, à la place du shell de développement sur la console.
 

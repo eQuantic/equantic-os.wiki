@@ -6,6 +6,21 @@ Todos os marcos do eQuanticOS, do mais novo ao mais antigo: o que cada um trouxe
 Ainda não há releases numeradas; cada marco é um commit na `main`, e o seu teste é o que o prova. O que
 vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
+## Marco 8l: o menu da janela
+
+*20 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Pousar o ponteiro no controle de maximizar de uma janela abre o menu da janela, como o macOS faz a
+partir do mesmo botão e como o board 20 o desenha: sobre vidro Thick, "Return to previous size"
+quando a janela já foi posicionada, as quatro metades, depois preencher, lado a lado, três e quatro,
+que posicionam as janelas logo atrás dela na sua ordem de empilhamento, e então "Move to display" e
+"Centre". Sobre uma opção, cada janela que ela posiciona aparece contornada onde vai parar, e o
+rodapé nomeia as teclas dela, que também funcionam sem o menu: o Super com as setas, o Alt para as
+metades de cima e de baixo, o Alt e um dígito para os arranjos, C para centralizar e Z para o menu.
+Um clique no controle continua maximizando. O teste do desktop abre o menu, o compara com uma imagem
+de referência, encaixa a janela à esquerda a partir dele e a traz de volta, e depois faz o mesmo com
+Super ← e Super ↓. Veja [Gráficos](Graphics-pt-BR#o-menu-da-janela).
+
 ## Marco 8k: o tom adaptativo do vidro
 
 *20 de dezembro de 2026* · [`6dc5ecc`](https://github.com/eQuantic/equantic-os/commit/6dc5ecc)

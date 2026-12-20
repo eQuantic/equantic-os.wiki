@@ -12,9 +12,10 @@ trouxe está no [Changelog](Changelog-pt-BR).
 - **O shell**: o resto do design system eQuantic Glass no compositor, depois das molduras das
   janelas, da barra superior, dos cantos e sombras das janelas, do redimensionamento pelas bordas,
   do dock, e do snapping nas bordas da tela com bordas magnéticas, snap assist e bordas
-  compartilhadas, e do vidro com o seu tom adaptativo: os outros efeitos do vidro, HiDPI (escalas 2x
-  e fracionárias), o menu da janela, o menu do sistema, os menus dos apps e os ícones de status, os
-  apps fixados e os ícones dos apps no dock, o launcher e as notificações.
+  compartilhadas, do vidro com o seu tom adaptativo, e do menu da janela: os outros efeitos do vidro,
+  HiDPI (escalas 2x e fracionárias), a tela cheia e o teclado do menu da janela, o menu do sistema,
+  os menus dos apps e os ícones de status, os apps fixados e os ícones dos apps no dock, o launcher e
+  as notificações.
 - **Onboarding**: a experiência do primeiro boot no lugar do `systemd-firstboot`.
 - **Um login**: `agetty` e um login de verdade, no lugar do shell de desenvolvimento no console.
 

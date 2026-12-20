@@ -6,6 +6,21 @@ Cada hito de eQuanticOS, del más nuevo al más antiguo: qué trajo, y dónde le
 hay releases numeradas; cada hito es un commit en `main`, y su prueba es lo que lo demuestra. Lo que
 viene después está en la [Hoja de ruta](Roadmap-es).
 
+## Hito 8l: el menú de ventana
+
+*20 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+
+Dejar el puntero sobre el control de maximizar de una ventana abre el menú de ventana, como lo hace
+macOS desde el mismo botón y como lo dibuja el board 20: sobre cristal Thick, "Return to previous
+size" una vez colocada la ventana, las cuatro mitades, después llenar, lado a lado, tres y cuatro,
+que colocan las ventanas que hay justo detrás de ella en su orden de apilamiento, y luego "Move to
+display" y "Centre". Sobre una opción, cada ventana que coloca aparece contorneada donde quedará, y
+el pie nombra sus teclas, que también funcionan sin el menú: Super con las flechas, Alt para las
+mitades superior e inferior, Alt y un dígito para las disposiciones, C para centrar y Z para el
+menú. Un clic en el control sigue maximizando. La prueba del escritorio abre el menú, lo compara con
+una imagen de referencia, acopla la ventana a la izquierda desde él y la devuelve, y después hace lo
+mismo con Super ← y Super ↓. Véase [Gráficos](Graphics-es#el-menú-de-ventana).
+
 ## Hito 8k: el tinte adaptativo del cristal
 
 *20 de diciembre de 2026* · [`6dc5ecc`](https://github.com/eQuantic/equantic-os/commit/6dc5ecc)

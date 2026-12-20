@@ -12,10 +12,10 @@ jeder Meilenstein gebracht hat, steht im [Changelog](Changelog-de).
 - **Die Shell**: der Rest des Designsystems eQuantic Glass im Compositor, nach den Fensterrahmen,
   der oberen Leiste, den Ecken und Schatten der Fenster, der Größenänderung an den Rändern, dem
   Dock und dem Einrasten an den Rändern des Bildschirms mit magnetischen Rändern, dem
-  Einrast-Assistenten und gemeinsamen Rändern sowie dem Glas mit seiner adaptiven Tönung: die
-  weiteren Effekte des Glases, HiDPI (2x und fraktionale Skalierungen), das Fenstermenü, das
-  Systemmenü, App-Menüs und Statussymbole, angeheftete Apps und App-Symbole im Dock, der Launcher und
-  Benachrichtigungen.
+  Einrast-Assistenten und gemeinsamen Rändern, dem Glas mit seiner adaptiven Tönung sowie dem
+  Fenstermenü: die weiteren Effekte des Glases, HiDPI (2x und fraktionale Skalierungen), Vollbild
+  und Tastatur des Fenstermenüs, das Systemmenü, App-Menüs und Statussymbole, angeheftete Apps und
+  App-Symbole im Dock, der Launcher und Benachrichtigungen.
 - **Onboarding**: die Erfahrung beim ersten Boot anstelle von `systemd-firstboot`.
 - **Ein Login**: `agetty` und ein echtes Login anstelle der Entwicklungs-Shell auf der Konsole.
 
