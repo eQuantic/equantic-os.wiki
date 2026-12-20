@@ -8,7 +8,7 @@ comes next is in the [Roadmap](Roadmap).
 
 ## Milestone 8l: the window menu
 
-*December 20, 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*December 20, 2026* · [`f177ae4`](https://github.com/eQuantic/equantic-os/commit/f177ae4)
 
 Resting the pointer on a window's maximise control opens the window menu, as macOS does from the
 same button and as board 20 draws it: on Thick glass, Return to previous size once the window is

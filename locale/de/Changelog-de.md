@@ -8,7 +8,7 @@ beweist ihn. Was als Nächstes kommt, steht in der [Roadmap](Roadmap-de).
 
 ## Meilenstein 8l: das Fenstermenü
 
-*20. Dezember 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20. Dezember 2026* · [`f177ae4`](https://github.com/eQuantic/equantic-os/commit/f177ae4)
 
 Lässt man den Zeiger auf der Maximieren-Schaltfläche eines Fensters ruhen, öffnet sich das
 Fenstermenü, so wie macOS es von derselben Schaltfläche aus tut und wie Board 20 es zeichnet: auf

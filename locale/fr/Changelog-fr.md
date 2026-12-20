@@ -8,7 +8,7 @@ le prouve. Ce qui vient ensuite est dans la [Roadmap](Roadmap-fr).
 
 ## Jalon 8l : le menu de la fenêtre
 
-*20 décembre 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20 décembre 2026* · [`f177ae4`](https://github.com/eQuantic/equantic-os/commit/f177ae4)
 
 Poser le pointeur sur le contrôle d'agrandissement d'une fenêtre ouvre le menu de la fenêtre, comme
 macOS le fait depuis le même bouton et comme la planche 20 le dessine : sur du verre Thick,

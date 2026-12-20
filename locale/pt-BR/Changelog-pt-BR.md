@@ -8,7 +8,7 @@ vem a seguir está no [Roadmap](Roadmap-pt-BR).
 
 ## Marco 8l: o menu da janela
 
-*20 de dezembro de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20 de dezembro de 2026* · [`f177ae4`](https://github.com/eQuantic/equantic-os/commit/f177ae4)
 
 Pousar o ponteiro no controle de maximizar de uma janela abre o menu da janela, como o macOS faz a
 partir do mesmo botão e como o board 20 o desenha: sobre vidro Thick, "Return to previous size"

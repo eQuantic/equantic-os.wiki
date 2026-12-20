@@ -8,7 +8,7 @@ viene después está en la [Hoja de ruta](Roadmap-es).
 
 ## Hito 8l: el menú de ventana
 
-*20 de diciembre de 2026* · [`COMMIT`](https://github.com/eQuantic/equantic-os/commit/COMMIT)
+*20 de diciembre de 2026* · [`f177ae4`](https://github.com/eQuantic/equantic-os/commit/f177ae4)
 
 Dejar el puntero sobre el control de maximizar de una ventana abre el menú de ventana, como lo hace
 macOS desde el mismo botón y como lo dibuja el board 20: sobre cristal Thick, "Return to previous
